@@ -190,11 +190,7 @@ A=Q\Lambda Q^T\qquad(Q\text{ orthogonal, so no inverse to compute}).
 
 **Why eigenvectors for different eigenvalues are perpendicular.** Let $`A\mathbf{x}=\lambda\mathbf{x}`$ and $`A\mathbf{y}=\mu\mathbf{y}`$. Work out $`\mathbf{x}^TA\mathbf{y}`$ in two ways. It is $`\mu\,\mathbf{x}^T\mathbf{y}`$. It is also $`(A\mathbf{x})^T\mathbf{y}=\lambda\,\mathbf{x}^T\mathbf{y}`$, using $`A^T=A`$. So $`(\lambda-\mu)\,\mathbf{x}^T\mathbf{y}=0`$, and since $`\lambda\neq\mu`$, $`\mathbf{x}^T\mathbf{y}=0`$. $`\blacksquare`$
 
-<details><summary>Why the eigenvalues are real (proof)</summary>
-
-Allow $`\mathbf{x}`$ to be complex and let $`\mathbf{x}^H`$ be its conjugate transpose. Then $`\mathbf{x}^HA\mathbf{x}`$ equals its own conjugate, so it is real. It also equals $`\lambda\,\mathbf{x}^H\mathbf{x}`$, and $`\mathbf{x}^H\mathbf{x}`$ is real and positive. So $`\lambda`$ is real. $`\blacksquare`$
-
-</details>
+**Why the eigenvalues are real.** Allow $`\mathbf{x}`$ to be complex and let $`\mathbf{x}^H`$ be its conjugate transpose. Then $`\mathbf{x}^HA\mathbf{x}`$ equals its own conjugate, so it is real. It also equals $`\lambda\,\mathbf{x}^H\mathbf{x}`$, and $`\mathbf{x}^H\mathbf{x}`$ is real and positive. So $`\lambda`$ is real. $`\blacksquare`$
 
 </details>
 
