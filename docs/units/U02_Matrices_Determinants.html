@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 2: Matrices, determinants and inverses</title>
+<meta name="description" content="Unit 2: Matrices, determinants and inverses"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<h1 id="unit-2-matrices-determinants-and-inverses">Unit 2: Matrices, determinants and inverses</h1>
+<nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-a-matrix-moves-space">The idea: a matrix moves space</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
+<p><strong>You need first:</strong> <a href="U01_Linear_Systems.html">Unit 1</a>, especially row moves and pivots.<br><strong>After this unit you can:</strong> check shapes before multiplying, find a determinant the fast way, decide whether an inverse exists, and split a matrix into $LU$.<br><strong>Time:</strong> about 2½ hours with the practice.</p>
+<h2 id="1-why-this-exists">1. Why this exists</h2>
+<p>Unit 1 solved $A\mathbf{x}=\mathbf{b}$ for one $\mathbf{b}$. Often the same $A$ is used again and again with different right-hand sides. Then you want to ask about $A$ itself: <em>can what it does be undone?</em></p>
+<p>For a square matrix, one number answers that: the <strong>determinant</strong>. If it is not zero, $A$ can be undone and $A^{-1}$ exists. If it is zero, information has been lost and nothing can bring it back.</p>
+<h2 id="2-the-idea-a-matrix-moves-space">2. The idea: a matrix moves space</h2>
+<p>Feed the unit square into a $2\times2$ matrix. The corner $(1,0)$ goes to the first column, and $(0,1)$ goes to the second. The square becomes a parallelogram.</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 250" role="img" aria-label="A unit square, the same square stretched into a parallelogram of area 5, and the square flattened onto a line">
+
+<g class="ax"><path d="M30 210H200M50 230V40M270 210H460M290 230V40M530 210H710M550 230V40"/></g>
+<g class="l1"><path d="M50 210H85V175H50Z"/><path d="M290 210L395 175L430 105L325 140Z"/></g>
+<g class="l2"><path d="M550 210L690 140"/></g>
+<g class="t"><text x="92" y="172">area 1</text><text x="336" y="165">area 5</text><text x="610" y="130">area 0</text><text x="50" y="248">unit square</text><text x="290" y="248">after [3 1; 1 2]</text><text x="550" y="248">after [2 2; 1 1]</text></g>
+</svg>
+<figcaption>The determinant is the area scale factor. The last matrix squashes the whole plane onto one line, so you can't tell which point each output came from.</figcaption></figure>
+<div>$$\det\begin{bmatrix}3&amp;1\\1&amp;2\end{bmatrix}=3\cdot2-1\cdot1=5\qquad\qquad\det\begin{bmatrix}2&amp;2\\1&amp;1\end{bmatrix}=0$$</div>
+<p>In 3D it scales volume. A negative determinant means the space was also flipped over, like a mirror image.</p>
+<h2 id="3-the-maths">3. The maths</h2>
+<h3 id="3-1-multiplying-check-shapes-first">3.1 Multiplying: check shapes first</h3>
+<div>$$\underbrace{A}_{m\times p}\;\underbrace{B}_{p\times n}=\underbrace{C}_{m\times n},\qquad c_{ij}=\sum_{k=1}^{p}a_{ik}\,b_{kj}$$</div>
+<p>The inner sizes must match, and the outer sizes give the answer's shape. Write the sizes underneath <strong>every time</strong>.</p>
+<p>The same two vectors can give a number or a whole matrix. For $\mathbf{r}\in\mathbb{R}^k$ as a column:</p>
+<div class="scroll"><table><thead><tr><th>Product</th><th>Shapes</th><th>Result</th></tr></thead><tbody><tr><td>$\mathbf{r}^T\mathbf{r}$ (inner)</td><td>$(1\times k)(k\times1)$</td><td>one number, $\sum r_i^2$</td></tr><tr><td>$\mathbf{r}\mathbf{r}^T$ (outer)</td><td>$(k\times1)(1\times k)$</td><td>a $k\times k$ matrix with entries $r_ir_j$</td></tr></tbody></table></div>
+<p>Rules worth knowing cold:</p>
+<ul><li>$AB\neq BA$ in general, even when both exist.</li><li>$(AB)C=A(BC)$, and $A(B+C)=AB+AC$.</li><li>$(AB)^T=B^TA^T$ and $(AB)^{-1}=B^{-1}A^{-1}$. <strong>The order reverses</strong>, like taking off shoes before socks.</li></ul>
+<p><strong>Why $(AB)^T=B^TA^T$.</strong> The $(i,j)$ entry of $(AB)^T$ is the $(j,i)$ entry of $AB$:</p>
+<div>$$\sum_k a_{jk}b_{ki}=\sum_k (B^T)_{ik}(A^T)_{kj}=(B^TA^T)_{ij}.\qquad\blacksquare$$</div>
+<h3 id="3-2-names-you-will-meet">3.2 Names you will meet</h3>
+<div class="scroll"><table><thead><tr><th>Name</th><th>Meaning</th></tr></thead><tbody><tr><td>Symmetric</td><td>$A^T=A$</td></tr><tr><td>Skew-symmetric</td><td>$A^T=-A$, so the diagonal is all zeros</td></tr><tr><td>Upper / lower triangular</td><td>zeros below / above the diagonal</td></tr><tr><td>Diagonal</td><td>zeros everywhere off the diagonal</td></tr><tr><td>Singular</td><td>square, with no inverse</td></tr></tbody></table></div>
+<h3 id="3-3-the-determinant-by-cofactors">3.3 The determinant, by cofactors</h3>
+<p>The <strong>minor</strong> $M_{ij}$ is the determinant left after deleting row $i$ and column $j$. The <strong>cofactor</strong> adds a sign: $C_{ij}=(-1)^{i+j}M_{ij}$. The signs form a chessboard:</p>
+<div>$$\begin{bmatrix}+&amp;-&amp;+\\-&amp;+&amp;-\\+&amp;-&amp;+\end{bmatrix}$$</div>
+<p>Expand along any row or column; the answer is the same:</p>
+<div>$$\det A=a_{i1}C_{i1}+a_{i2}C_{i2}+\dots+a_{in}C_{in}$$</div>
+<p><strong>Pick the row or column with the most zeros.</strong> Only square matrices have determinants.</p>
+<h3 id="3-4-the-determinant-the-fast-way">3.4 The determinant, the fast way</h3>
+<p>Cofactors take about $n!$ steps, which is hopeless beyond small sizes. Row moves are much faster, because each changes the determinant in a simple way:</p>
+<div class="scroll"><table><thead><tr><th>Row move</th><th>Effect on $\det$</th></tr></thead><tbody><tr><td>Swap two rows</td><td>changes sign</td></tr><tr><td>Multiply one row by $k$</td><td>multiplied by $k$</td></tr><tr><td>Add a multiple of another row</td><td><strong>no change</strong></td></tr></tbody></table></div>
+<p>A triangular matrix has $\det=$ the product of its diagonal. So reduce $A$ to triangular $U$ using only swaps and "add a multiple", then</p>
+<div>$$\det A=(-1)^{s}\,u_{11}u_{22}\cdots u_{nn},\qquad s=\text{number of swaps}.$$</div>
+<p><strong>Why two equal rows give 0.</strong> Swap them. The matrix hasn't changed, but the determinant must change sign. So $D=-D$, which forces $D=0$. $\blacksquare$</p>
+<p><strong>Why adding a multiple changes nothing.</strong> Expand along the changed row. The result splits into $\det A$ plus $c$ times the determinant of a matrix with two equal rows, and that is 0. $\blacksquare$</p>
+<h3 id="3-5-what-the-determinant-tells-you">3.5 What the determinant tells you</h3>
+<p>For an $n\times n$ matrix these all say the same thing:</p>
+<ul><li>$\det A\neq0$</li><li>$A^{-1}$ exists</li><li>$\operatorname{rank}(A)=n$</li><li>$A\mathbf{x}=\mathbf{0}$ has only the solution $\mathbf{x}=\mathbf{0}$</li><li>$A\mathbf{x}=\mathbf{b}$ has exactly one solution for every $\mathbf{b}$</li></ul>
+<p><strong>Why.</strong> Elimination takes $A$ to $U$ and never turns a non-zero determinant into zero. $\det U$ is the product of the diagonal, so it is non-zero exactly when there are $n$ pivots. The rest is Unit 1. $\blacksquare$</p>
+<p>Useful rules:</p>
+<div>$$\det(AB)=\det A\,\det B,\quad \det A^T=\det A,\quad \det A^{-1}=\frac1{\det A},\quad \det(cA)=c^{n}\det A$$</div>
+<p>The last one has $c^n$ because <strong>every one of the $n$ rows</strong> is multiplied by $c$. There is no rule for $\det(A+B)$.</p>
+<h3 id="3-6-the-inverse-by-the-adjoint">3.6 The inverse by the adjoint</h3>
+<p>Put every cofactor in place and transpose. That is the <strong>adjoint</strong>, $\operatorname{adj}A=C^T$, and</p>
+<div>$$A\,\operatorname{adj}A=(\det A)\,I\quad\Longrightarrow\quad A^{-1}=\frac{\operatorname{adj}A}{\det A},\quad\text{only if }\det A\neq0.$$</div>
+<p><strong>Why it works.</strong> The $(i,i)$ entry of $A\operatorname{adj}A$ is row $i$ times its own cofactors, which is $\det A$. The $(i,j)$ entry with $i\ne j$ is row $i$ times the cofactors of row $j$. That is the determinant of a matrix whose rows $i$ and $j$ are equal, so it is 0. $\blacksquare$</p>
+<p>For $2\times2$: swap the diagonal, change the sign of the other two, divide by the determinant.</p>
+<div>$$\begin{bmatrix}a&amp;b\\c&amp;d\end{bmatrix}^{-1}=\frac1{ad-bc}\begin{bmatrix}d&amp;-b\\-c&amp;a\end{bmatrix}$$</div>
+<p>For $3\times3$ the adjoint and $[A\mid I]$ (Unit 1) take similar effort. From $4\times4$ up, use $[A\mid I]$.</p>
+<h3 id="3-7-elimination-as-multiplication-a-lu">3.7 Elimination as multiplication: $A=LU$</h3>
+<p>Each row move is the same as multiplying on the left by an <strong>elementary matrix</strong>: the identity with that one move done to it. For example, $R_2-2R_1$ is</p>
+<div>$$E=\begin{bmatrix}1&amp;0\\-2&amp;1\end{bmatrix}.$$</div>
+<p>If no swaps are needed, $E_k\cdots E_1A=U$, so $A=(E_1^{-1}\cdots E_k^{-1})\,U=LU$. $L$ is lower triangular, and you can write it down without any extra work: <strong>put each multiplier in the position it cleared</strong>. If you did $R_2-2R_1$, then $\ell_{21}=2$.</p>
+<p>There are two common versions:</p>
+<div class="scroll"><table><thead><tr><th>Name</th><th>Which factor has 1s on the diagonal</th></tr></thead><tbody><tr><td>Doolittle</td><td>$L$</td></tr><tr><td>Crout</td><td>$U$</td></tr></tbody></table></div>
+<p>Once you have $LU$, each new $\mathbf{b}$ needs only two easy triangular solves: $L\mathbf{y}=\mathbf{b}$, then $U\mathbf{x}=\mathbf{y}$.</p>
+<h2 id="4-worked-example">4. Worked example</h2>
+<p>Find the determinant and inverse of</p>
+<div>$$A=\begin{bmatrix}2&amp;1&amp;3\\1&amp;0&amp;2\\4&amp;1&amp;5\end{bmatrix}.$$</div>
+<p><strong>Step 1: determinant by cofactors,</strong> along row 2, because it contains a zero. The signs there are $-,+,-$:</p>
+<div>$$\det A=-1\,(1\cdot5-3\cdot1)+0-2\,(2\cdot1-1\cdot4)=-2+4=2$$</div>
+<p>It isn't 0, so the inverse exists.</p>
+<p><strong>Step 2: check it the fast way.</strong> Swap $R_1\leftrightarrow R_2$ (one swap), then $R_2-2R_1$, $R_3-4R_1$, then $R_3-R_2$:</p>
+<div>$$\begin{bmatrix}1&amp;0&amp;2\\2&amp;1&amp;3\\4&amp;1&amp;5\end{bmatrix}\to\begin{bmatrix}1&amp;0&amp;2\\0&amp;1&amp;-1\\0&amp;1&amp;-3\end{bmatrix}\to\begin{bmatrix}1&amp;0&amp;2\\0&amp;1&amp;-1\\0&amp;0&amp;-2\end{bmatrix}$$</div>
+<div>$$\det A=(-1)^1\cdot1\cdot1\cdot(-2)=2\;✓$$</div>
+<p><strong>Step 3: all nine cofactors.</strong></p>
+<div>$$C=\begin{bmatrix}-2&amp;3&amp;1\\-2&amp;-2&amp;2\\2&amp;-1&amp;-1\end{bmatrix}$$</div>
+<p>For example, $C_{12}=-(1\cdot5-2\cdot4)=3$.</p>
+<p><strong>Step 4: transpose, then divide by 2.</strong></p>
+<div>$$\operatorname{adj}A=\begin{bmatrix}-2&amp;-2&amp;2\\3&amp;-2&amp;-1\\1&amp;2&amp;-1\end{bmatrix},\qquad A^{-1}=\begin{bmatrix}-1&amp;-1&amp;1\\1.5&amp;-1&amp;-0.5\\0.5&amp;1&amp;-0.5\end{bmatrix}$$</div>
+<p><strong>Always check</strong> one row of $AA^{-1}$. Row 1 times column 1: $2(-1)+1(1.5)+3(0.5)=1$ ✓</p>
+<h3 id="the-same-thing-in-numpy">The same thing in NumPy</h3>
+<pre><code>import numpy as np
+
+A = np.array([[2, 1, 3], [1, 0, 2], [4, 1, 5]], float)
+print(round(np.linalg.det(A), 6))              # 2.0
+print(np.round(np.linalg.inv(A), 6).tolist())  # [[-1.0, -1.0, 1.0], [1.5, -1.0, -0.5], [0.5, 1.0, -0.5]]
+
+r = np.array([[1.], [2.], [3.]])               # a column, shape (3, 1)
+print((r.T @ r).shape, (r @ r.T).shape)        # (1, 1) (3, 3)</code></pre>
+<p>Never test <code>det(A) == 0</code> in code. Rounding makes a singular matrix come out as something like <code>1e-17</code>, and a perfectly good matrix can have a tiny determinant. Use <code>np.linalg.matrix_rank</code> or <code>np.linalg.cond</code>.</p>
+<h2 id="5-scenarios">5. Scenarios</h2>
+<h3 id="physics-rotations-reflections-and-volume">Physics: rotations, reflections and volume</h3>
+<p>Turning a drone by an angle $\theta$ multiplies every position by</p>
+<div>$$R(\theta)=\begin{bmatrix}\cos\theta&amp;-\sin\theta\\\sin\theta&amp;\cos\theta\end{bmatrix},\qquad\det R=\cos^2\theta+\sin^2\theta=1$$</div>
+<p>The determinant is 1 because a rotation changes no areas. A mirror, $\begin{bmatrix}1&amp;0\\0&amp;-1\end{bmatrix}$, has determinant $-1$: the area stays the same, but left and right are exchanged.</p>
+<p><strong>The order matters.</strong> Rotate the point $(1,0)$ by 90° and then mirror it: $(1,0)\to(0,1)\to(0,-1)$. Mirror first and then rotate: $(1,0)\to(1,0)\to(0,1)$. So $AB\neq BA$ isn't a technicality. A robot arm that applies its joint rotations in the wrong order reaches the wrong place.</p>
+<p><strong>Stretching a solid.</strong> Heat a block so that it grows by 1%, 2% and 3% along its three axes. The volume is multiplied by $\det\operatorname{diag}(1.01,1.02,1.03)\approx1.061$. The determinant <em>is</em> the volume factor.</p>
+<h3 id="ai-ml-shapes-inside-a-network">AI/ML: shapes inside a network</h3>
+<p>A layer turns a batch of inputs into outputs: $Y=XW$. With 32 examples, 768 inputs and 3072 outputs:</p>
+<div>$$\underbrace{Y}_{32\times3072}=\underbrace{X}_{32\times768}\;\underbrace{W}_{768\times3072}$$</div>
+<p>Most errors in deep-learning code are shape errors, so write the shapes under every product. Here is single-head attention for a sentence of $n$ words, with vectors of length $d$:</p>
+<div>$$\underbrace{Q}_{n\times d}\,\underbrace{K^T}_{d\times n}=\underbrace{S}_{n\times n},\qquad\underbrace{S}_{n\times n}\,\underbrace{V}_{n\times d}=\underbrace{\text{output}}_{n\times d}$$</div>
+<p>$S$ has one score for every <em>pair</em> of words. That is why the memory for attention grows with $n^2$.</p>
+<p><strong>The order of multiplication costs money.</strong> $(\mathbf{u}\mathbf{v}^T)\mathbf{x}$ and $\mathbf{u}(\mathbf{v}^T\mathbf{x})$ are equal. For vectors of length 1000 the first needs about 2 000 000 multiplications, the second 2000. "Linear attention" methods use the same regrouping to avoid the $n\times n$ matrix.</p>
+<h3 id="where-this-comes-back">Where this comes back</h3>
+<ul><li><strong>Eigenvalues</strong> (<a href="U05_Eigenvalues.html">Unit 5</a>) are the numbers $\lambda$ that make $\det(A-\lambda I)=0$.</li><li><strong>Normalising flows</strong> are generative models whose loss contains $\log|\det J|$, the volume factor of section 2. Their layers are designed so that $J$ is triangular, because then the determinant is just the product of the diagonal.</li><li><strong>Gaussians:</strong> the density divides by $\sqrt{\det\Sigma}$. If one feature is an exact combination of the others, $\det\Sigma=0$ and the formula breaks.</li></ul>
+<h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2>
+<ol><li><strong>Reading an outer product as a number.</strong> $\mathbf{r}\mathbf{r}^T$ is a $k\times k$ matrix. $\mathbf{r}^T\mathbf{r}$ is a number. Write the shapes underneath and you will never mix them up (problem 9).</li><li><strong>Dividing by a determinant without a condition.</strong> Whenever you do it, write "if $\det\neq0$" next to it.</li><li><strong>Output shapes that don't fit.</strong> If $A$ is $m\times n$, then $A\mathbf{x}$ is in $\mathbb{R}^m$, not $\mathbb{R}^n$.</li><li>Writing $\det(2A)=2\det A$. For $3\times3$ it is $8\det A$.</li><li>Forgetting to transpose the cofactors, or forgetting the chessboard signs.</li><li>Scaling a row during elimination and not correcting the determinant.</li><li>Cancelling: $AB=AC$ does <strong>not</strong> give $B=C$ unless $A$ is invertible.</li></ol>
+<h2 id="7-formula-card">7. Formula card</h2>
+<div class="scroll"><table><thead class="empty"><tr><th></th><th></th></tr></thead><tbody><tr><td>Shapes</td><td>$(m\times p)(p\times n)=m\times n$</td></tr><tr><td>Reverse the order</td><td>$(AB)^T=B^TA^T$, $\;(AB)^{-1}=B^{-1}A^{-1}$</td></tr><tr><td>Cofactor</td><td>$C_{ij}=(-1)^{i+j}M_{ij}$</td></tr><tr><td>Fast determinant</td><td>$(-1)^{\text{swaps}}\times$ product of pivots (no row scaling)</td></tr><tr><td>Row moves</td><td>swap: $\times(-1)$; scale by $k$: $\times k$; add multiple: no change</td></tr><tr><td>Rules</td><td>$\det(AB)=\det A\det B$, $\;\det A^T=\det A$, $\;\det(cA)=c^n\det A$</td></tr><tr><td>Inverse</td><td>$\operatorname{adj}A/\det A$, with $\operatorname{adj}A=C^T$</td></tr><tr><td>Invertible when</td><td>$\det\ne0$, same as $n$ pivots, same as $A\mathbf{x}=\mathbf{0}$ only for $\mathbf{x}=\mathbf{0}$</td></tr><tr><td>$LU$</td><td>$U$ from elimination; multipliers go in $L$</td></tr></tbody></table></div>
+<p><strong>Blank-page test.</strong> Without looking, write: the three row-move effects; why two equal rows give 0; why $A\operatorname{adj}A=(\det A)I$; the five statements that mean "invertible".</p>
+<h2 id="8-practice">8. Practice</h2>
+<p>Work on paper, then open the <a href="U02_Matrices_Determinants_Solutions.html">solutions</a>.</p>
+<h3 id="easy">Easy</h3>
+<ol><li>Let $\mathbf{r}=(1,2,3)^T$. Write the shapes of $\mathbf{r}^T\mathbf{r}$ and $\mathbf{r}\mathbf{r}^T$, then calculate both.</li><li>$A$ is $3\times3$ with $\det A=5$. Find $\det(2A)$, $\det(A^{-1})$, $\det(A^TA)$, the determinant after swapping two rows, and the determinant after multiplying row 1 by 3.</li><li>For this matrix find every minor and cofactor, the determinant, the adjoint and, if it exists, the inverse.
+$$A=\begin{bmatrix}1&amp;2&amp;0\\3&amp;1&amp;1\\0&amp;2&amp;-1\end{bmatrix}$$</li></ol>
+<h3 id="medium">Medium</h3>
+<ol start="4"><li>Find the determinant by elimination. Does the inverse exist?
+$$B=\begin{bmatrix}1&amp;2&amp;0&amp;1\\2&amp;5&amp;1&amp;0\\-1&amp;0&amp;3&amp;2\\0&amp;1&amp;2&amp;4\end{bmatrix}$$</li><li>For which $k$ is this matrix singular? For those values, what do you know about the solutions of $A\mathbf{x}=\mathbf{0}$?
+$$\begin{bmatrix}1&amp;1&amp;1\\1&amp;2&amp;k\\1&amp;k&amp;2\end{bmatrix}$$</li><li>Write an elementary matrix for the row move, and factor $A=\begin{bmatrix}4&amp;2\\3&amp;5\end{bmatrix}$ as $LU$ with 1s on the diagonal of $L$.</li></ol>
+<h3 id="challenge">Challenge</h3>
+<ol start="7"><li>Factor $A=LU$ with $L$ lower triangular and $U$ upper triangular <strong>with 1s on its diagonal</strong>. Then use it to solve $A\mathbf{x}=(2,3,9)^T$.
+$$A=\begin{bmatrix}2&amp;4&amp;-2\\1&amp;5&amp;2\\3&amp;3&amp;-4\end{bmatrix}$$</li><li><strong>Removing one direction (AI).</strong> To delete a concept from an embedding, you multiply by $P=I_n-\mathbf{v}\mathbf{v}^T$, where $\mathbf{v}$ has length 1. (a) What does $P$ do to $\mathbf{v}$? To a vector perpendicular to $\mathbf{v}$? (b) Show that $P$ has no inverse. What does that say about the edit?</li><li><strong>A single training example (AI).</strong> For a linear layer with input $\mathbf{x}\in\mathbb{R}^{768}$, the gradient of the loss with respect to the weights is $G=\boldsymbol\delta\mathbf{x}^T$ with $\boldsymbol\delta\in\mathbb{R}^{256}$. Both are non-zero. What are the shape and rank of $G$? What is the largest possible rank when you add up the gradients of a batch of 32?</li><li><strong>Forces in balance (physics).</strong> Four masses on frictionless rails are joined by springs. The stiffness matrix $K$ has the property that every row adds up to 0. (a) Why must it, if moving all masses by the same distance stretches nothing? (b) Find $\det K$. (c) What does that mean for the problem "given the forces, find the positions"?</li></ol>
+<h2 id="9-read-more">9. Read more</h2>
+<ul><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> section 2.2 (matrices) and section 4.1 (determinant and trace).</li><li><strong>Strang, <em>Introduction to Linear Algebra</em>:</strong> the chapters on matrix multiplication, $A=LU$ and determinants.</li><li><strong>Aggarwal, <em>Linear Algebra and Optimization for Machine Learning</em>:</strong> matrix multiplication seen as a chain of simple moves, with machine-learning examples.</li><li><strong>Kreyszig, <em>Advanced Engineering Mathematics</em>:</strong> determinants, cofactors and inverses, with many drill problems.</li></ul>
+<nav class="pager"><a href="U01_Linear_Systems.html">Previous<br>Unit 1: Linear systems and elimination</a><a href="U03_Vector_Spaces_Rank.html">Next<br>Unit 3: Vector spaces, basis and rank</a></nav>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>

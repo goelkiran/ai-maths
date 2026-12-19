@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 250" role="img" aria-label="The curve e to the x with its tangent line and its second-degree Taylor polynomial at 0">
+<style>:root{--bg:#fff;--fg:#1d2430;--mut:#5b6575;--soft:#eef2f7;--acc:#1f5fbf;--two:#c2570c}@media(prefers-color-scheme:dark){:root{--bg:#14181f;--fg:#e4e8ee;--mut:#9aa5b5;--soft:#1c222c;--acc:#7fb0ff;--two:#ff9d57}}
+.ax path{stroke:var(--mut);fill:none}.l1 path{stroke:var(--acc);stroke-width:3;fill:none}.l2 path{stroke:var(--two);stroke-width:3;fill:none}.l2 .dash{stroke-dasharray:8 8}circle{fill:var(--fg)}text{fill:var(--fg);font:14px "Segoe UI",system-ui,sans-serif}</style>
+<g class="ax"><path d="M30 200H450M250 235V20"/></g>
+<path d="M34.0 196.9L56.5 196.0L79.0 194.9L101.5 193.5L124.0 191.6L146.5 189.2L169.0 186.2L191.5 182.3L214.0 177.2L236.5 170.7L259.0 162.4L281.5 151.8L304.0 138.0L326.5 120.5L349.0 97.9L371.5 68.8L394.0 31.6" style="fill:none;stroke:var(--fg);stroke-width:3"/>
+<g class="l1"><path d="M97.0 223.8L430.0 98.0"/></g>
+<g class="l2"><path d="M34.0 149.7L57.3 160.9L80.7 169.8L104.0 176.4L127.4 180.8L150.7 182.8L174.1 182.6L197.4 180.1L220.8 175.3L244.1 168.2L267.4 158.8L290.8 147.1L314.1 133.1L337.5 116.9L360.8 98.4L384.2 77.5L407.5 54.4" style="stroke-dasharray:7 6"/></g>
+<circle cx="250" cy="166" r="5"/>
+<g class="t"><text x="398" y="28">eˣ</text><text x="414" y="58">1 + x + x²/2</text><text x="436" y="100">1 + x</text><text x="480" y="150">At x = 0.5:</text><text x="480" y="174">eˣ = 1.649</text><text x="480" y="198">line 1.5, parabola 1.625</text></g>
+</svg>

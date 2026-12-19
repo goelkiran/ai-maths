@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 11: SGD, momentum, AdaGrad, RMSProp and Adam</title>
+<meta name="description" content="Unit 11: SGD, momentum, AdaGrad, RMSProp and Adam"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<h1 id="unit-11-sgd-momentum-adagrad-rmsprop-and-adam">Unit 11: SGD, momentum, AdaGrad, RMSProp and Adam</h1>
+<nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-a-ball-with-memory">The idea: a ball with memory</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
+<p><strong>You need first:</strong> <a href="U10_Gradient_Descent_Convexity.html">Unit 10</a>.<br><strong>After this unit you can:</strong> say what problem each optimiser solves, do a step of any of them by hand, and explain what happens in Adam's first step.<br><strong>Time:</strong> about 2 hours with the practice.</p>
+<h2 id="1-why-this-exists">1. Why this exists</h2>
+<p>Plain gradient descent has three weaknesses:</p>
+<ol><li><strong>Each step is expensive.</strong> The exact gradient needs every training example.</li><li><strong>It zigzags</strong> across narrow valleys (Unit 10).</li><li><strong>It uses one learning rate for all weights,</strong> though some need large steps and some need small ones.</li></ol>
+<p>Each method in this unit repairs one of these. Adam puts the repairs together, and that is why it is the usual default.</p>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Repairs</th><th>How</th></tr></thead><tbody><tr><td>SGD, mini-batch</td><td>cost</td><td>estimate the gradient from a few examples</td></tr><tr><td>Momentum</td><td>zigzag</td><td>remember the recent direction</td></tr><tr><td>AdaGrad</td><td>one rate for all</td><td>divide by the size of all past gradients</td></tr><tr><td>RMSProp</td><td>AdaGrad slowing to a stop</td><td>forget old gradients</td></tr><tr><td>Adam</td><td>all of these</td><td>momentum + RMSProp + a correction for the start</td></tr></tbody></table></div>
+<h2 id="2-the-idea-a-ball-with-memory">2. The idea: a ball with memory</h2>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" role="img" aria-label="Two paths in a narrow valley: gradient descent bounces between the walls, momentum settles and moves along the valley">
+
+<g style="fill:none;stroke:var(--mut);stroke-width:1.2"><ellipse cx="100" cy="130" rx="560" ry="114.8"/><ellipse cx="100" cy="130" rx="380" ry="77.9"/><ellipse cx="100" cy="130" rx="200" ry="41"/></g>
+<path d="M640.0 47.5L590.3 199.3L545.2 71.8L504.3 178.9L467.1 88.9L433.3 164.5L402.6 101.0L374.8 154.3L349.5 109.6L326.6 147.2L305.7 115.6L286.8 142.1L269.6 119.8L254.0 138.6L239.8 122.8" style="fill:none;stroke:var(--two);stroke-width:2"/>
+<path d="M640.0 47.5L613.0 130.0L571.2 179.5L522.5 159.7L472.2 118.1L423.4 105.1L377.9 122.2L336.7 140.3L300.2 140.9L268.3 130.4L240.7 123.7L217.1 126.0L197.1 131.4L180.3 133.2L166.1 131.1" style="fill:none;stroke:var(--acc);stroke-width:3"/>
+<circle cx="100" cy="130" r="5"/><circle cx="640" cy="47.5" r="5"/>
+<g class="t"><text x="60" y="118">minimum</text><text x="628" y="36">start</text><text x="440" y="236">orange: gradient descent</text><text x="440" y="254">blue: momentum</text></g>
+</svg>
+<figcaption>Fourteen steps each on ½(x² + 20y²). Gradient descent (α = 0.092) bounces from wall to wall. Momentum (α = 0.05, β = 0.6) cancels the bouncing and gets closer. The contours are part of wider ellipses.</figcaption></figure>
+<p>Roll a heavy ball down the valley. Pushes to the left and right cancel out, because they keep changing sign. Pushes along the valley add up, because they always agree. That is momentum.</p>
+<h2 id="3-the-maths">3. The maths</h2>
+<p>Write $\mathbf{g}$ for the gradient at the current point, as a column. Squares, roots and divisions below are done <strong>entry by entry</strong>, so each weight gets its own number.</p>
+<h3 id="3-1-stochastic-and-mini-batch-gradient-descent">3.1 Stochastic and mini-batch gradient descent</h3>
+<p>The loss is a sum over examples, $L(\theta)=\sum_{n=1}^NL_n(\theta)$. Instead of all $N$ gradients, use a random batch of $B$ and scale up:</p>
+<div>$$\hat{\mathbf{g}}=\frac NB\sum_{n\in\text{batch}}\nabla L_n$$</div>
+<ul><li>$B=N$: <strong>batch</strong> gradient descent. $B=1$: <strong>stochastic</strong> (SGD). In between: <strong>mini-batch</strong>.</li><li><strong>It is unbiased:</strong> averaged over all possible batches, $\hat{\mathbf{g}}$ equals the true gradient, because each example is equally likely to be chosen.</li><li><strong>It is noisy:</strong> larger batches have less noise. The variance falls roughly like $1/B$.</li></ul>
+<p>Because of the noise, SGD with a fixed $\alpha$ keeps jittering around the minimum. Letting $\alpha$ decay (Unit 10) calms it down.</p>
+<p>If the loss is written as an <em>average</em> instead of a sum, drop the $N$.</p>
+<h3 id="3-2-momentum">3.2 Momentum</h3>
+<div>$$\mathbf{v}\leftarrow\beta\mathbf{v}-\alpha\mathbf{g},\qquad\mathbf{w}\leftarrow\mathbf{w}+\mathbf{v}\qquad(\mathbf{v}=\mathbf{0}\text{ at first, }0\le\beta&lt;1)$$</div>
+<p>Unroll it and you see the memory:</p>
+<div>$$\mathbf{v}_t=-\alpha\left(\mathbf{g}_t+\beta\mathbf{g}_{t-1}+\beta^2\mathbf{g}_{t-2}+\dots\right)$$</div>
+<ul><li><strong>Gradient always the same:</strong> the sum tends to $\tfrac1{1-\beta}$. With $\beta=0.9$ the steps become up to <strong>10 times</strong> longer.</li><li><strong>Gradient changing sign every step:</strong> the sum tends to $\tfrac1{1+\beta}$. With $\beta=0.9$ the steps shrink to about <strong>half</strong>.</li></ul>
+<p>That is the picture in two lines. $\beta=0$ gives plain gradient descent.</p>
+<p>The same method is often written with the last move: $\mathbf{x}_{k+1}=\mathbf{x}_k-\alpha\mathbf{g}_k+\beta(\mathbf{x}_k-\mathbf{x}_{k-1})$. The velocity $\mathbf{v}$ simply <em>is</em> the last move.</p>
+<h3 id="3-3-adagrad">3.3 AdaGrad</h3>
+<p>Keep a running total of squared gradients for each weight, and divide by its root:</p>
+<div>$$A\leftarrow A+\mathbf{g}^2,\qquad\mathbf{w}\leftarrow\mathbf{w}-\frac\alpha{\sqrt{A}}\,\mathbf{g}$$</div>
+<p>A small $\epsilon$, about $10^{-8}$, is added to $A$ to avoid dividing by 0.</p>
+<ul><li><strong>The scale of the gradient cancels.</strong> The very first step is $\alpha\mathbf{g}/\sqrt{\mathbf{g}^2}=\alpha\cdot\operatorname{sign}(\mathbf{g})$: every weight moves by exactly $\alpha$, however large or small its gradient.</li><li><strong>The weakness:</strong> $A$ only grows. For a steady gradient the step after $t$ rounds is $\alpha/\sqrt t$, so progress fades away, perhaps before the minimum is reached.</li></ul>
+<h3 id="3-4-rmsprop">3.4 RMSProp</h3>
+<p>Replace the total by a <strong>fading average</strong>:</p>
+<div>$$A\leftarrow\rho A+(1-\rho)\mathbf{g}^2,\qquad\mathbf{w}\leftarrow\mathbf{w}-\frac\alpha{\sqrt{A}}\,\mathbf{g}$$</div>
+<p>A gradient from $t$ steps ago counts only $\rho^t$ as much, so $A$ can shrink again and the steps don't die out.</p>
+<p><strong>The weakness:</strong> $A$ starts at 0, so at first it is far too small. On step 1, $A=(1-\rho)\mathbf{g}^2$ and the step is $\dfrac\alpha{\sqrt{1-\rho}}$. With $\rho=0.9$ that is 3.2 times what you asked for.</p>
+<h3 id="3-5-adam">3.5 Adam</h3>
+<p>Use a fading average of the gradient (momentum) <strong>and</strong> of its square (RMSProp), and correct both for starting at 0:</p>
+<div>$$F\leftarrow\rho_fF+(1-\rho_f)\mathbf{g},\qquad A\leftarrow\rho A+(1-\rho)\mathbf{g}^2$$</div>
+<div>$$\mathbf{w}\leftarrow\mathbf{w}-\alpha_t\frac{F}{\sqrt A},\qquad\alpha_t=\alpha\,\frac{\sqrt{1-\rho^t}}{1-\rho_f^t}$$</div>
+<p>Usual values: $\rho_f=0.9$, $\rho=0.999$, $\alpha=0.001$. (PyTorch calls the first two $\beta_1$ and $\beta_2$.)</p>
+<p><strong>Where the correction comes from.</strong> For a steady gradient $\mathbf{g}$, after $t$ steps $F=(1-\rho_f^t)\mathbf{g}$ and $A=(1-\rho^t)\mathbf{g}^2$. (Add up the geometric series.) Both are too small by a known factor. Dividing those factors out gives $\hat F=F/(1-\rho_f^t)$ and $\hat A=A/(1-\rho^t)$. The update $\alpha\hat F/\sqrt{\hat A}$ is the formula above. $\blacksquare$</p>
+<p>As $t$ grows, $\rho^t$ and $\rho_f^t$ tend to 0 and $\alpha_t\to\alpha$: the correction switches itself off.</p>
+<p><strong>First step:</strong> $\hat F=\mathbf{g}$ and $\hat A=\mathbf{g}^2$, so again the step is $\alpha\cdot\operatorname{sign}(\mathbf{g})$.</p>
+<h2 id="4-worked-example">4. Worked example</h2>
+<p>Minimise $J(w)=w^2$ from $w_0=1$ with $\alpha=0.1$. Do two steps of each method. The gradient is $g=2w$.</p>
+<p><strong>Momentum, $\beta=0.9$.</strong></p>
+<ul><li>$v_1=-0.1(2)=-0.2$, so $w_1=0.8$.</li><li>$g=1.6$, $\;v_2=0.9(-0.2)-0.1(1.6)=-0.34$, so $w_2=0.46$.</li></ul>
+<p><strong>AdaGrad.</strong></p>
+<ul><li>$A=4$, step $\tfrac{0.1}{2}\cdot2=0.1$, so $w_1=0.9$.</li><li>$g=1.8$, $\;A=4+3.24=7.24$, step $\tfrac{0.1\cdot1.8}{2.6907}=0.0669$, so $w_2=0.8331$.</li></ul>
+<p><strong>RMSProp, $\rho=0.9$.</strong></p>
+<ul><li>$A=0.1\cdot4=0.4$, step $\tfrac{0.1\cdot2}{0.6325}=0.3162$, so $w_1=0.6838$.</li><li>$g=1.3675$, $\;A=0.36+0.1870=0.5470$, step $0.1849$, so $w_2=0.4989$.</li></ul>
+<p><strong>Adam, $\rho_f=0.9,\;\rho=0.999$.</strong></p>
+<ul><li>$F=0.2$, $A=0.004$, $\;\alpha_1=0.1\cdot\tfrac{\sqrt{0.001}}{0.1}=0.03162$, step $0.03162\cdot\tfrac{0.2}{0.06325}=0.1$, so $w_1=0.9$.</li><li>$g=1.8$, $\;F=0.36$, $A=0.007236$, $\;\alpha_2=0.02353$, step $0.0996$, so $w_2=0.8004$.</li></ul>
+<div class="scroll"><table><thead><tr><th>Method</th><th>$w_1$</th><th>$w_2$</th><th>$w_3$</th><th>What to notice</th></tr></thead><tbody><tr><td>Gradient descent</td><td>0.8000</td><td>0.6400</td><td>0.5120</td><td>step shrinks with the gradient</td></tr><tr><td>Momentum</td><td>0.8000</td><td>0.4600</td><td>0.0620</td><td>speeds up</td></tr><tr><td>AdaGrad</td><td>0.9000</td><td>0.8331</td><td>0.7805</td><td>first step exactly $\alpha$, then fading</td></tr><tr><td>RMSProp</td><td>0.6838</td><td>0.4989</td><td>0.3692</td><td>first step 3.16 times $\alpha$</td></tr><tr><td>Adam</td><td>0.9000</td><td>0.8004</td><td>0.7016</td><td>steps stay close to $\alpha$</td></tr></tbody></table></div>
+<p>This doesn't show which is best. One smooth curve is too easy a test. The differences matter in valleys, with noise, and when weights have very different scales.</p>
+<h3 id="the-same-thing-in-python">The same thing in Python</h3>
+<pre><code>from math import sqrt
+
+def run(method, w=1.0, a=0.1, steps=3):
+    v = A = F = 0.0
+    path = []
+    for t in range(1, steps + 1):
+        g = 2 * w                                        # gradient of w^2
+        if method == "gd":       w -= a * g
+        elif method == "momentum": v = 0.9 * v - a * g; w += v
+        elif method == "adagrad":  A += g * g; w -= a * g / sqrt(A)
+        elif method == "rmsprop":  A = 0.9 * A + 0.1 * g * g; w -= a * g / sqrt(A)
+        elif method == "adam":
+            F = 0.9 * F + 0.1 * g; A = 0.999 * A + 0.001 * g * g
+            w -= a * sqrt(1 - 0.999**t) / (1 - 0.9**t) * F / sqrt(A)
+        path.append(round(w, 4))
+    return path
+
+for m in ("gd", "momentum", "adagrad", "rmsprop", "adam"):
+    print(m, run(m))</code></pre>
+<h2 id="5-scenarios">5. Scenarios</h2>
+<h3 id="physics-momentum-is-really-momentum">Physics: momentum is really momentum</h3>
+<p>A ball of mass $m$ rolls on a surface with potential energy $U$, slowed down by drag $\gamma$:</p>
+<div>$$m\,\dot{\mathbf{v}}=-\nabla U-\gamma\mathbf{v}$$</div>
+<p>Take small time steps, and you get exactly the update of 3.2 (problem 10). The learning rate corresponds to $\Delta t^2/m$, and $\beta=1-\gamma\Delta t/m$ says how much speed survives each step. Heavy drag ($\beta$ near 0) is the ball in honey from <a href="U10_Gradient_Descent_Convexity.html">Unit 10</a>. Little drag ($\beta$ near 1) is a ball on ice: fast, but it overshoots.</p>
+<p><strong>Terminal speed.</strong> A falling raindrop stops accelerating when drag balances gravity, $v=mg/\gamma$. In the same way, with a steady gradient the momentum steps stop growing at $\tfrac1{1-\beta}$ times the plain step. For $\beta=0.9$ that is 10 times.</p>
+<h3 id="ai-ml-a-typical-recipe-for-training-a-transformer">AI/ML: a typical recipe for training a transformer</h3>
+<div class="scroll"><table><thead><tr><th>Choice</th><th>Typical value</th><th>Which part of this unit</th></tr></thead><tbody><tr><td>Optimiser</td><td>AdamW</td><td>Adam, plus weight decay done separately (problem 11)</td></tr><tr><td>$\rho_f,\;\rho$</td><td>0.9, and 0.95 to 0.999</td><td>memory of about 10 and 20 to 1000 steps</td></tr><tr><td>Warm-up</td><td>learning rate rises from 0 over the first steps</td><td>early averages of $\mathbf{g}^2$ rest on few samples and are noisy</td></tr><tr><td>Decay</td><td>cosine</td><td>large steps early, small steps late</td></tr><tr><td>Clipping</td><td>scale $\mathbf{g}$ down if $\|\mathbf{g}\|&gt;1$</td><td>protects against cliffs</td></tr></tbody></table></div>
+<p><em>Example:</em> with a peak learning rate of $3\cdot10^{-4}$ and a linear warm-up of 1000 steps, step 100 uses $3\cdot10^{-5}$.</p>
+<p><strong>What it costs.</strong> Adam stores $F$ and $A$ for every weight. A model with 7 billion weights in 32-bit format needs 28 GB for the weights, another 28 GB for the gradients and 56 GB for Adam. The optimiser is the largest item. That is one reason for half-precision training and for LoRA (<a href="U03_Vector_Spaces_Rank.html">Unit 3</a>).</p>
+<h3 id="ai-ml-how-large-should-a-batch-be">AI/ML: how large should a batch be?</h3>
+<p>The noise of the gradient falls like $1/\sqrt B$. Going from 32 to 128 examples costs 4 times as much and only halves the noise. After some point it is better to take more steps. A little noise even helps: it shakes the weights out of saddles and sharp minima.</p>
+<h3 id="where-this-comes-back">Where this comes back</h3>
+<ul><li><strong>Sparse features</strong> such as rare words suit AdaGrad: a weight that is rarely updated keeps a small $A$ and therefore a large step.</li><li><strong>Transformers</strong> (<a href="U15_Transformer_Maths.html">Unit 15</a>) are trained with exactly this recipe.</li></ul>
+<h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2>
+<ol><li>Dividing by $A$ instead of $\sqrt A$.</li><li>Using the old $A$ in the update. Update $A$ first, then use it.</li><li>Sign confusion in momentum. With $\mathbf{v}\leftarrow\beta\mathbf{v}-\alpha\mathbf{g}$ you <strong>add</strong> $\mathbf{v}$. Some books use $\mathbf{v}\leftarrow\beta\mathbf{v}+\alpha\mathbf{g}$ and subtract it.</li><li>Adding the squared gradients of different weights together. Each weight has its own $A$.</li><li>Forgetting the factor $(1-\rho)$ in RMSProp and Adam.</li><li>Starting Adam's counter at $t=0$, which divides by zero. The first step is $t=1$.</li><li>Saying that AdaGrad takes smaller <em>steps</em> for weights with large gradients. The <em>rate</em> $\alpha/\sqrt A$ is smaller, but the step also contains the gradient, and the two cancel (problem 3).</li></ol>
+<h2 id="7-formula-card">7. Formula card</h2>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Update</th></tr></thead><tbody><tr><td>SGD</td><td>$\mathbf{w}\leftarrow\mathbf{w}-\alpha\hat{\mathbf{g}}$, $\;\hat{\mathbf{g}}$ from a batch, unbiased</td></tr><tr><td>Momentum</td><td>$\mathbf{v}\leftarrow\beta\mathbf{v}-\alpha\mathbf{g}$; $\;\mathbf{w}\leftarrow\mathbf{w}+\mathbf{v}$</td></tr><tr><td>AdaGrad</td><td>$A\leftarrow A+\mathbf{g}^2$; $\;\mathbf{w}\leftarrow\mathbf{w}-\alpha\mathbf{g}/\sqrt A$</td></tr><tr><td>RMSProp</td><td>$A\leftarrow\rho A+(1-\rho)\mathbf{g}^2$; same update</td></tr><tr><td>Adam</td><td>also $F\leftarrow\rho_fF+(1-\rho_f)\mathbf{g}$; $\;\mathbf{w}\leftarrow\mathbf{w}-\alpha_tF/\sqrt A$</td></tr><tr><td>Adam's rate</td><td>$\alpha_t=\alpha\sqrt{1-\rho^t}/(1-\rho_f^t)$</td></tr><tr><td>Momentum gain</td><td>steady $\tfrac1{1-\beta}$; alternating $\tfrac1{1+\beta}$</td></tr><tr><td>First step</td><td>AdaGrad, Adam: $\alpha$; RMSProp: $\alpha/\sqrt{1-\rho}$</td></tr></tbody></table></div>
+<p><strong>Blank-page test.</strong> Without looking, write: the table of which method repairs what; all five updates; the unrolled momentum sum; why AdaGrad slows down; where Adam's correction comes from.</p>
+<h2 id="8-practice">8. Practice</h2>
+<p>Work on paper, then open the <a href="U11_Optimisers_Solutions.html">solutions</a>.</p>
+<h3 id="easy">Easy</h3>
+<ol><li><strong>How long is the memory?</strong> In $F\leftarrow\beta F+(1-\beta)g$, an old gradient counts $\beta^t$ as much after $t$ steps. After how many steps has its weight fallen to one half, for $\beta=0.9$, $0.99$ and $0.999$?</li><li>With $\beta=0.9$, how many times longer do momentum steps become for a steady gradient? What about $\beta=0.99$? And for a gradient that changes sign every step?</li><li>Under AdaGrad, weight 1 gets gradients $+100,-100,+100,\dots$ and weight 2 gets $0.1,0.1,0.1,\dots$ Find the size of the $t$-th step for each, and how far each has moved after 4 steps.</li></ol>
+<h3 id="medium">Medium</h3>
+<ol start="4"><li>Two weights have the gradients $1000$ and $0.001$ in the first step, with $\alpha=0.01$. How far does each move with plain gradient descent, and with Adam? When is each behaviour an advantage?</li><li>Minimise $f(x,y)=x^2+100y^2$ from $(1,1)$ with $\alpha=0.1$. Take one step with gradient descent and one with AdaGrad. What does this show?</li><li>Four examples have gradients $1,3,5,7$, and the loss is their average. (a) Find the true gradient. (b) List all batches of size 2 and their gradients, and show that the estimate is unbiased. (c) Compare its variance with that of batches of size 1.</li></ol>
+<h3 id="challenge">Challenge</h3>
+<ol start="7"><li>Momentum on $f(x)=2x^2$ starts at $x_0=1$ with $\alpha=0.1$ and unknown $\beta$. After two steps $x_2=0.2$. (a) Find $\beta$. (b) Find $x_3$. What has happened? (c) Where would plain gradient descent be after two steps?</li><li>Show that with a constant gradient $g\neq0$, every step of Adam has size exactly $\alpha$. What happens with RMSProp?</li><li>Show that the two forms of momentum in 3.2 are the same method.</li><li><strong>The rolling ball (physics).</strong> Start from $m\dot{\mathbf{v}}=-\nabla U-\gamma\mathbf{v}$ and $\dot{\mathbf{x}}=\mathbf{v}$. Replace the derivatives by steps of length $\Delta t$, and bring the result into the form of 3.2. Which quantities play the parts of $\alpha$ and $\beta$?</li><li><strong>Why AdamW? (AI)</strong> You want to pull every weight gently towards 0. Method 1 adds $\lambda w$ to the gradient and runs Adam. Method 2 (AdamW) runs Adam on the data gradient only and then subtracts $\alpha\lambda w$. Take a weight whose data gradient is exactly 0, with $w=2$, $\alpha=0.01$ and $\lambda=0.1$. How far does each method move it in the first step? What if $\lambda=0.001$? Which method respects $\lambda$?</li></ol>
+<h2 id="9-read-more">9. Read more</h2>
+<ul><li><strong>Aggarwal, <em>Linear Algebra and Optimization for Machine Learning</em>:</strong> momentum, AdaGrad, RMSProp and Adam, with the same view of their weaknesses.</li><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> section 7.1 (momentum and stochastic gradient descent).</li><li><strong>Kingma &amp; Ba (2015), "Adam: A Method for Stochastic Optimization"</strong> and <strong>Loshchilov &amp; Hutter (2019), "Decoupled Weight Decay Regularization"</strong> (AdamW).</li></ul>
+<nav class="pager"><a href="U10_Gradient_Descent_Convexity.html">Previous<br>Unit 10: Gradient descent and convexity</a><a href="U12_Constrained_Optimisation.html">Next<br>Unit 12: Constraints, Lagrange multipliers, duality and KKT</a></nav>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>

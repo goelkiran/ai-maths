@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 270" role="img" aria-label="The matrix stretches (1,1) to (3,3), keeps (1,-1) fixed, and turns (1,0) to (2,1)">
+<style>:root{--bg:#fff;--fg:#1d2430;--mut:#5b6575;--soft:#eef2f7;--acc:#1f5fbf;--two:#c2570c}@media(prefers-color-scheme:dark){:root{--bg:#14181f;--fg:#e4e8ee;--mut:#9aa5b5;--soft:#1c222c;--acc:#7fb0ff;--two:#ff9d57}}
+.ax path{stroke:var(--mut);fill:none}.l1 path{stroke:var(--acc);stroke-width:3;fill:none}.l2 path{stroke:var(--two);stroke-width:3;fill:none}.l2 .dash{stroke-dasharray:8 8}circle{fill:var(--fg)}text{fill:var(--fg);font:14px "Segoe UI",system-ui,sans-serif}</style>
+<defs><marker id="c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--acc);stroke:none"/></marker><marker id="c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--two);stroke:none"/></marker></defs>
+<g class="ax"><path d="M30 190H220M50 250V30M270 190H450M290 250V30M510 190H700M530 250V30"/></g>
+<g class="l2"><path d="M50 190L200 40" marker-end="url(#c2)"/><path d="M290 190L340 240" marker-end="url(#c2)"/><path d="M530 190L630 140" marker-end="url(#c2)"/></g>
+<g class="l1"><path d="M50 190L100 140" marker-end="url(#c1)"/><path d="M530 190H580" marker-end="url(#c1)"/></g>
+<g class="l1"><path d="M290 190L340 240" class="dash" stroke-dasharray="7 7"/></g>
+<g class="t"><text x="108" y="150">(1, 1)</text><text x="150" y="32">(3, 3)</text><text x="348" y="236">(1, −1), unchanged</text><text x="584" y="208">(1, 0)</text><text x="636" y="138">(2, 1)</text><text x="80" y="266">stretched by 3</text><text x="290" y="266">stretched by 1</text><text x="560" y="266">turned</text></g>
+</svg>

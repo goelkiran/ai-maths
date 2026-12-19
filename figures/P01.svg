@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" aria-label="Left: bar heights of a discrete distribution. Right: area under a density">
+<style>:root{--bg:#fff;--fg:#1d2430;--mut:#5b6575;--soft:#eef2f7;--acc:#1f5fbf;--two:#c2570c}@media(prefers-color-scheme:dark){:root{--bg:#14181f;--fg:#e4e8ee;--mut:#9aa5b5;--soft:#1c222c;--acc:#7fb0ff;--two:#ff9d57}}
+.ax path{stroke:var(--mut);fill:none}.l1 path{stroke:var(--acc);stroke-width:3;fill:none}.l2 path{stroke:var(--two);stroke-width:3;fill:none}.l2 .dash{stroke-dasharray:8 8}circle{fill:var(--fg)}text{fill:var(--fg);font:14px "Segoe UI",system-ui,sans-serif}</style>
+<g class="ax"><path d="M40 250H340M400 250H690M430 250V30"/></g>
+<g style="fill:var(--acc);stroke:none"><rect x="60" y="190" width="26" height="60"/><rect x="106" y="100" width="26" height="150"/><rect x="152" y="70" width="26" height="180"/><rect x="198" y="130" width="26" height="120"/><rect x="244" y="190" width="26" height="60"/><rect x="290" y="220" width="26" height="30"/></g>
+<path d="M430 250L640 70V250Z" style="fill:var(--soft);stroke:none"/>
+<path d="M500 250V190L570 130V250Z" style="fill:var(--acc);opacity:.35;stroke:none"/>
+<g class="l1"><path d="M430 250L640 70"/></g>
+<g class="l2"><path d="M169.6 262V278M570 262V278"/></g>
+<g class="t"><text x="69" y="266">0</text><text x="115" y="266">1</text><text x="155" y="266">2</text><text x="207" y="266">3</text><text x="253" y="266">4</text><text x="299" y="266">5</text><text x="426" y="266">0</text><text x="496" y="266">1</text><text x="555" y="266">2</text><text x="636" y="266">3</text><text x="140" y="294">mean 2.1</text><text x="545" y="294">mean 2</text><text x="60" y="24">Discrete: heights add up to 1</text><text x="430" y="24">Continuous: total area is 1</text></g>
+</svg>

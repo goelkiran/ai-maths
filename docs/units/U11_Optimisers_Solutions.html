@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 11 solutions: SGD, momentum, AdaGrad, RMSProp and Adam</title>
+<meta name="description" content="Unit 11 solutions: SGD, momentum, AdaGrad, RMSProp and Adam"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<h1 id="unit-11-solutions-sgd-momentum-adagrad-rmsprop-and-adam">Unit 11 solutions: SGD, momentum, AdaGrad, RMSProp and Adam</h1>
+<nav class="toc"><a href="#easy">Easy</a> <a href="#medium">Medium</a> <a href="#challenge">Challenge</a></nav>
+<p>Back to the <a href="U11_Optimisers.html">unit</a>. Try each problem on paper first. If you get stuck, read only the first line of the solution, then go back.</p>
+<h2 id="easy">Easy</h2>
+<h3 id="problem-1">Problem 1</h3>
+<p><strong>Start:</strong> solve $\beta^t=\tfrac12$: $\;t=\dfrac{\ln2}{-\ln\beta}$.</p>
+<div class="scroll"><table><thead><tr><th>$\beta$</th><th>Steps to one half</th></tr></thead><tbody><tr><td>0.9</td><td>6.6</td></tr><tr><td>0.99</td><td>69</td></tr><tr><td>0.999</td><td>693</td></tr></tbody></table></div>
+<p>Rule of thumb: the memory is about $\tfrac1{1-\beta}$ steps long. This is the same calculation as the half-life of a radioactive substance.</p>
+<h3 id="problem-2">Problem 2</h3>
+<p><strong>Start:</strong> add up the geometric series.</p>
+<ul><li>Steady: $1+\beta+\beta^2+\dots=\dfrac1{1-\beta}$. That is <strong>10 times</strong> for 0.9 and <strong>100 times</strong> for 0.99, once it has built up.</li><li>Alternating: $1-\beta+\beta^2-\dots=\dfrac1{1+\beta}$. That is <strong>0.53 times</strong> for 0.9 and about <strong>0.50</strong> for 0.99.</li></ul>
+<p>A higher $\beta$ needs more steps to build up speed, and also more to slow down again, so it can shoot past the minimum.</p>
+<h3 id="problem-3">Problem 3</h3>
+<p><strong>Start:</strong> after $t$ rounds $A=t\,g^2$, since squaring removes the sign.</p>
+<p>Step size for both:</p>
+<div>$$\frac{\alpha|g|}{\sqrt{t\,g^2}}=\frac\alpha{\sqrt t}$$</div>
+<p>The 100 and the 0.1 cancel completely. <strong>The sizes are equal.</strong> After 4 steps, ignoring the overall sign:</p>
+<ul><li>Weight 1: $\alpha\left(1-\tfrac1{\sqrt2}+\tfrac1{\sqrt3}-\tfrac12\right)\approx0.37\alpha$</li><li>Weight 2: $\alpha\left(1+\tfrac1{\sqrt2}+\tfrac1{\sqrt3}+\tfrac12\right)\approx2.78\alpha$</li></ul>
+<p>So weight 2 gets about 7.5 times as far, because its steps agree, not because they are larger.</p>
+<h2 id="medium">Medium</h2>
+<h3 id="problem-4">Problem 4</h3>
+<p><strong>Start:</strong> Adam's first step is $\alpha\cdot\operatorname{sign}(g)$.</p>
+<div class="scroll"><table><thead><tr><th></th><th>$g=1000$</th><th>$g=0.001$</th></tr></thead><tbody><tr><td>Gradient descent</td><td>10</td><td>0.00001</td></tr><tr><td>Adam</td><td>0.01</td><td>0.01</td></tr></tbody></table></div>
+<p><strong>Adam's advantage:</strong> neither weight explodes and neither stands still, so one learning rate suits layers with very different gradients.</p>
+<p><strong>Gradient descent's advantage:</strong> near a minimum the gradients fade, and so do its steps. Adam keeps taking steps of about $\alpha$ as long as the gradients agree in sign, even when they are tiny. So Adam needs a learning rate that decays.</p>
+<h3 id="problem-5">Problem 5</h3>
+<p><strong>Start:</strong> $\mathbf{g}=(2x,200y)=(2,200)$.</p>
+<ul><li><strong>Gradient descent:</strong> $(1,1)-0.1(2,200)=(0.8,\,-19)$. $x$ improves a little and $y$ explodes: $f$ goes from 101 to $0.64+36100$.</li><li><strong>AdaGrad:</strong> $A=(4,40000)$, so both steps are $0.1$: $(0.9,\,0.9)$, and $f=0.81+81=81.81$.</li></ul>
+<p><strong>What it shows:</strong> gradient descent would need $\alpha&lt;0.01$ for the sake of $y$, and then $x$ would crawl. AdaGrad gives each weight its own scale, so one $\alpha$ suits both.</p>
+<h3 id="problem-6">Problem 6</h3>
+<p><strong>Start:</strong> average the four numbers.</p>
+<p><strong>(a)</strong> $\tfrac{1+3+5+7}4=4$</p>
+<p><strong>(b)</strong> The six batches of size 2:</p>
+<div class="scroll"><table><thead><tr><th>Batch</th><th>1, 3</th><th>1, 5</th><th>1, 7</th><th>3, 5</th><th>3, 7</th><th>5, 7</th></tr></thead><tbody><tr><td>Gradient</td><td>2</td><td>3</td><td>4</td><td>4</td><td>5</td><td>6</td></tr></tbody></table></div>
+<p>Their average is $\tfrac{24}6=4$, the true gradient. So the estimate is <strong>unbiased</strong> ✓</p>
+<p><strong>(c)</strong> Size 2: the variance is $\tfrac{4+1+0+0+1+4}6=\tfrac53\approx1.67$. Size 1: $\tfrac{9+1+1+9}4=5$.</p>
+<p>Doubling the batch cut the variance to a third. For a large data set doubling it would halve the variance. The extra gain here comes from drawing without replacement from only four examples.</p>
+<h2 id="challenge">Challenge</h2>
+<h3 id="problem-7">Problem 7</h3>
+<p><strong>Start:</strong> $f'(x)=4x$, so $\alpha f'(x)=0.4x$. Use $x_{k+1}=x_k-0.4x_k+\beta(x_k-x_{k-1})$.</p>
+<p><strong>(a)</strong> $x_1=0.6$. Then $x_2=0.6-0.24+\beta(0.6-1)=0.36-0.4\beta=0.2$, so $\boldsymbol{\beta=0.4}$.</p>
+<p><strong>(b)</strong> $x_3=0.2-0.08+0.4(0.2-0.6)=0.12-0.16=\mathbf{-0.04}$. The ball has rolled past the minimum at 0. It will come back.</p>
+<p><strong>(c)</strong> $0.6^2=\mathbf{0.36}$. Momentum got closer in the same number of steps.</p>
+<h3 id="problem-8">Problem 8</h3>
+<p><strong>Start:</strong> find $F$ and $A$ after $t$ steps by adding a geometric series.</p>
+<div>$$F=(1-\rho_f)g\left(1+\rho_f+\dots+\rho_f^{t-1}\right)=(1-\rho_f^t)\,g,\qquad A=(1-\rho^t)\,g^2$$</div>
+<p>Then</p>
+<div>$$\text{step}=\alpha\frac{\sqrt{1-\rho^t}}{1-\rho_f^t}\cdot\frac{(1-\rho_f^t)\,g}{\sqrt{1-\rho^t}\,|g|}=\alpha\,\frac g{|g|}$$</div>
+<p>Everything cancels: the size is <strong>exactly $\alpha$ at every step</strong>. $\blacksquare$ (Ignoring the tiny $\epsilon$.)</p>
+<p><strong>RMSProp</strong> has no correction: the step is $\dfrac{\alpha g}{\sqrt{1-\rho^t}\,|g|}$. It starts at $\alpha/\sqrt{1-\rho}$ and falls towards $\alpha$. For $\rho=0.9$: $3.16\alpha,\;2.29\alpha,\;1.92\alpha,\dots$</p>
+<p><strong>AdaGrad</strong>, for comparison, gives $\alpha/\sqrt t$, which falls to 0.</p>
+<h3 id="problem-9">Problem 9</h3>
+<p><strong>Start:</strong> show that $\mathbf{v}$ is the last move.</p>
+<p>From $\mathbf{w}_{k}=\mathbf{w}_{k-1}+\mathbf{v}_{k}$ we get $\mathbf{v}_{k}=\mathbf{w}_{k}-\mathbf{w}_{k-1}$. Put this into the next update:</p>
+<div>$$\mathbf{w}_{k+1}=\mathbf{w}_k+\mathbf{v}_{k+1}=\mathbf{w}_k+\beta\mathbf{v}_k-\alpha\mathbf{g}_k=\mathbf{w}_k-\alpha\mathbf{g}_k+\beta(\mathbf{w}_k-\mathbf{w}_{k-1})$$</div>
+<p>which is the second form. At the start $\mathbf{v}=\mathbf{0}$ corresponds to having no previous move. $\blacksquare$</p>
+<h3 id="problem-10">Problem 10</h3>
+<p><strong>Start:</strong> $\dot{\mathbf{v}}\approx\dfrac{\mathbf{v}_{k+1}-\mathbf{v}_k}{\Delta t}$ and $\mathbf{x}_{k+1}=\mathbf{x}_k+\Delta t\,\mathbf{v}_{k+1}$.</p>
+<p>The first equation gives</p>
+<div>$$\mathbf{v}_{k+1}=\left(1-\frac{\gamma\Delta t}m\right)\mathbf{v}_k-\frac{\Delta t}m\nabla U(\mathbf{x}_k)$$</div>
+<p>Now measure the movement per step, $\mathbf{u}_k=\Delta t\,\mathbf{v}_k$, and multiply by $\Delta t$:</p>
+<div>$$\mathbf{u}_{k+1}=\underbrace{\left(1-\frac{\gamma\Delta t}m\right)}_{\beta}\mathbf{u}_k-\underbrace{\frac{\Delta t^2}m}_{\alpha}\nabla U(\mathbf{x}_k),\qquad\mathbf{x}_{k+1}=\mathbf{x}_k+\mathbf{u}_{k+1}$$</div>
+<p>That is 3.2 exactly. $\blacksquare$ A heavy ball (large $m$) has a small $\alpha$ and a $\beta$ close to 1: it reacts slowly and remembers long.</p>
+<h3 id="problem-11">Problem 11</h3>
+<p><strong>Start:</strong> Adam's first step has size $\alpha$, whatever the size of the gradient.</p>
+<p><strong>Method 1:</strong> the gradient is $\lambda w$, which is $0.2$ or $0.002$. Adam turns either into a step of $\alpha=\mathbf{0.01}$. The value of $\lambda$ makes <strong>no difference</strong>.</p>
+<p><strong>Method 2:</strong> the data gradient is 0, so Adam does nothing. Then $w$ shrinks by $\alpha\lambda w=0.01\cdot0.1\cdot2=\mathbf{0.002}$, or by $\mathbf{0.00002}$ for $\lambda=0.001$.</p>
+<p>Only <strong>AdamW</strong> respects $\lambda$. In method 1, the division by $\sqrt A$ cancels it. For a weight with large data gradients, method 1 has the opposite fault: the decay is divided by a large number and nearly disappears.</p>
+<nav class="pager"><a href="U11_Optimisers.html">Back to the unit</a></nav>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>

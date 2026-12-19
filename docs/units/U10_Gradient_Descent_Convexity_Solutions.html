@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 10 solutions: Gradient descent and convexity</title>
+<meta name="description" content="Unit 10 solutions: Gradient descent and convexity"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<h1 id="unit-10-solutions-gradient-descent-and-convexity">Unit 10 solutions: Gradient descent and convexity</h1>
+<nav class="toc"><a href="#easy">Easy</a> <a href="#medium">Medium</a> <a href="#challenge">Challenge</a></nav>
+<p>Back to the <a href="U10_Gradient_Descent_Convexity.html">unit</a>. Try each problem on paper first. If you get stuck, read only the first line of the solution, then go back.</p>
+<h2 id="easy">Easy</h2>
+<h3 id="problem-1">Problem 1</h3>
+<p><strong>Start:</strong> find $f''$ where you can.</p>
+<ul><li><strong>(a) Convex:</strong> $f''=2$.</li><li><strong>(b) Not convex on $\mathbb{R}$:</strong> $f''=6x&lt;0$ for $x&lt;0$. (On $x\ge0$ alone it is convex.)</li><li><strong>(c) Convex:</strong> $f''=e^x&gt;0$.</li><li><strong>(d) Convex:</strong> $f''=1/x^2&gt;0$.</li><li><strong>(e) Convex,</strong> but $f''$ doesn't exist at 0, so use the chord test: $|\theta x+(1-\theta)y|\le\theta|x|+(1-\theta)|y|$, by the triangle inequality.</li></ul>
+<h3 id="problem-2">Problem 2</h3>
+<p><strong>Start:</strong> substitute $t=10$.</p>
+<ul><li>(i) $0.1\,e^{-1}\approx\mathbf{0.0368}$</li><li>(ii) $\dfrac{0.1}{1+1}=\mathbf{0.05}$</li><li>(iii) $\tfrac12\cdot0.1\,(1+\cos\tfrac\pi2)=\mathbf{0.05}$</li></ul>
+<p>The <strong>cosine schedule</strong> reaches exactly 0 at $t=T$. It stays high for a while, falls fastest in the middle and lands gently. It is a common choice for training transformers. The other two only approach 0.</p>
+<h3 id="problem-3">Problem 3</h3>
+<p><strong>Start:</strong> as a column, the gradient is $A\mathbf{x}+\mathbf{b}$.</p>
+<p><strong>(a)</strong> At $(0,0)$ the gradient is $\mathbf{b}=(-5,-7)$, so $\mathbf{x}_1=-0.2(-5,-7)=(1,\,1.4)$.</p>
+<p><strong>(b)</strong> Solve $A\mathbf{x}=-\mathbf{b}=(5,7)$. With $\det A=8$:</p>
+<div>$$\mathbf{x}^*=\frac18\begin{bmatrix}3&amp;-1\\-1&amp;3\end{bmatrix}\begin{bmatrix}5\\7\end{bmatrix}=(1,\,2)$$</div>
+<p><strong>(c)</strong> The eigenvalues are $3\pm1=4$ and $2$. The limit is $\alpha&lt;\tfrac24=\mathbf{0.5}$. The condition number is only 2, so this bowl is nearly round.</p>
+<h2 id="medium">Medium</h2>
+<h3 id="problem-4">Problem 4</h3>
+<p><strong>Start:</strong> $f'(x)=4x(x^2-1)$.</p>
+<div class="scroll"><table><thead><tr><th>$k$</th><th>(a) $x_k$, $\alpha=0.4$</th><th>(b) $x_k$, $\alpha=0.2$</th></tr></thead><tbody><tr><td>0</td><td>0.5</td><td>0.5</td></tr><tr><td>1</td><td>1.1</td><td>0.8</td></tr><tr><td>2</td><td>0.7304</td><td>1.0304</td></tr><tr><td>3</td><td>1.2756</td><td>0.9795</td></tr></tbody></table></div>
+<p><strong>(a)</strong> jumps back and forth across 1, and the jumps get larger. <strong>(b)</strong> also overshoots slightly, but each error is smaller than the one before.</p>
+<p><strong>Why:</strong> $f''(1)=12-4=8$, so near the minimum a safe step needs $\alpha&lt;\tfrac28=0.25$. With 0.4 the error is multiplied by $1-3.2=-2.2$ near the minimum, with 0.2 by $1-1.6=-0.6$.</p>
+<h3 id="problem-5">Problem 5</h3>
+<p><strong>(a) Start:</strong> $\mathbf{g}=(x,\kappa y)=(\kappa,\kappa)$ at $(\kappa,1)$.</p>
+<div>$$\alpha=\frac{\mathbf{g}^T\mathbf{g}}{\mathbf{g}^TA\mathbf{g}}=\frac{2\kappa^2}{\kappa^2+\kappa\cdot\kappa^2}=\frac2{1+\kappa}$$</div>
+<p><strong>(b)</strong> $x_1=\kappa-\alpha\kappa=\kappa\left(1-\tfrac2{1+\kappa}\right)=\kappa\,\tfrac{\kappa-1}{\kappa+1}$ and $y_1=1-\alpha\kappa=1-\tfrac{2\kappa}{1+\kappa}=-\tfrac{\kappa-1}{\kappa+1}$.</p>
+<p>So the new point is $q\,(\kappa,-1)$ with $q=\tfrac{\kappa-1}{\kappa+1}$. It has the same shape as the start, mirrored. So the same thing happens in every step. $\blacksquare$</p>
+<p><strong>(c)</strong> You need $q^n\le0.001$, so $n=\dfrac{\ln1000}{-\ln q}$.</p>
+<ul><li>$\kappa=4$: $q=0.6$, $n\approx13.5$, so <strong>14 steps</strong>.</li><li>$\kappa=100$: $q\approx0.980$, $n\approx345.4$, so about <strong>346 steps</strong>.</li></ul>
+<p>The number of steps grows in proportion to the condition number. Momentum (<a href="U11_Optimisers.html">Unit 11</a>) does much better.</p>
+<h2 id="challenge">Challenge</h2>
+<h3 id="problem-6">Problem 6</h3>
+<p><strong>Start:</strong> $f'(x)=e^x+2x-4$ and $f''(x)=e^x+2$. Write both down before anything else.</p>
+<p><strong>(a) Convex.</strong> $f''(x)&gt;2&gt;0$ everywhere. $\blacksquare$</p>
+<p><strong>(b)</strong> Solve $e^x+2x-4=0$. It can't be solved with algebra. But $f'(0.8)=2.226+1.6-4=-0.17&lt;0$ and $f'(0.9)=2.460+1.8-4=0.26&gt;0$, so there is a root between them. A few Newton steps give $\boldsymbol{x^*\approx0.8408}$.</p>
+<p>It is the only one, because $f''&gt;0$ means that $f'$ always increases. It is a <strong>minimum</strong> because $f''&gt;0$, and by convexity it is the global one. $f(x^*)\approx-0.3380$.</p>
+<p><strong>(c)</strong> $x_{k+1}=x_k-0.1\,f'(x_k)$. First step: $f'(0)=1+0-4=-3$.</p>
+<div class="scroll"><table><thead><tr><th>$k$</th><th>$x_k$</th><th>$f(x_k)$</th></tr></thead><tbody><tr><td>0</td><td>0.0000</td><td>1.0000</td></tr><tr><td>1</td><td>0.3000</td><td>0.2399</td></tr><tr><td>2</td><td>0.5050</td><td>$-0.1080$</td></tr><tr><td>3</td><td>0.6383</td><td>$-0.2525$</td></tr><tr><td>4</td><td>0.7213</td><td>$-0.3078$</td></tr><tr><td>5</td><td>0.7713</td><td>$-0.3277$</td></tr></tbody></table></div>
+<p><strong>Sanity check:</strong> $x_k$ climbs towards 0.841, and $f$ falls every time.</p>
+<h3 id="problem-7">Problem 7</h3>
+<p><strong>(a) Start:</strong> $f'(x)=3x^2-3=0$ gives $x=\pm1$, and $f''(x)=6x$.</p>
+<p>$x=-1$ is a <strong>local maximum</strong> ($f''=-6$), $x=1$ is a <strong>local minimum</strong> ($f''=6$).</p>
+<p><strong>(b)</strong> Look at the sign of $f'$:</p>
+<div class="scroll"><table><thead><tr><th>Region</th><th>$f'$</th><th>Gradient descent moves</th></tr></thead><tbody><tr><td>$x&lt;-1$</td><td>$+$</td><td>left, towards $-\infty$</td></tr><tr><td>$-1&lt;x&lt;1$</td><td>$-$</td><td>right, towards 1</td></tr><tr><td>$x&gt;1$</td><td>$+$</td><td>left, towards 1</td></tr></tbody></table></div>
+<p>So it reaches the minimum from every $\boldsymbol{x&gt;-1}$. This is the <em>basin of attraction</em>, like the area from which rain flows into one lake. Exactly at $-1$ nothing moves.</p>
+<p><strong>(c)</strong> $f'(3)=24$.</p>
+<ul><li>$\alpha=0.1$: $x_1=3-2.4=0.6$. Still in the basin, and it converges.</li><li>$\alpha=0.2$: $x_1=3-4.8=-1.8$. One step jumped over the hill at $-1$, and from there it runs away to $-\infty$.</li></ul>
+<p>The basin from (b) is a promise for <em>small</em> steps only. Gradient clipping exists to prevent such jumps.</p>
+<h3 id="problem-8">Problem 8</h3>
+<p><strong>Start:</strong> at a minimum the gradient is 0, so the increase is $\tfrac12\boldsymbol\delta^TH\boldsymbol\delta$.</p>
+<p>The eigenvalues of $H$: $\lambda^2-7\lambda+6=0$ gives $6$ with $(2,1)$ and $1$ with $(1,-2)$.</p>
+<p><strong>(a)</strong> For $\|\boldsymbol\delta\|=0.1$ the increase lies between $\tfrac12\lambda_{\min}\|\boldsymbol\delta\|^2$ and $\tfrac12\lambda_{\max}\|\boldsymbol\delta\|^2$:</p>
+<ul><li>largest: $\tfrac12\cdot6\cdot0.01=\mathbf{0.03}$ along $\pm(2,1)$</li><li>smallest: $\tfrac12\cdot1\cdot0.01=\mathbf{0.005}$ along $\pm(1,-2)$</li></ul>
+<p><strong>(b)</strong> $\alpha&lt;\dfrac2{\lambda_{\max}}=\boldsymbol{\tfrac13}$. So a large learning rate can't settle in a sharp minimum. It is thrown out again.</p>
+<p><strong>(c)</strong> New data give a slightly different loss surface, as if the minimum had moved a little. In a flat minimum a small shift costs little. In a sharp one it costs a lot. (This is a useful picture, but not a theorem: "sharpness" also changes when you rescale the weights.)</p>
+<h3 id="problem-9">Problem 9</h3>
+<p><strong>(i) Start:</strong> use the chord test, then two norm rules.</p>
+<div>$$\|\theta\mathbf{x}+(1-\theta)\mathbf{y}\|\le\|\theta\mathbf{x}\|+\|(1-\theta)\mathbf{y}\|=\theta\|\mathbf{x}\|+(1-\theta)\|\mathbf{y}\|$$</div>
+<p>The first step is the triangle inequality. The second is the scaling rule, with $\theta\ge0$ and $1-\theta\ge0$. $\blacksquare$</p>
+<p><strong>(ii) Start:</strong> push the mixture through the linear map. Since $\mathbf{b}=\theta\mathbf{b}+(1-\theta)\mathbf{b}$,</p>
+<div>$$A(\theta\mathbf{x}+(1-\theta)\mathbf{y})+\mathbf{b}=\theta(A\mathbf{x}+\mathbf{b})+(1-\theta)(A\mathbf{y}+\mathbf{b})$$</div>
+<p>So, using the convexity of $g$,</p>
+<div>$$h(\theta\mathbf{x}+(1-\theta)\mathbf{y})\le\theta\,g(A\mathbf{x}+\mathbf{b})+(1-\theta)\,g(A\mathbf{y}+\mathbf{b})=\theta h(\mathbf{x})+(1-\theta)h(\mathbf{y}).\qquad\blacksquare$$</div>
+<p><strong>(iii)</strong> $\|\cdot\|^2$ is convex (its Hessian is $2I$), so $\|X\mathbf{w}-\mathbf{y}\|^2$ is convex by (ii). $\lambda\|\mathbf{w}\|_1$ is convex by (i) and because $\lambda\ge0$. A sum of convex functions is convex. $\blacksquare$</p>
+<h3 id="problem-10">Problem 10</h3>
+<p><strong>Start:</strong> let $s=y\,\mathbf{w}^T\mathbf{x}$ and differentiate $\ln(1+e^{-s})$ with respect to $s$ first.</p>
+<p>The first derivative is $-\sigma(-s)$ and the second is $\sigma(s)\sigma(-s)$ (<a href="U09_Taylor_Hessian.html">Unit 9</a>, problem 7). By the chain rule, with $y^2=1$:</p>
+<div>$$\nabla\ell=-\sigma(-s)\,y\,\mathbf{x}^T,\qquad H=\sigma(s)\,\sigma(-s)\;\mathbf{x}\mathbf{x}^T$$</div>
+<p>For any $\mathbf{v}$: $\mathbf{v}^TH\mathbf{v}=\sigma(s)\sigma(-s)\,(\mathbf{x}^T\mathbf{v})^2\ge0$, because the sigmoid is always positive. So $H$ is positive semi-definite everywhere, and $\ell$ is convex. The total loss is a sum of convex functions, so it is convex too. $\blacksquare$</p>
+<p>If the classes can be separated perfectly, there is no minimum at all: the loss falls towards 0 as $\mathbf{w}$ grows. A small penalty $\lambda\|\mathbf{w}\|^2$ fixes that.</p>
+<nav class="pager"><a href="U10_Gradient_Descent_Convexity.html">Back to the unit</a></nav>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>

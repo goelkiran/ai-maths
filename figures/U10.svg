@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" role="img" aria-label="Elliptical contours with a zigzag path of gradient descent steps towards the centre">
+<style>:root{--bg:#fff;--fg:#1d2430;--mut:#5b6575;--soft:#eef2f7;--acc:#1f5fbf;--two:#c2570c}@media(prefers-color-scheme:dark){:root{--bg:#14181f;--fg:#e4e8ee;--mut:#9aa5b5;--soft:#1c222c;--acc:#7fb0ff;--two:#ff9d57}}
+.ax path{stroke:var(--mut);fill:none}.l1 path{stroke:var(--acc);stroke-width:3;fill:none}.l2 path{stroke:var(--two);stroke-width:3;fill:none}.l2 .dash{stroke-dasharray:8 8}circle{fill:var(--fg)}text{fill:var(--fg);font:14px "Segoe UI",system-ui,sans-serif}</style>
+<defs><marker id="f1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--two);stroke:none"/></marker></defs>
+<g style="fill:none;stroke:var(--mut);stroke-width:1.5"><ellipse cx="340" cy="170" rx="313" ry="156.5"/><ellipse cx="340" cy="170" rx="187.8" ry="93.9"/><ellipse cx="340" cy="170" rx="112.7" ry="56.3"/><ellipse cx="340" cy="170" rx="67.6" ry="33.8"/></g>
+<g class="l2"><path d="M620 100L508 212" marker-end="url(#f1)"/><path d="M508 212L440.8 144.8" marker-end="url(#f1)"/><path d="M440.8 144.8L400.5 185.1" marker-end="url(#f1)"/><path d="M400.5 185.1L376.3 160.9" marker-end="url(#f1)"/></g>
+<circle cx="340" cy="170" r="5"/><circle cx="620" cy="100" r="5"/>
+<g class="t"><text x="634" y="92">start (4, 1)</text><text x="286" y="162">minimum</text></g>
+</svg>

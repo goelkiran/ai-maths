@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 4 solutions: Norms, inner products and orthogonality</title>
+<meta name="description" content="Unit 4 solutions: Norms, inner products and orthogonality"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<h1 id="unit-4-solutions-norms-inner-products-and-orthogonality">Unit 4 solutions: Norms, inner products and orthogonality</h1>
+<nav class="toc"><a href="#easy">Easy</a> <a href="#medium">Medium</a> <a href="#challenge">Challenge</a></nav>
+<p>Back to the <a href="U04_Norms_Orthogonality.html">unit</a>. Try each problem on paper first. If you get stuck, read only the first line of the solution, then go back.</p>
+<h2 id="easy">Easy</h2>
+<h3 id="problem-1">Problem 1</h3>
+<p><strong>Start:</strong> find $\mathbf{x}^T\mathbf{y}$, $\mathbf{x}^T\mathbf{x}$ and $\mathbf{y}^T\mathbf{y}$; everything else uses them.</p>
+<p>$\mathbf{x}^T\mathbf{y}=2-2+4=4$, $\;\mathbf{x}^T\mathbf{x}=9$, $\;\mathbf{y}^T\mathbf{y}=9$.</p>
+<div class="scroll"><table><thead><tr><th>Quantity</th><th>Value</th></tr></thead><tbody><tr><td>$\ell_1$ norms</td><td>$\|\mathbf{x}\|_1=5$, $\;\|\mathbf{y}\|_1=5$</td></tr><tr><td>$\ell_2$ norms</td><td>$\|\mathbf{x}\|_2=3$, $\;\|\mathbf{y}\|_2=3$</td></tr><tr><td>Distance</td><td>$\|(-1,3,0)\|=\sqrt{10}$</td></tr><tr><td>Cosine</td><td>$\tfrac4{3\cdot3}=\tfrac49$</td></tr><tr><td>Projection of $\mathbf{x}$ on $\mathbf{y}$</td><td>$\tfrac49(2,-1,2)=\left(\tfrac89,-\tfrac49,\tfrac89\right)$</td></tr></tbody></table></div>
+<p><strong>Check:</strong> the leftover $\mathbf{x}-\tfrac49\mathbf{y}$ has dot product $4-\tfrac49\cdot9=0$ with $\mathbf{y}$ ✓</p>
+<h3 id="problem-2">Problem 2</h3>
+<p><strong>Start:</strong> all three are symmetric, so use $a&gt;0$ and $ac-b^2&gt;0$.</p>
+<ul><li><strong>(a) Yes:</strong> $2&gt;0$ and $4-1=3&gt;0$.</li><li><strong>(b) No:</strong> $1-4=-3&lt;0$. For instance $\mathbf{x}=(1,-1)$ gives $-2$.</li><li><strong>(c) No, only semi-definite:</strong> $1-1=0$. Here $\mathbf{x}^TA\mathbf{x}=(x_1+x_2)^2\ge0$, and it is 0 for $(1,-1)$.</li></ul>
+<h3 id="problem-3">Problem 3</h3>
+<p><strong>Start:</strong> $\mathbf{v}_1=(2,1)$ in both methods.</p>
+<p><strong>Gram–Schmidt:</strong> $\mathbf{v}_2=(1,3)-\tfrac55(2,1)=(-1,2)$.</p>
+<p><strong>Elimination:</strong> with $A=\begin{bmatrix}2&amp;1\\1&amp;3\end{bmatrix}$,</p>
+<div>$$[A^TA\mid A^T]=\left[\begin{array}{rr|rr}5&amp;5&amp;2&amp;1\\5&amp;10&amp;1&amp;3\end{array}\right]\xrightarrow{R_2-R_1}\left[\begin{array}{rr|rr}5&amp;5&amp;2&amp;1\\0&amp;5&amp;-1&amp;2\end{array}\right]$$</div>
+<p>The rows on the right are $(2,1)$ and $(-1,2)$, the same answer. Dot product: $-2+2=0$ ✓</p>
+<h2 id="medium">Medium</h2>
+<h3 id="problem-4">Problem 4</h3>
+<p><strong>Start:</strong> test each rule separately; one counterexample is enough to break a rule.</p>
+<p><strong>(a) A norm</strong> (the <em>max norm</em>, $\ell_\infty$). Scaling: $\max|\lambda x_i|=|\lambda|\max|x_i|$. Triangle: $|x_i+y_i|\le|x_i|+|y_i|\le\max|x_j|+\max|y_j|$ for each $i$. It is 0 only for $\mathbf{0}$.</p>
+<p><strong>(b) Not a norm.</strong> It isn't positive definite: $(0,5)$ has "length" 0.</p>
+<p><strong>(c) Not a norm.</strong> Scaling fails: doubling $\mathbf{x}$ multiplies the value by 4, not 2. You need the square root.</p>
+<p><strong>(d) Not a norm.</strong> Scaling fails: $(1,0)$ and $(2,0)$ both give 1. (It is often called the "$\ell_0$ norm" when people talk about sparse models, but it isn't one.)</p>
+<h3 id="problem-5">Problem 5</h3>
+<p><strong>Start:</strong> write it as $\mathbf{x}^TA\mathbf{y}$ by reading off the coefficients.</p>
+<div>$$A=\begin{bmatrix}1&amp;1\\1&amp;3\end{bmatrix}$$</div>
+<ul><li><strong>Linear in each argument:</strong> yes, because any $\mathbf{x}^TA\mathbf{y}$ is.</li><li><strong>Symmetric:</strong> yes, because $A^T=A$.</li><li><strong>Positive definite:</strong> $1&gt;0$ and $3-1=2&gt;0$. You can also complete the square: $\langle\mathbf{x},\mathbf{x}\rangle=x_1^2+2x_1x_2+3x_2^2=(x_1+x_2)^2+2x_2^2$, which is 0 only for $\mathbf{x}=\mathbf{0}$.</li></ul>
+<p><strong>Yes, it is an inner product.</strong> $\langle(1,0),(0,1)\rangle=1\neq0$, so these two vectors are <strong>not orthogonal</strong> under it. "Perpendicular" depends on how you measure.</p>
+<h3 id="problem-6">Problem 6</h3>
+<p><strong>Start:</strong> put the two vectors in the columns of $A$ and solve $A^TA\mathbf{c}=A^T\mathbf{b}$.</p>
+<div>$$A^TA=\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix},\qquad A^T\mathbf{b}=\begin{bmatrix}3\\4\end{bmatrix}\quad\Longrightarrow\quad\mathbf{c}=\begin{bmatrix}\tfrac23\\\tfrac53\end{bmatrix}$$</div>
+<p><strong>Closest point:</strong> $\tfrac23(1,1,0)+\tfrac53(1,0,1)=\left(\tfrac73,\tfrac23,\tfrac53\right)$</p>
+<p><strong>Leftover:</strong> $(1,2,3)-\left(\tfrac73,\tfrac23,\tfrac53\right)=\left(-\tfrac43,\tfrac43,\tfrac43\right)$, with length $\tfrac43\sqrt3=\tfrac4{\sqrt3}\approx2.31$.</p>
+<p><strong>Check:</strong> the leftover is perpendicular to both vectors: $-\tfrac43+\tfrac43=0$ twice ✓</p>
+<p>This is a regression with three data points and two weights.</p>
+<h2 id="challenge">Challenge</h2>
+<h3 id="problem-7">Problem 7</h3>
+<p><strong>Start:</strong> $(\mathbf{n}\mathbf{n}^T)^T=\mathbf{n}\mathbf{n}^T$ and $\mathbf{n}^T\mathbf{n}=1$.</p>
+<p><strong>(a)</strong> $R^T=R$, so it is symmetric. Then</p>
+<div>$$R^TR=(I-2\mathbf{n}\mathbf{n}^T)^2=I-4\mathbf{n}\mathbf{n}^T+4\mathbf{n}(\mathbf{n}^T\mathbf{n})\mathbf{n}^T=I-4\mathbf{n}\mathbf{n}^T+4\mathbf{n}\mathbf{n}^T=I$$</div>
+<p>$R$ is square, so it is orthogonal. $\blacksquare$</p>
+<p><strong>(b)</strong> $R^2=R^TR=I$: reflecting twice brings you back.</p>
+<p><strong>(c)</strong> $\mathbf{n}^T\mathbf{d}=2$, so $R\mathbf{d}=(1,-2,2)-2\cdot2\,(0,0,1)=(1,-2,-2)$. Only the part along the normal changes its sign. Both lengths are 3 ✓</p>
+<p><strong>(d)</strong> The calculation gives $R^TR=I+4(\|\mathbf{n}\|^2-1)\mathbf{n}\mathbf{n}^T$, which isn't $I$. The "reflected" ray would have the wrong length. Use $I-\dfrac{2\mathbf{n}\mathbf{n}^T}{\mathbf{n}^T\mathbf{n}}$.</p>
+<p>The same matrix, called a <em>Householder reflection</em>, is how software computes QR.</p>
+<h3 id="problem-8">Problem 8</h3>
+<p><strong>Start:</strong> the definition has <strong>two</strong> conditions, so every proof needs two checks.</p>
+<p><strong>(a)</strong> <em>Symmetric:</em> $(X^TX)^T=X^TX$. <em>Non-negative:</em> for any $\mathbf{v}\in\mathbb{R}^n$,</p>
+<div>$$\mathbf{v}^TX^TX\mathbf{v}=\|X\mathbf{v}\|^2\ge0.\qquad\blacksquare$$</div>
+<p><strong>(b)</strong> When $X\mathbf{v}=\mathbf{0}$ for some $\mathbf{v}\neq\mathbf{0}$, that is, when the columns of $X$ are dependent. This always happens with more features than data points ($n&gt;m$).</p>
+<p><strong>(c)</strong> It is symmetric, and for $\mathbf{v}\neq\mathbf{0}$</p>
+<div>$$\mathbf{v}^T(X^TX+\lambda I)\mathbf{v}=\|X\mathbf{v}\|^2+\lambda\|\mathbf{v}\|^2\ge\lambda\|\mathbf{v}\|^2&gt;0.$$</div>
+<p>Positive definite matrices are invertible: if $A\mathbf{v}=\mathbf{0}$, then $\mathbf{v}^TA\mathbf{v}=0$, so $\mathbf{v}=\mathbf{0}$. So $(X^TX+\lambda I)\mathbf{w}=X^T\mathbf{y}$ has exactly one solution. $\blacksquare$</p>
+<p>The small number $\lambda$ chooses <em>one</em> of the infinitely many perfect fits from Unit 1: a short one.</p>
+<h3 id="problem-9">Problem 9</h3>
+<p><strong>Start:</strong> copy the pattern of problem 8, but now you need strictly $&gt;0$.</p>
+<p><em>Symmetric:</em> $(J^TMJ)^T=J^TM^TJ=J^TMJ$.</p>
+<p><em>Positive definite:</em> take any $\mathbf{q}\neq\mathbf{0}$ and let $\mathbf{y}=J\mathbf{q}$. The columns of $J$ are independent, so $\mathbf{y}\neq\mathbf{0}$. Then</p>
+<div>$$\mathbf{q}^TJ^TMJ\mathbf{q}=\mathbf{y}^TM\mathbf{y}&gt;0.\qquad\blacksquare$$</div>
+<p><strong>Where the independence is used:</strong> only to get $\mathbf{y}\neq\mathbf{0}$. Without it there would be a change of $\mathbf{q}$ that moves nothing, and that "motion" would have no energy.</p>
+<h3 id="problem-10">Problem 10</h3>
+<p><strong>Start:</strong> expand the square.</p>
+<p><strong>(a)</strong> $\|\mathbf{a}-\mathbf{b}\|^2=\|\mathbf{a}\|^2+\|\mathbf{b}\|^2-2\mathbf{a}^T\mathbf{b}=2-2\cos\omega$.</p>
+<p>A larger cosine always means a smaller distance. So for vectors of length 1, <strong>both searches give the same ranking</strong>. Vector databases use this to run cosine search with fast distance code.</p>
+<p><strong>(b)</strong></p>
+<div class="scroll"><table><thead><tr><th></th><th>Dot product</th><th>Cosine</th><th>Distance</th></tr></thead><tbody><tr><td>$\mathbf{k}_1=(1,1.2)$</td><td>2.2</td><td><strong>0.996</strong></td><td><strong>0.2</strong></td></tr><tr><td>$\mathbf{k}_2=(5,0)$</td><td><strong>5</strong></td><td>0.707</td><td>4.12</td></tr></tbody></table></div>
+<p>$\mathbf{k}_2$ wins by dot product only because it is long. By direction and by distance, $\mathbf{k}_1$ is clearly the better match. Without normalising, the choice of measure changes the result.</p>
+<nav class="pager"><a href="U04_Norms_Orthogonality.html">Back to the unit</a></nav>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>

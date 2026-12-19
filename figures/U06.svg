@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 270" role="img" aria-label="A unit circle with two perpendicular directions v1 and v2, and the ellipse they become, with perpendicular axes along u1 and u2">
+<style>:root{--bg:#fff;--fg:#1d2430;--mut:#5b6575;--soft:#eef2f7;--acc:#1f5fbf;--two:#c2570c}@media(prefers-color-scheme:dark){:root{--bg:#14181f;--fg:#e4e8ee;--mut:#9aa5b5;--soft:#1c222c;--acc:#7fb0ff;--two:#ff9d57}}
+.ax path{stroke:var(--mut);fill:none}.l1 path{stroke:var(--acc);stroke-width:3;fill:none}.l2 path{stroke:var(--two);stroke-width:3;fill:none}.l2 .dash{stroke-dasharray:8 8}circle{fill:var(--fg)}text{fill:var(--fg);font:14px "Segoe UI",system-ui,sans-serif}</style>
+<defs><marker id="d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--acc);stroke:none"/></marker><marker id="d2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--two);stroke:none"/></marker></defs>
+<g class="ax"><path d="M60 130H260M160 230V30M400 130H640M520 240V20"/></g>
+<circle cx="160" cy="130" r="50" style="fill:none;stroke:var(--mut);stroke-width:2"/>
+<ellipse cx="520" cy="130" rx="100.6" ry="33.5" transform="rotate(-71.565 520 130)" style="fill:none;stroke:var(--mut);stroke-width:2"/>
+<g class="l1"><path d="M160 130L195.4 94.6" marker-end="url(#d1)"/><path d="M520 130L551.8 34.5" marker-end="url(#d1)"/></g>
+<g class="l2"><path d="M160 130L195.4 165.4" marker-end="url(#d2)"/><path d="M520 130L551.8 140.6" marker-end="url(#d2)"/></g>
+<g class="t"><text x="200" y="90">v₁</text><text x="200" y="180">v₂</text><text x="558" y="34">σ₁u₁, length 6.7</text><text x="560" y="150">σ₂u₂, length 2.2</text><text x="100" y="262">unit circle</text><text x="460" y="262">after A (drawn at a smaller scale)</text></g>
+</svg>

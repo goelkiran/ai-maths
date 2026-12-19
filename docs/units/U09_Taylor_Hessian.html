@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 9: Taylor series, the Hessian, maxima and minima</title>
+<meta name="description" content="Unit 9: Taylor series, the Hessian, maxima and minima"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<h1 id="unit-9-taylor-series-the-hessian-maxima-and-minima">Unit 9: Taylor series, the Hessian, maxima and minima</h1>
+<nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-match-more-and-more-derivatives">The idea: match more and more derivatives</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
+<p><strong>You need first:</strong> gradients from <a href="U08_Gradients_Backprop.html">Unit 8</a>, positive definite matrices from <a href="U04_Norms_Orthogonality.html">Unit 4</a> and their eigenvalues from <a href="U05_Eigenvalues.html">Unit 5</a>.<br><strong>After this unit you can:</strong> replace a complicated function by a simple one near a point, say how wrong that is, and decide whether a point is a minimum, a maximum or a saddle.<br><strong>Time:</strong> about 3 hours with the practice.</p>
+<h2 id="1-why-this-exists">1. Why this exists</h2>
+<p>The loss of a real model is far too complicated to see as a whole. But near any one point it looks like something simple: first a flat slope, then a bowl, a dome or a saddle. <strong>Taylor's theorem</strong> makes that exact.</p>
+<p>Once you know which of these shapes you are standing on, you know whether you have found a minimum. That is the question behind every "find the maximum/minimum" problem, and behind training itself.</p>
+<h2 id="2-the-idea-match-more-and-more-derivatives">2. The idea: match more and more derivatives</h2>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 250" role="img" aria-label="The curve e to the x with its tangent line and its second-degree Taylor polynomial at 0">
+
+<g class="ax"><path d="M30 200H450M250 235V20"/></g>
+<path d="M34.0 196.9L56.5 196.0L79.0 194.9L101.5 193.5L124.0 191.6L146.5 189.2L169.0 186.2L191.5 182.3L214.0 177.2L236.5 170.7L259.0 162.4L281.5 151.8L304.0 138.0L326.5 120.5L349.0 97.9L371.5 68.8L394.0 31.6" style="fill:none;stroke:var(--fg);stroke-width:3"/>
+<g class="l1"><path d="M97.0 223.8L430.0 98.0"/></g>
+<g class="l2"><path d="M34.0 149.7L57.3 160.9L80.7 169.8L104.0 176.4L127.4 180.8L150.7 182.8L174.1 182.6L197.4 180.1L220.8 175.3L244.1 168.2L267.4 158.8L290.8 147.1L314.1 133.1L337.5 116.9L360.8 98.4L384.2 77.5L407.5 54.4" style="stroke-dasharray:7 6"/></g>
+<circle cx="250" cy="166" r="5"/>
+<g class="t"><text x="398" y="28">eˣ</text><text x="414" y="58">1 + x + x²/2</text><text x="436" y="100">1 + x</text><text x="480" y="150">At x = 0.5:</text><text x="480" y="174">eˣ = 1.649</text><text x="480" y="198">line 1.5, parabola 1.625</text></g>
+</svg>
+<figcaption>At x = 0 the line matches the value and slope of eˣ. The dashed parabola also matches its curvature, so it stays close for longer.</figcaption></figure>
+<p>One number, $f(a)$, gives a flat guess. Add the slope and you get a tangent line. Add the second derivative and you get a parabola that bends the right way. Each extra derivative keeps the approximation good a little further out.</p>
+<h2 id="3-the-maths">3. The maths</h2>
+<h3 id="3-1-taylor-polynomial-one-variable">3.1 Taylor polynomial, one variable</h3>
+<div>$$T_n(x)=\sum_{k=0}^n\frac{f^{(k)}(a)}{k!}(x-a)^k=f(a)+f'(a)(x-a)+\frac{f''(a)}{2}(x-a)^2+\dots$$</div>
+<p><strong>Where the $k!$ comes from.</strong> You want a polynomial $\sum c_k(x-a)^k$ with the same derivatives as $f$ at $a$. Differentiate it $k$ times and put $x=a$: only one term survives, $k!\,c_k$. Set that equal to $f^{(k)}(a)$. $\blacksquare$</p>
+<p>With $a=0$ it is called a <strong>Maclaurin</strong> series. Three to know:</p>
+<div>$$
+\begin{aligned}
+e^x&amp;=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+\cdots\\
+\sin x&amp;=x-\frac{x^3}{3!}+\frac{x^5}{5!}-\cdots\\
+\ln(1+u)&amp;=u-\frac{u^2}2+\frac{u^3}3-\cdots\qquad(|u|&lt;1)
+\end{aligned}
+$$</div>
+<p>If $f$ is itself a polynomial of degree $n$, then $T_n$ is not an approximation: it <em>is</em> $f$.</p>
+<h3 id="3-2-how-wrong-is-it">3.2 How wrong is it?</h3>
+<p><strong>Taylor's theorem.</strong> If $f$ has enough derivatives, there is a point $c$ between $a$ and $x$ with</p>
+<div>$$f(x)=\underbrace{\sum_{k=0}^{n-1}\frac{f^{(k)}(a)}{k!}(x-a)^k}_{\text{stop here}}+\underbrace{\frac{f^{(n)}(c)}{n!}(x-a)^n}_{\text{the error}}$$</div>
+<p>So the error looks like the <strong>next term</strong>, with the derivative taken at an unknown $c$. You can't find $c$, but you can bound the error using the largest value of $|f^{(n)}|$ on the interval.</p>
+<p>For $n=1$ this is the <strong>mean value theorem</strong>: somewhere between $a$ and $b$ the tangent is parallel to the chord, $f'(c)=\dfrac{f(b)-f(a)}{b-a}$. The general proof applies Rolle's theorem $n$ times, once for each derivative.</p>
+<h3 id="3-3-several-variables-the-hessian">3.3 Several variables: the Hessian</h3>
+<p>The <strong>Hessian</strong> collects all second partial derivatives:</p>
+<div>$$H=\nabla^2f=\begin{bmatrix}f_{xx}&amp;f_{xy}\\f_{yx}&amp;f_{yy}\end{bmatrix}\qquad\text{and in general }H_{ij}=\frac{\partial^2f}{\partial x_i\partial x_j}$$</div>
+<p>When the second derivatives are continuous, $f_{xy}=f_{yx}$, so $H$ is <strong>symmetric</strong>. Everything about symmetric matrices from Unit 5 applies to it.</p>
+<p><strong>Second-order Taylor,</strong> for a step $\boldsymbol\delta$ from $\mathbf{a}$:</p>
+<div>$$\boxed{\;f(\mathbf{a}+\boldsymbol\delta)\approx f(\mathbf{a})+\nabla f(\mathbf{a})\,\boldsymbol\delta+\tfrac12\,\boldsymbol\delta^TH(\mathbf{a})\,\boldsymbol\delta\;}$$</div>
+<p>For two variables with $\boldsymbol\delta=(h,k)$ the last term is $\tfrac12(h^2f_{xx}+2hk\,f_{xy}+k^2f_{yy})$.</p>
+<p><strong>Why.</strong> Walk in a straight line: $F(t)=f(\mathbf{a}+t\boldsymbol\delta)$ is a function of one variable. The chain rule gives $F'(0)=\nabla f\,\boldsymbol\delta$ and $F''(0)=\boldsymbol\delta^TH\boldsymbol\delta$. Now use the one-variable formula at $t=1$. $\blacksquare$</p>
+<h3 id="3-4-finding-candidates">3.4 Finding candidates</h3>
+<p>At a maximum or minimum inside the domain, every slope is zero. So first solve</p>
+<div>$$\nabla f=\mathbf{0}.$$</div>
+<p>Solutions are <strong>critical points</strong> (or stationary points). They are only candidates. Two other kinds of point must also be looked at: the <strong>ends</strong> of an interval, and points where the derivative <strong>doesn't exist</strong> (like 0 for $|x|$).</p>
+<h3 id="3-5-one-variable-which-kind-is-it">3.5 One variable: which kind is it?</h3>
+<p><strong>Second derivative test</strong> at a point where $f'(c)=0$:</p>
+<div class="scroll"><table><thead><tr><th>$f''(c)$</th><th>Shape</th><th>Point</th></tr></thead><tbody><tr><td>$&gt;0$</td><td>cup</td><td>local minimum</td></tr><tr><td>$&lt;0$</td><td>cap</td><td>local maximum</td></tr><tr><td>$=0$</td><td>unknown</td><td><strong>test fails</strong>; use the first derivative test</td></tr></tbody></table></div>
+<p><strong>First derivative test:</strong> look at the sign of $f'$ on each side. $+$ to $-$ is a maximum, $-$ to $+$ is a minimum, and no change means neither.</p>
+<p><strong>Local or global?</strong> These tests only see the neighbourhood. For the global answer, compare the values at all candidates and ends, and check what happens as $x\to\pm\infty$.</p>
+<h3 id="3-6-several-variables-which-kind-is-it">3.6 Several variables: which kind is it?</h3>
+<p>At a critical point the gradient term vanishes, so</p>
+<div>$$f(\mathbf{a}+\boldsymbol\delta)-f(\mathbf{a})\approx\tfrac12\boldsymbol\delta^TH\boldsymbol\delta.$$</div>
+<p>The sign of that expression in every direction is exactly the question "is $H$ positive definite?" from Unit 4.</p>
+<div class="scroll"><table><thead><tr><th>Hessian at the critical point</th><th>Eigenvalues</th><th>Point</th></tr></thead><tbody><tr><td>positive definite</td><td>all $&gt;0$</td><td>local <strong>minimum</strong></td></tr><tr><td>negative definite</td><td>all $&lt;0$</td><td>local <strong>maximum</strong></td></tr><tr><td>indefinite</td><td>some $&gt;0$, some $&lt;0$</td><td><strong>saddle</strong></td></tr><tr><td>otherwise (a zero eigenvalue, the rest of one sign)</td><td>–</td><td>test fails</td></tr></tbody></table></div>
+<p><strong>For two variables</strong> use $D=f_{xx}f_{yy}-f_{xy}^2=\det H$:</p>
+<ul><li>$D&gt;0$ and $f_{xx}&gt;0$: minimum</li><li>$D&gt;0$ and $f_{xx}&lt;0$: maximum</li><li>$D&lt;0$: saddle (the eigenvalues have opposite signs, since their product is $D$)</li><li>$D=0$: test fails</li></ul>
+<p><strong>For more variables</strong> use the top-left corner determinants. All positive: minimum. Signs $-,+,-,\dots$ starting with $-$: maximum.</p>
+<h3 id="3-7-newton-s-shortcut">3.7 Newton's shortcut</h3>
+<p>Minimise the quadratic model in 3.3 instead of $f$ itself. If $H$ is positive definite, its lowest point is at $\boldsymbol\delta=-H^{-1}\nabla f^T$. Repeating that step is <strong>Newton's method</strong>. It needs far fewer steps than gradient descent, but for a model with a million weights $H$ has $10^{12}$ entries. That is why deep learning sticks to first derivatives (U10, U11).</p>
+<h2 id="4-worked-example">4. Worked example</h2>
+<p>Find and classify the critical points of $f(x,y)=x^3+y^3-3xy$. Then write the second-order approximation at the minimum.</p>
+<p><strong>Step 1: gradient.</strong> $f_x=3x^2-3y=0$ and $f_y=3y^2-3x=0$.</p>
+<p>So $y=x^2$ and $x=y^2=x^4$. That gives $x(x^3-1)=0$, so $x=0$ or $x=1$. <strong>Critical points: $(0,0)$ and $(1,1)$.</strong></p>
+<p><strong>Step 2: Hessian.</strong></p>
+<div>$$H=\begin{bmatrix}6x&amp;-3\\-3&amp;6y\end{bmatrix}$$</div>
+<p><strong>Step 3: classify.</strong></p>
+<ul><li>$(0,0)$: $D=0\cdot0-9=-9&lt;0$, so it is a <strong>saddle</strong>.</li><li>$(1,1)$: $D=36-9=27&gt;0$ and $f_{xx}=6&gt;0$, so it is a <strong>local minimum</strong>, with $f(1,1)=-1$.</li></ul>
+<p><strong>Step 4: is it global?</strong> No. Along $y=0$, $f=x^3\to-\infty$.</p>
+<p><strong>Step 5: approximation at $(1,1)$.</strong> The gradient is zero there, so with $x=1+h$, $y=1+k$:</p>
+<div>$$f\approx-1+\tfrac12\left(6h^2-6hk+6k^2\right)=-1+3h^2-3hk+3k^2$$</div>
+<p><strong>Check</strong> at $h=0.1$, $k=0$: the approximation gives $-0.97$. Exactly: $1.331+1-3.3=-0.969$ ✓</p>
+<h3 id="the-same-thing-in-numpy">The same thing in NumPy</h3>
+<pre><code>import numpy as np
+
+f = lambda p: p[0]**3 + p[1]**3 - 3 * p[0] * p[1]
+H = lambda p: np.array([[6 * p[0], -3], [-3, 6 * p[1]]], float)
+
+for p in [(0, 0), (1, 1)]:
+    lam = np.linalg.eigvalsh(H(p))
+    kind = "minimum" if lam.min() &gt; 0 else "maximum" if lam.max() &lt; 0 else "saddle" if lam.min() &lt; 0 &lt; lam.max() else "unclear"
+    print(p, lam.tolist(), kind)
+# (0, 0) [-3.0, 3.0] saddle
+# (1, 1) [3.0, 9.0] minimum
+print(round(f((1.1, 1)), 4))   # -0.969</code></pre>
+<h2 id="5-scenarios">5. Scenarios</h2>
+<h3 id="physics-why-a-clock-s-pendulum-keeps-time">Physics: why a clock's pendulum keeps time</h3>
+<p>The potential energy of a pendulum is $U(\theta)=mgL(1-\cos\theta)$. That leads to an equation nobody can solve with ordinary functions. Now expand around the lowest point:</p>
+<div>$$\cos\theta\approx1-\frac{\theta^2}2\quad\Longrightarrow\quad U\approx\tfrac12mgL\,\theta^2$$</div>
+<p>This is the energy of a spring. So for small swings the pendulum is a simple oscillator with a period of $2\pi\sqrt{L/g}$, whatever the size of the swing. The next term tells you when that stops being true (problem 4).</p>
+<p><strong>The same trick works everywhere.</strong> Near a minimum, <em>every</em> smooth energy looks like a parabola, $U\approx U_0+\tfrac12U''x^2$. So atoms in a crystal, bridges and molecules all vibrate like springs, with stiffness $k=U''$.</p>
+<p><strong>Stability is the second derivative test.</strong> A ball at the bottom of a valley ($U''&gt;0$) rolls back when pushed. On a hilltop ($U''&lt;0$) it rolls away. On a mountain pass, which is a saddle, it depends on the direction.</p>
+<h3 id="ai-ml-what-xgboost-does-in-each-leaf">AI/ML: what XGBoost does in each leaf</h3>
+<p>Boosting adds small trees that correct the current predictions. For each training example it needs two numbers: the slope $g$ and the curvature $h$ of the loss at the current prediction. If all examples in a leaf are moved by the same amount $w$, then</p>
+<div>$$\text{loss}(w)\approx\text{const}+G\,w+\tfrac12(H+\lambda)\,w^2,\qquad G=\sum g,\quad H=\sum h$$</div>
+<p>($\lambda$ is a penalty on large values.) This is a parabola, so the best $w$ is at its lowest point:</p>
+<div>$$w^*=-\frac G{H+\lambda}$$</div>
+<p><em>Example:</em> three positive examples, all with prediction 0 and logistic loss. Each has $g=-0.5$ and $h=0.25$. With $\lambda=1$: $w^*=\dfrac{1.5}{0.75+1}\approx0.86$. The leaf pushes the score up. This is one Newton step (3.7) in each leaf.</p>
+<h3 id="ai-ml-saddles-in-deep-networks">AI/ML: saddles in deep networks</h3>
+<p>At a critical point of a function with $n$ inputs, the Hessian has $n$ eigenvalues. A minimum needs <em>all</em> of them to be positive. If each sign were a coin toss, the chance would be $1/2^n$: for $n=20$, less than one in a million. Real networks aren't coin tosses, but the direction is right: in high dimensions, flat spots are usually saddles and not bad local minima. Noise from mini-batches helps to leave them (<a href="U11_Optimisers.html">Unit 11</a>).</p>
+<h3 id="where-this-comes-back">Where this comes back</h3>
+<ul><li><strong>Gradient descent</strong> (<a href="U10_Gradient_Descent_Convexity.html">Unit 10</a>) uses the first-order model. The largest eigenvalue of $H$ tells you how big a step is safe.</li><li><strong>Convexity</strong> (<a href="U10_Gradient_Descent_Convexity.html">Unit 10</a>): if $H$ is positive semi-definite <em>everywhere</em>, every local minimum is global.</li></ul>
+<h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2>
+<ol><li>Forgetting the $\tfrac12$ in front of $\boldsymbol\delta^TH\boldsymbol\delta$, or the 2 in $2hk\,f_{xy}$.</li><li>Leaving $x$ and $y$ in the derivatives. Put in the numbers of the expansion point.</li><li>Writing the polynomial in $x$ when it should be in $(x-a)$.</li><li>Saying "$f''=0$, so it's an inflection point". $x^4$ has $f''(0)=0$ and a minimum there.</li><li>Using the second derivative test at the <strong>end</strong> of an interval. Ends need a direct comparison of values.</li><li>Calling a local maximum "the maximum" without checking the rest of the domain.</li><li>Deciding from $f_{xx}&gt;0$ and $f_{yy}&gt;0$ alone. $x^2+y^2-4xy$ has both positive and is a saddle.</li><li>Skipping Taylor questions because they look long. The method never changes: value, gradient, Hessian, put in the point.</li></ol>
+<h2 id="7-formula-card">7. Formula card</h2>
+<div class="scroll"><table><thead class="empty"><tr><th></th><th></th></tr></thead><tbody><tr><td>Taylor, one variable</td><td>$\sum\dfrac{f^{(k)}(a)}{k!}(x-a)^k$</td></tr><tr><td>Error</td><td>next term, with the derivative at some $c$ in between</td></tr><tr><td>Second order, many variables</td><td>$f(\mathbf{a})+\nabla f\,\boldsymbol\delta+\tfrac12\boldsymbol\delta^TH\boldsymbol\delta$</td></tr><tr><td>Hessian</td><td>$H_{ij}=\partial^2f/\partial x_i\partial x_j$, symmetric</td></tr><tr><td>Candidates</td><td>$\nabla f=\mathbf{0}$, ends, points with no derivative</td></tr><tr><td>One variable</td><td>$f''&gt;0$ min, $f''&lt;0$ max, $f''=0$ test fails</td></tr><tr><td>Two variables</td><td>$D=f_{xx}f_{yy}-f_{xy}^2$: $D&gt;0$ look at $f_{xx}$; $D&lt;0$ saddle; $D=0$ fails</td></tr><tr><td>Any number</td><td>all $\lambda&gt;0$ min, all $\lambda&lt;0$ max, mixed signs saddle</td></tr><tr><td>Newton step</td><td>$-H^{-1}\nabla f^T$</td></tr></tbody></table></div>
+<p><strong>Blank-page test.</strong> Without looking, write: where $k!$ comes from; Taylor's theorem with its error term; the second-order formula with $H$ and why it follows from one variable; the table of four cases; a function where the second derivative test fails.</p>
+<h2 id="8-practice">8. Practice</h2>
+<p>Work on paper, then open the <a href="U09_Taylor_Hessian_Solutions.html">solutions</a>.</p>
+<h3 id="easy">Easy</h3>
+<ol><li><strong>A ball thrown upwards (physics).</strong> Its height is $h(t)=20t-5t^2$ metres. Find the critical point, its kind, and what it means.</li><li>Find and classify the critical points of $f(x)=x^4-8x^2+5$. Is there a global minimum? A global maximum?</li><li>For $f(x)=\sqrt{1+x}$ find $T_2$ at 0, use it to estimate $\sqrt{1.1}$, and bound the error.</li></ol>
+<h3 id="medium">Medium</h3>
+<ol start="4"><li><strong>How small is a small swing? (physics)</strong> The pendulum formula uses $\sin\theta\approx\theta$. (a) Use the next Taylor term to show that the relative error is about $\theta^2/6$. (b) Find this estimate and the exact relative error (compared with $\sin\theta$) for 10° and 30°.</li><li>Find and classify the critical points of $f(x,y,z)=x^2+2y^2+z^2-2xy+4x-6z$.</li><li>At the origin, each of these has a zero gradient and a zero Hessian: (a) $x^4+y^4$ (b) $-x^4-y^4$ (c) $x^3+y^3$. What kind of point is the origin in each case, and what is the lesson?</li></ol>
+<h3 id="challenge">Challenge</h3>
+<ol start="7"><li><strong>Logistic loss (AI).</strong> $L(w)=\ln(1+e^{-w})$. (a) Find its second-order Taylor polynomial at 0. (b) Use it to estimate $L(0.5)$, and compare with the exact value. (c) What is one Newton step from $w=0$? Why shouldn't you trust it blindly here?</li><li><strong>A toy loss landscape (AI).</strong> $f(x,y)=(x^2-1)^2+(y^2-1)^2$. (a) Find all nine critical points and classify them. (b) The same function with $n$ variables: how many critical points, and how many of them are minima? What share is that for $n=10$?</li><li><strong>A double well (physics).</strong> A particle of mass 1 has the potential energy $U(x)=\tfrac14x^4-\tfrac12x^2$. (a) Find the equilibrium points and say which are stable. (b) Find the angular frequency of small oscillations around a stable one. (c) How much energy does the particle need to get from one well to the other?</li><li>Let $f(\mathbf{x})=\tfrac12\mathbf{x}^TQ\mathbf{x}$ with $Q$ symmetric, and let $g$ be its linear approximation at $\mathbf{x}_0$. Show that $f(\mathbf{x})-g(\mathbf{x})=\tfrac12(\mathbf{x}-\mathbf{x}_0)^TQ(\mathbf{x}-\mathbf{x}_0)$. Conclude that $f$ lies above all its tangent planes exactly when $Q$ is positive semi-definite.</li></ol>
+<h2 id="9-read-more">9. Read more</h2>
+<ul><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> sections 5.7 and 5.8 (higher derivatives, Taylor series in several variables).</li><li><strong>Thomas &amp; Finney, <em>Calculus and Analytic Geometry</em>:</strong> Taylor's theorem with remainder, and maxima and minima in one and two variables.</li><li><strong>Kreyszig, <em>Advanced Engineering Mathematics</em>:</strong> power series and oscillations.</li><li><strong>Chen &amp; Guestrin (2016), "XGBoost: A Scalable Tree Boosting System".</strong></li></ul>
+<nav class="pager"><a href="P02_Softmax_Entropy_KL.html">Previous<br>Unit P2: Softmax, entropy, cross-entropy and KL divergence</a><a href="U10_Gradient_Descent_Convexity.html">Next<br>Unit 10: Gradient descent and convexity</a></nav>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>

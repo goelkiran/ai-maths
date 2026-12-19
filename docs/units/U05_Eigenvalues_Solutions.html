@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 5 solutions: Eigenvalues, diagonalisation and Cholesky</title>
+<meta name="description" content="Unit 5 solutions: Eigenvalues, diagonalisation and Cholesky"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<h1 id="unit-5-solutions-eigenvalues-diagonalisation-and-cholesky">Unit 5 solutions: Eigenvalues, diagonalisation and Cholesky</h1>
+<nav class="toc"><a href="#easy">Easy</a> <a href="#medium">Medium</a> <a href="#challenge">Challenge</a></nav>
+<p>Back to the <a href="U05_Eigenvalues.html">unit</a>. Try each problem on paper first. If you get stuck, read only the first line of the solution, then go back.</p>
+<h2 id="easy">Easy</h2>
+<h3 id="problem-1">Problem 1</h3>
+<p><strong>Start:</strong> $\operatorname{tr}=7$, $\det=12-2=10$, so $\lambda^2-7\lambda+10=0$.</p>
+<p>$(\lambda-5)(\lambda-2)=0$ gives $\lambda=5$ and $\lambda=2$.</p>
+<ul><li>$\lambda=5$: $\begin{bmatrix}-1&amp;1\\2&amp;-2\end{bmatrix}$ gives $x_1=x_2$, so $(1,1)$.</li><li>$\lambda=2$: $\begin{bmatrix}2&amp;1\\2&amp;1\end{bmatrix}$ gives $x_2=-2x_1$, so $(1,-2)$.</li></ul>
+<p><strong>Check:</strong> $5+2=7$ ✓, $5\cdot2=10$ ✓, and $A(1,-2)=(2,-4)=2(1,-2)$ ✓</p>
+<h3 id="problem-2">Problem 2</h3>
+<p><strong>Start:</strong> use the sum, the product and the table in 3.4.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Answer</th></tr></thead><tbody><tr><td>$\operatorname{tr}A$</td><td>$2+3-1=4$</td></tr><tr><td>$\det A$</td><td>$2\cdot3\cdot(-1)=-6$</td></tr><tr><td>$A^2$</td><td>$4,9,1$</td></tr><tr><td>$A^{-1}$</td><td>$\tfrac12,\tfrac13,-1$</td></tr><tr><td>$A+2I$</td><td>$4,5,1$</td></tr></tbody></table></div>
+<p><strong>Invertible:</strong> yes, 0 is not an eigenvalue. <strong>Diagonalisable:</strong> yes, the three eigenvalues are different.</p>
+<h3 id="problem-3">Problem 3</h3>
+<p><strong>Start:</strong> build $A=PDP^{-1}$ with $P=\begin{bmatrix}1&amp;1\\1&amp;-1\end{bmatrix}$ and $D=\operatorname{diag}(4,-2)$.</p>
+<p>$P^{-1}=\tfrac12\begin{bmatrix}1&amp;1\\1&amp;-1\end{bmatrix}$, so</p>
+<div>$$A=\tfrac12\begin{bmatrix}4&amp;-2\\4&amp;2\end{bmatrix}\begin{bmatrix}1&amp;1\\1&amp;-1\end{bmatrix}=\begin{bmatrix}1&amp;3\\3&amp;1\end{bmatrix}$$</div>
+<p><strong>Check:</strong> $A(1,1)=(4,4)$ ✓ and $A(1,-1)=(-2,2)$ ✓. The eigenvectors are perpendicular, so the matrix had to be symmetric.</p>
+<h2 id="medium">Medium</h2>
+<h3 id="problem-4">Problem 4</h3>
+<p><strong>Start:</strong> $\operatorname{tr}A=0$ and $\det A=-5$, so $\lambda=\pm\sqrt5$.</p>
+<p>Then $D^2=5I$, so $A^2=PD^2P^{-1}=5I$. This gives</p>
+<div>$$A^9=(A^2)^4A=5^4A=\begin{bmatrix}625&amp;1250\\1250&amp;-625\end{bmatrix}$$</div>
+<p><strong>Lesson:</strong> look at the eigenvalues before building $P$. Here you never need the eigenvectors.</p>
+<h3 id="problem-5">Problem 5</h3>
+<p><strong>Start:</strong> column $j$ says where the users of app $j$ go. Each column adds up to 1.</p>
+<p><strong>(a)</strong> $A=\begin{bmatrix}0.9&amp;0.2\\0.1&amp;0.8\end{bmatrix}$</p>
+<p><strong>(b)</strong> $\operatorname{tr}=1.7$ and $\det=0.72-0.02=0.7$, so $\lambda^2-1.7\lambda+0.7=(\lambda-1)(\lambda-0.7)=0$. The eigenvalues are <strong>1 and 0.7</strong>.</p>
+<p><strong>(c)</strong> For $\lambda=1$: $-0.1x_1+0.2x_2=0$, so $x_1=2x_2$. The shares are <strong>two thirds and one third</strong>, whatever the start.</p>
+<p><strong>(d)</strong> The difference from the long-run shares lies along the other eigenvector, $(1,-1)$, and shrinks by 0.7 each month. After 10 months $0.7^{10}\approx\mathbf{0.028}$ of it is left, under 3%.</p>
+<p>The second eigenvalue tells you how fast a random process forgets its start. The same idea measures how fast a sampling method (MCMC) mixes.</p>
+<h3 id="problem-6">Problem 6</h3>
+<p><strong>Start:</strong> work column by column with the formulas in 3.9.</p>
+<ul><li>Column 1: $\ell_{11}=\sqrt4=2$, $\;\ell_{21}=\tfrac22=1$, $\;\ell_{31}=\tfrac{-2}2=-1$</li><li>Column 2: $\ell_{22}=\sqrt{5-1^2}=2$, $\;\ell_{32}=\dfrac{1-(-1)(1)}2=1$</li><li>Column 3: $\ell_{33}=\sqrt{6-(-1)^2-1^2}=2$</li></ul>
+<div>$$L=\begin{bmatrix}2&amp;0&amp;0\\1&amp;2&amp;0\\-1&amp;1&amp;2\end{bmatrix}$$</div>
+<p><strong>Check:</strong> row 2 times row 3 of $L$ is $-1+2+0=1=a_{32}$ ✓. All the square roots were of positive numbers, so the matrix is positive definite. Also $\det A=(2\cdot2\cdot2)^2=64$.</p>
+<h2 id="challenge">Challenge</h2>
+<h3 id="problem-7">Problem 7</h3>
+<p><strong>Start:</strong> treat the two claims separately. They are about different things.</p>
+<p><strong>(a) No.</strong> One of the three eigenvalues could be 0. Then $\det A=\prod\lambda_i=0$. Example: $\operatorname{diag}(2,1,0)$.</p>
+<p><strong>(b) Yes.</strong> Eigenvectors for different eigenvalues are independent (3.5). So a $3\times3$ matrix with 3 different eigenvalues has 3 independent eigenvectors. Put them in $P$: then $P$ is invertible, $AP=PD$, and $A=PDP^{-1}$. $\blacksquare$</p>
+<h3 id="problem-8">Problem 8</h3>
+<p><strong>Start:</strong> you need the eigenvalues, so build the characteristic equation from three numbers.</p>
+<p>For $3\times3$ the equation is $\lambda^3-(\operatorname{tr})\lambda^2+(m)\lambda-\det=0$, where $m$ is the sum of the three $2\times2$ determinants centred on the diagonal.</p>
+<ul><li>$\operatorname{tr}C=11+0-6=5$</li><li>$m=(0+30)+(-66+24)+(0+8)=-4$</li><li>$\det C=11(0+8)+6(-30-8)+3(40-0)=88-228+120=-20$</li></ul>
+<div>$$\lambda^3-5\lambda^2-4\lambda+20=\lambda^2(\lambda-5)-4(\lambda-5)=(\lambda-5)(\lambda^2-4)$$</div>
+<p>So $\lambda=5,\;2,\;-2$.</p>
+<p><strong>(i)</strong> $\operatorname{tr}(C^7)=5^7+2^7+(-2)^7=5^7=\mathbf{78\,125}$. The 2 and $-2$ cancel because 7 is odd.</p>
+<p><strong>(ii)</strong> $\det(C^6)=(\det C)^6=(-20)^6=\mathbf{64\,000\,000}$. This part needs no eigenvalues at all.</p>
+<h3 id="problem-9">Problem 9</h3>
+<p><strong>Start:</strong> $W=I+0.1\begin{bmatrix}0&amp;1\\1&amp;0\end{bmatrix}$ is symmetric.</p>
+<p><strong>(a)</strong> $\lambda=1.1$ with $(1,1)$ and $\lambda=0.9$ with $(1,-1)$.</p>
+<p><strong>(b)</strong> Split the start: $(1,0)=\tfrac12(1,1)+\tfrac12(1,-1)$. Each part is multiplied by its own $\lambda^{50}$:</p>
+<div>$$\mathbf{h}_{50}=\tfrac12(1.1^{50})(1,1)+\tfrac12(0.9^{50})(1,-1)\approx(58.7,\,58.7)$$</div>
+<p>One part grew 117 times. The other practically vanished, and with it the information about which of the two entries was 1 at the start.</p>
+<p><strong>(c)</strong> An orthogonal matrix keeps lengths: $\|W\mathbf{h}\|=\|\mathbf{h}\|$. All its eigenvalues have absolute value 1. So after any number of steps, nothing has exploded and nothing has vanished.</p>
+<h3 id="problem-10">Problem 10</h3>
+<p><strong>Start:</strong> look for symmetric patterns, or use $\det(K-\lambda I)=(2-\lambda)\left[(2-\lambda)^2-2\right]=0$.</p>
+<div>$$\lambda=2,\qquad\lambda=2\pm\sqrt2,\qquad\omega=\sqrt\lambda$$</div>
+<div class="scroll"><table><thead><tr><th>$\lambda$</th><th>$\omega$</th><th>Mode</th><th>Motion</th></tr></thead><tbody><tr><td>$2-\sqrt2\approx0.59$</td><td>0.77</td><td>$(1,\sqrt2,1)$</td><td>all move together, the middle one furthest</td></tr><tr><td>$2$</td><td>1.41</td><td>$(1,0,-1)$</td><td>the outer two move oppositely; the middle one stands still</td></tr><tr><td>$2+\sqrt2\approx3.41$</td><td>1.85</td><td>$(1,-\sqrt2,1)$</td><td>neighbours always move in opposite directions</td></tr></tbody></table></div>
+<p><strong>Check</strong> the first: $K(1,\sqrt2,1)=(2-\sqrt2,\;2\sqrt2-2,\;2-\sqrt2)=(2-\sqrt2)(1,\sqrt2,1)$ ✓</p>
+<p>The more the pattern wiggles, the higher the frequency. With hundreds of masses this becomes a guitar string with its overtones.</p>
+<h3 id="problem-11">Problem 11</h3>
+<p><strong>Start:</strong> apply $\mathbf{x}\mathbf{x}^T$ to $\mathbf{x}$ and regroup.</p>
+<p><strong>(a)</strong> $(\mathbf{x}\mathbf{x}^T)\mathbf{x}=\mathbf{x}(\mathbf{x}^T\mathbf{x})=\|\mathbf{x}\|^2\mathbf{x}$. So $\|\mathbf{x}\|^2$ is an eigenvalue with eigenvector $\mathbf{x}$. Every vector perpendicular to $\mathbf{x}$ is sent to $\mathbf{0}$, and there are $n-1$ independent ones. So the eigenvalues are $\|\mathbf{x}\|^2$ once and $0$ with multiplicity $n-1$.</p>
+<p>For $M=I-\eta\mathbf{x}\mathbf{x}^T$ use the shift rule: $1-\eta\|\mathbf{x}\|^2$ once, and $1$ with multiplicity $n-1$.</p>
+<p><strong>(b)</strong> You need $|1-\eta\|\mathbf{x}\|^2|\le1$, that is</p>
+<div>$$0\le\eta\le\frac2{\|\mathbf{x}\|^2}$$</div>
+<p>Strictly inside this range, the error along $\mathbf{x}$ shrinks. Large inputs force a small learning rate. This is one reason to normalise inputs.</p>
+<p><strong>(c)</strong> The parts perpendicular to $\mathbf{x}$ have eigenvalue 1. One example says something about $\mathbf{w}$ only in the direction $\mathbf{x}$. To learn the rest you need more examples, pointing in other directions.</p>
+<nav class="pager"><a href="U05_Eigenvalues.html">Back to the unit</a></nav>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>

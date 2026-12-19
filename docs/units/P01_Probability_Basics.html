@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit P1: Random variables, mean, variance and covariance</title>
+<meta name="description" content="Unit P1: Random variables, mean, variance and covariance"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<h1 id="unit-p1-random-variables-mean-variance-and-covariance">Unit P1: Random variables, mean, variance and covariance</h1>
+<nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-total-weight-1-spread-over-the-possible-values">The idea: total weight 1, spread over the possible values</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
+<p><strong>You need first:</strong> derivatives from <a href="U07_Limits_Derivatives.html">Unit 7</a>, and matrix products from <a href="U02_Matrices_Determinants.html">Unit 2</a> for the covariance matrix. Integration is introduced here.<br><strong>After this unit you can:</strong> check whether a distribution is valid, find means and variances for discrete and continuous variables, and read a covariance matrix.<br><strong>Time:</strong> about 2½ hours with the practice. This is a side unit. Do it any time after Unit 7, and best before <a href="U13_PCA.html">Unit 13</a>.</p>
+<h2 id="1-why-this-exists">1. Why this exists</h2>
+<p>Models deal with things we don't know exactly: the label of an image, the position of a robot, the noise in a sensor. Probability puts numbers on "how likely". Two summaries do most of the work: the <strong>mean</strong> (where the values are centred) and the <strong>variance</strong> (how far they spread).</p>
+<p>You need no earlier knowledge of integration. Section 3.3 introduces as much as this unit uses.</p>
+<h2 id="2-the-idea-total-weight-1-spread-over-the-possible-values">2. The idea: total weight 1, spread over the possible values</h2>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" aria-label="Left: bar heights of a discrete distribution. Right: area under a density">
+
+<g class="ax"><path d="M40 250H340M400 250H690M430 250V30"/></g>
+<g style="fill:var(--acc);stroke:none"><rect x="60" y="190" width="26" height="60"/><rect x="106" y="100" width="26" height="150"/><rect x="152" y="70" width="26" height="180"/><rect x="198" y="130" width="26" height="120"/><rect x="244" y="190" width="26" height="60"/><rect x="290" y="220" width="26" height="30"/></g>
+<path d="M430 250L640 70V250Z" style="fill:var(--soft);stroke:none"/>
+<path d="M500 250V190L570 130V250Z" style="fill:var(--acc);opacity:.35;stroke:none"/>
+<g class="l1"><path d="M430 250L640 70"/></g>
+<g class="l2"><path d="M169.6 262V278M570 262V278"/></g>
+<g class="t"><text x="69" y="266">0</text><text x="115" y="266">1</text><text x="155" y="266">2</text><text x="207" y="266">3</text><text x="253" y="266">4</text><text x="299" y="266">5</text><text x="426" y="266">0</text><text x="496" y="266">1</text><text x="555" y="266">2</text><text x="636" y="266">3</text><text x="140" y="294">mean 2.1</text><text x="545" y="294">mean 2</text><text x="60" y="24">Discrete: heights add up to 1</text><text x="430" y="24">Continuous: total area is 1</text></g>
+</svg>
+<figcaption>Left: the chance of each value is the height of its bar. Right: the chance of landing between 1 and 2 is the darker area. The mean is the point where the picture would balance.</figcaption></figure>
+<h2 id="3-the-maths">3. The maths</h2>
+<h3 id="3-1-the-rules-of-probability">3.1 The rules of probability</h3>
+<ul><li>The <strong>sample space</strong> $\Omega$ is the set of all outcomes. An <strong>event</strong> is a part of it.</li><li>$P(E)\ge0$, $\;P(\Omega)=1$, and for events that can't happen together, the probabilities add.</li><li>From these: $P(\text{not }E)=1-P(E)$ and $P(A\cup B)=P(A)+P(B)-P(A\cap B)$.</li></ul>
+<p><strong>Conditional probability</strong> is the chance of $A$ once you know that $B$ happened:</p>
+<div>$$P(A\mid B)=\frac{P(A\cap B)}{P(B)}$$</div>
+<p>Write $P(A\cap B)$ in both orders and you get <strong>Bayes' rule</strong>:</p>
+<div>$$\boxed{P(A\mid B)=\frac{P(B\mid A)\,P(A)}{P(B)}},\qquad P(B)=P(B\mid A)P(A)+P(B\mid\text{not }A)P(\text{not }A)$$</div>
+<h3 id="3-2-discrete-random-variables">3.2 Discrete random variables</h3>
+<p>A <strong>random variable</strong> $X$ turns each outcome into a number, for example the number of heads in three tosses. It is discrete if you can list its values. Its <strong>probability mass function</strong> (pmf) is $p(x)=P(X=x)$, and it is valid when</p>
+<div>$$p(x)\ge0\quad\text{and}\quad\sum_xp(x)=1$$</div>
+<h3 id="3-3-integration-in-one-page">3.3 Integration in one page</h3>
+<p>For a continuous variable, sums become areas. The <strong>integral</strong> $\int_a^bf(x)\,dx$ is the area between the curve and the axis from $a$ to $b$ (parts below the axis count as negative).</p>
+<p><strong>How to find it: reverse the derivative.</strong> If $F'(x)=f(x)$, then</p>
+<div>$$\int_a^bf(x)\,dx=F(b)-F(a),\qquad\text{written }\big[F(x)\big]_a^b$$</div>
+<p><em>Why:</em> let $A(x)$ be the area up to $x$. Move $x$ by a tiny $h$ and you add a strip of width $h$ and height about $f(x)$. So $A(x+h)-A(x)\approx f(x)h$, which says $A'(x)=f(x)$.</p>
+<div class="scroll"><table><thead><tr><th>$f(x)$</th><th>$F(x)$</th><th>Check</th></tr></thead><tbody><tr><td>$c$</td><td>$cx$</td><td>derivative of $cx$ is $c$</td></tr><tr><td>$x^n$ ($n\ne-1$)</td><td>$\dfrac{x^{n+1}}{n+1}$</td><td>power rule backwards</td></tr><tr><td>$e^{ax}$ ($a\neq0$)</td><td>$\tfrac1ae^{ax}$</td><td>chain rule backwards</td></tr></tbody></table></div>
+<p>Integrals are linear: $\int(af+bg)=a\int f+b\int g$.</p>
+<p><em>Example:</em> $\displaystyle\int_0^3(x+1)\,dx=\left[\tfrac{x^2}2+x\right]_0^3=4.5+3=7.5$</p>
+<h3 id="3-4-continuous-random-variables">3.4 Continuous random variables</h3>
+<p>$X$ has a <strong>probability density function</strong> (pdf) $f$ when</p>
+<div>$$f(x)\ge0,\qquad\int_{-\infty}^\infty f(x)\,dx=1,\qquad P(a\le X\le b)=\int_a^bf(x)\,dx$$</div>
+<p>Two things surprise people:</p>
+<ul><li><strong>$P(X=x)=0$ for every single value.</strong> A line has no area. Only intervals have a chance.</li><li><strong>$f(x)$ is not a probability, and it can be larger than 1.</strong> On $[0,\tfrac12]$ the uniform density is 2. Only the <em>area</em> must be 1.</li></ul>
+<h3 id="3-5-mean-expected-value">3.5 Mean (expected value)</h3>
+<div>$$\mu=E[X]=\sum_xx\,p(x)\qquad\text{or}\qquad\int x\,f(x)\,dx$$</div>
+<p>For a function of $X$, weight its values the same way: $E[g(X)]=\sum g(x)p(x)$ or $\int g(x)f(x)\,dx$.</p>
+<p><strong>The mean is linear:</strong></p>
+<div>$$E[aX+b]=aE[X]+b,\qquad E[X+Y]=E[X]+E[Y]$$</div>
+<p>The second rule holds always, even when $X$ and $Y$ depend on each other.</p>
+<h3 id="3-6-variance">3.6 Variance</h3>
+<div>$$\operatorname{Var}(X)=E[(X-\mu)^2],\qquad\text{standard deviation }\sigma=\sqrt{\operatorname{Var}(X)}$$</div>
+<p><strong>The quick formula.</strong> Expand the square and use linearity:</p>
+<div>$$E[X^2-2\mu X+\mu^2]=E[X^2]-2\mu\cdot\mu+\mu^2\quad\Longrightarrow\quad\boxed{\operatorname{Var}(X)=E[X^2]-\mu^2}\qquad\blacksquare$$</div>
+<p><strong>Shifting and scaling:</strong> $\operatorname{Var}(aX+b)=a^2\operatorname{Var}(X)$. A shift moves everything and changes no spread. A scale is squared.</p>
+<h3 id="3-7-covariance">3.7 Covariance</h3>
+<div>$$\operatorname{Cov}(X,Y)=E[(X-\mu_X)(Y-\mu_Y)]=E[XY]-\mu_X\mu_Y$$</div>
+<p>Positive: they tend to rise together. Negative: one rises as the other falls. Dividing by both standard deviations gives the <strong>correlation</strong> $\rho$, which always lies between $-1$ and $1$.</p>
+<div>$$\operatorname{Var}(X+Y)=\operatorname{Var}(X)+\operatorname{Var}(Y)+2\operatorname{Cov}(X,Y)$$</div>
+<p><strong>Independent</strong> means $P(X\in A,\,Y\in B)=P(X\in A)P(Y\in B)$ for all choices of $A$ and $B$. Independent variables have covariance 0. <strong>The reverse is false</strong> (problem 7): covariance only sees straight-line relationships.</p>
+<p><strong>The covariance matrix</strong> of a random vector $\mathbf{x}$ collects all the pairs: $\Sigma=E[(\mathbf{x}-\boldsymbol\mu)(\mathbf{x}-\boldsymbol\mu)^T]$. The diagonal holds the variances. For any fixed vector $\mathbf{b}$,</p>
+<div>$$\boxed{\operatorname{Var}(\mathbf{b}^T\mathbf{x})=\mathbf{b}^T\Sigma\mathbf{b}}$$</div>
+<p>This is the formula that PCA maximises. Because a variance can't be negative, it also proves that every covariance matrix is positive semidefinite.</p>
+<h3 id="3-8-from-data">3.8 From data</h3>
+<p>With $n$ observations, each gets weight $\tfrac1n$:</p>
+<div>$$\bar x=\tfrac1n\sum x_i,\qquad\sigma^2=\tfrac1n\sum x_i^2-\bar x^2,\qquad\operatorname{cov}=\tfrac1n\sum(x_i-\bar x)(y_i-\bar y)$$</div>
+<p>Many tools divide by $n-1$ instead. That corrects the estimate when the data is a sample from a larger population. These units use $n$. Say which one you use, and check your software: <code>np.var</code> divides by $n$, while <code>np.cov</code> and pandas divide by $n-1$.</p>
+<h3 id="3-9-three-distributions-to-know">3.9 Three distributions to know</h3>
+<div class="scroll"><table><thead><tr><th></th><th>Formula</th><th>Mean</th><th>Variance</th></tr></thead><tbody><tr><td><strong>Bernoulli</strong> (yes/no)</td><td>$P(1)=p,\;P(0)=1-p$</td><td>$p$</td><td>$p(1-p)$</td></tr><tr><td><strong>Uniform</strong> on $[a,b]$</td><td>$f=\tfrac1{b-a}$</td><td>$\tfrac{a+b}2$</td><td>$\tfrac{(b-a)^2}{12}$</td></tr><tr><td><strong>Gaussian</strong> $N(\mu,\sigma^2)$</td><td>$\tfrac1{\sigma\sqrt{2\pi}}e^{-(x-\mu)^2/2\sigma^2}$</td><td>$\mu$</td><td>$\sigma^2$</td></tr></tbody></table></div>
+<p>For a Gaussian, about 68% of the values lie within $1\sigma$ of the mean and about 95% within $2\sigma$.</p>
+<h2 id="4-worked-example">4. Worked example</h2>
+<p>Particles hit a round detector with a radius of 3 cm, evenly spread over its area. Let $X$ be the distance from the centre. Larger rings have more area, so larger distances are more likely: the density is $f(x)=\tfrac29x$ for $0\le x\le3$ and 0 otherwise. Check that it is a valid density. Find the mean and the variance, and say what they mean.</p>
+<p><strong>Step 1: valid?</strong> $f\ge0$ on $[0,3]$ ✓, and</p>
+<div>$$\int_0^3\tfrac29x\,dx=\tfrac29\left[\tfrac{x^2}2\right]_0^3=\tfrac29\cdot4.5=1\;✓$$</div>
+<p><strong>Step 2: mean.</strong></p>
+<div>$$E[X]=\tfrac29\int_0^3x^2\,dx=\tfrac29\left[\tfrac{x^3}3\right]_0^3=\tfrac29\cdot9=\mathbf{2}$$</div>
+<p><strong>Step 3: $E[X^2]$.</strong></p>
+<div>$$E[X^2]=\tfrac29\int_0^3x^3\,dx=\tfrac29\left[\tfrac{x^4}4\right]_0^3=\tfrac29\cdot20.25=4.5$$</div>
+<p><strong>Step 4: variance.</strong> $\operatorname{Var}(X)=4.5-2^2=\mathbf{0.5}$, so $\sigma\approx0.71$ cm.</p>
+<p><strong>Step 5: meaning.</strong> On average a particle lands 2 cm from the centre, and a typical one is about 0.7 cm nearer or further. The mean is above the middle of the range (1.5), because there is more room near the rim.</p>
+<p><strong>Extra:</strong> the chance of landing within 2 cm is $\tfrac29\left[\tfrac{x^2}2\right]_0^2=\tfrac49$. That is the ratio of the areas, $2^2/3^2$, as it should be.</p>
+<h3 id="the-same-thing-in-python">The same thing in Python</h3>
+<pre><code>import numpy as np
+
+# Areas as sums of thin strips: no integration rules needed
+n = 300_000
+x = (np.arange(n) + 0.5) * 3 / n
+weight = 2 / 9 * x * 3 / n                 # density times strip width
+
+mean = (x * weight).sum()
+var = (x**2 * weight).sum() - mean**2
+print("total", round(weight.sum(), 4), " mean", round(mean, 4), " variance", round(var, 4))
+
+# The same from simulated data: draw x by inverting the cumulative area x^2 / 9 = u
+u = np.random.default_rng(0).random(1_000_000)
+sample = 3 * np.sqrt(u)
+print("simulated", sample.mean().round(2), sample.var().round(2))</code></pre>
+<h2 id="5-scenarios">5. Scenarios</h2>
+<h3 id="physics-how-fast-is-the-air-around-you">Physics: how fast is the air around you?</h3>
+<p>The speed of a gas molecule along one axis is random. It follows a Gaussian with mean 0 and variance $\sigma^2=kT/m$, where $k$ is Boltzmann's constant, $T$ the temperature and $m$ the mass. The <em>average velocity</em> is 0, because the air in the room isn't going anywhere. But the molecules aren't still. Use $E[v^2]=\operatorname{Var}+\text{mean}^2$ for all three axes:</p>
+<div>$$E[v_x^2+v_y^2+v_z^2]=3\,\frac{kT}m\qquad\Longrightarrow\qquad\tfrac12m\,E[v^2]=\tfrac32kT$$</div>
+<p><strong>Temperature is a variance.</strong> For nitrogen at 300 K, $\sqrt{E[v^2]}$ is about 517 m/s, faster than sound.</p>
+<p><strong>Repeated measurements.</strong> One measurement has a standard deviation of $\sigma$. The average of $n$ independent ones has variance $\tfrac1{n^2}\cdot n\sigma^2=\tfrac{\sigma^2}n$, so its standard deviation is $\sigma/\sqrt n$. To get one more correct digit, you need 100 times as many measurements.</p>
+<h3 id="ai-ml-why-attention-divides-by-sqrt-d_k">AI/ML: why attention divides by $\sqrt{d_k}$</h3>
+<p>A transformer scores how well a query $\mathbf{q}$ matches a key $\mathbf{k}$ with a dot product of length $d_k$. Suppose that all their entries are independent with mean 0 and variance 1. Each product $q_ik_i$ then has mean 0 and variance $E[q_i^2]E[k_i^2]=1$. Variances of independent terms add up:</p>
+<div>$$\operatorname{Var}(\mathbf{q}^T\mathbf{k})=d_k$$</div>
+<p>For $d_k=64$ the scores have a standard deviation of 8. Scores that far apart make the softmax put nearly all its weight on one word, and its gradient almost vanishes. Divide by $\sqrt{d_k}=8$, and by the rule $\operatorname{Var}(aX)=a^2\operatorname{Var}(X)$ the variance is 1 again, for <em>every</em> size of model. One line of probability explains one of the best-known formulas in AI.</p>
+<h3 id="ai-ml-dropout">AI/ML: dropout</h3>
+<p>During training, dropout keeps each activation with probability $p$ and divides it by $p$. Its output is $x/p$ with probability $p$ and 0 otherwise. So the mean is $p\cdot\tfrac xp=x$: on average nothing changes, and the layer can be used without dropout later. The variance is $x^2\,\tfrac{1-p}p$, which is the noise that makes the network robust.</p>
+<h3 id="where-this-comes-back">Where this comes back</h3>
+<ul><li><strong>PCA</strong> (<a href="U13_PCA.html">Unit 13</a>) finds the direction $\mathbf{b}$ with the largest $\mathbf{b}^T\Sigma\mathbf{b}$.</li><li><strong>SGD</strong> (<a href="U11_Optimisers.html">Unit 11</a>): the mini-batch gradient has the right <em>mean</em>. The batch size controls its <em>variance</em>.</li><li><strong>Entropy, cross-entropy and KL divergence</strong> (<a href="P02_Softmax_Entropy_KL.html">Unit P2</a>) are expected values of logarithms.</li><li><strong>VAEs and diffusion models</strong> sample with $x=\mu+\sigma\varepsilon$, where $\varepsilon\sim N(0,1)$ (problem 10).</li><li><strong>Robots</strong> use Bayes' rule each time they sense something (problem 9), and combine estimates by their variances (problem 8).</li></ul>
+<h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2>
+<ol><li>Not checking that the total is 1 before doing anything else.</li><li>Treating a density value as a probability.</li><li>Confusing $E[X^2]$ with $(E[X])^2$. The difference between them <em>is</em> the variance.</li><li>A <strong>negative variance</strong>: you subtracted in the wrong order, or made an arithmetic slip.</li><li>Writing $\operatorname{Var}(aX)=a\operatorname{Var}(X)$. It is $a^2$.</li><li>Adding variances when the variables are related. You need the $2\operatorname{Cov}$ term.</li><li>Concluding "independent" from covariance 0.</li><li>Giving the variance as a spread in the original units. Its unit is <em>squared</em> (cm²). Use $\sigma$ to describe the spread.</li><li>Mixing up $P(A\mid B)$ and $P(B\mid A)$. "Most positive tests come from sick people" and "most sick people test positive" are different claims.</li></ol>
+<h2 id="7-formula-card">7. Formula card</h2>
+<div class="scroll"><table><thead class="empty"><tr><th></th><th></th></tr></thead><tbody><tr><td>Valid pmf / pdf</td><td>never negative; adds up to 1 / total area 1</td></tr><tr><td>Bayes</td><td>$P(A\mid B)=P(B\mid A)P(A)/P(B)$</td></tr><tr><td>Integral</td><td>$\int_a^bf=F(b)-F(a)$ with $F'=f$; $\;\int x^n=\tfrac{x^{n+1}}{n+1}$</td></tr><tr><td>Mean</td><td>$\sum xp(x)$ or $\int xf(x)dx$; $\;E[aX+b]=aE[X]+b$</td></tr><tr><td>Variance</td><td>$E[X^2]-\mu^2$; $\;\operatorname{Var}(aX+b)=a^2\operatorname{Var}(X)$</td></tr><tr><td>Covariance</td><td>$E[XY]-\mu_X\mu_Y$</td></tr><tr><td>Sum</td><td>$\operatorname{Var}(X+Y)=\operatorname{Var}X+\operatorname{Var}Y+2\operatorname{Cov}$</td></tr><tr><td>Vector</td><td>$\operatorname{Var}(\mathbf{b}^T\mathbf{x})=\mathbf{b}^T\Sigma\mathbf{b}$</td></tr></tbody></table></div>
+<p><strong>Blank-page test.</strong> Without looking, write: the conditions for a pmf and a pdf; why an integral reverses a derivative; the proof that $\operatorname{Var}(X)=E[X^2]-\mu^2$; what happens to mean and variance under $aX+b$; an example with covariance 0 but not independent; Bayes' rule.</p>
+<h2 id="8-practice">8. Practice</h2>
+<p>Work on paper, then open the <a href="P01_Probability_Basics_Solutions.html">solutions</a>.</p>
+<h3 id="easy">Easy</h3>
+<ol><li>A program calls a web service and repeats the call if it fails. $X$ is the number of repeats:</li></ol>
+<div class="scroll"><table><thead><tr><th>$x$</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody><tr><td>$P(X=x)$</td><td>0.50</td><td>0.25</td><td>0.15</td><td>0.07</td><td>0.03</td></tr></tbody></table></div>
+<p>(a) Is it a valid distribution? (b) Find the mean. (c) Find the variance. (d) Say what they mean.</p>
+<ol start="2"><li>Toss a fair coin three times. $X$ is the number of heads. Write the pmf, then find the mean and the variance.</li><li>Which are valid densities? (a) $f=2x$ on $[0,1]$. (b) $f=x$ on $[-1,\sqrt3]$. (c) $f=3$ on $[0,\tfrac13]$. (d) $f=x^2$ on $[0,1]$. Each is 0 elsewhere.</li></ol>
+<h3 id="medium">Medium</h3>
+<ol start="4"><li>In problem 1, every call takes 5 seconds plus 2 seconds for each repeat. Find the mean, the variance and the standard deviation of the total time.</li><li>$f(x)=c\,x(2-x)$ on $[0,2]$ and 0 elsewhere. Find $c$, the mean, the variance and $P(X\le\tfrac12)$.</li><li>For the data $(1,2),(3,3),(4,7),(8,8)$, find the covariance matrix (divide by $n$) and the correlation.</li><li>$X$ is $-1$, $0$ or $1$, each with probability $\tfrac13$, and $Y=X^2$. Find $\operatorname{Cov}(X,Y)$. Are they independent?</li></ol>
+<h3 id="challenge">Challenge</h3>
+<ol start="8"><li><strong>Combining sensors (physics).</strong> Two independent sensors measure the same distance without bias. Their variances are 4 and 1. You combine them as $Z=wX_1+(1-w)X_2$. Which $w$ gives the smallest variance, and what is it?</li><li><strong>A robot and a door (AI).</strong> A robot believes that a door is open with probability 0.5. Its sensor says "open" with probability 0.6 if the door is open and 0.3 if it is closed. It says "open". What should the robot believe now? It senses again, independently, and gets "open" again. And now?</li><li>$\varepsilon$ has mean 0 and variance 1, and $X=\mu+\sigma\varepsilon$. (a) Find the mean and variance of $X$. (b) Find $E[X^2]$. (c) Prove that $\operatorname{Var}(\mathbf{b}^T\mathbf{x})=\mathbf{b}^T\Sigma\mathbf{b}$ for a random vector $\mathbf{x}$ with covariance matrix $\Sigma$.</li></ol>
+<h2 id="9-read-more">9. Read more</h2>
+<ul><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> sections 6.1 to 6.5 (probability, Bayes' rule, mean and covariance, the Gaussian).</li><li><strong>Kreyszig, <em>Advanced Engineering Mathematics</em>:</strong> the chapters on probability and statistics.</li><li><strong>Thomas &amp; Finney, <em>Calculus and Analytic Geometry</em>:</strong> integration as area, and the fundamental theorem.</li><li><strong>Vaswani et al. (2017), "Attention Is All You Need":</strong> the original argument for dividing by $\sqrt{d_k}$.</li></ul>
+<nav class="pager"><a href="U07_Limits_Derivatives.html">Previous<br>Unit 7: Limits, continuity and derivatives</a><a href="U08_Gradients_Backprop.html">Next<br>Unit 8: Gradients, the chain rule and backpropagation</a></nav>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>

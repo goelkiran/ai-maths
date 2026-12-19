@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" role="img" aria-label="The curve y = x squared with a chord from x=1 to x=2.5 and the tangent line at x=1">
+<style>:root{--bg:#fff;--fg:#1d2430;--mut:#5b6575;--soft:#eef2f7;--acc:#1f5fbf;--two:#c2570c}@media(prefers-color-scheme:dark){:root{--bg:#14181f;--fg:#e4e8ee;--mut:#9aa5b5;--soft:#1c222c;--acc:#7fb0ff;--two:#ff9d57}}
+.ax path{stroke:var(--mut);fill:none}.l1 path{stroke:var(--acc);stroke-width:3;fill:none}.l2 path{stroke:var(--two);stroke-width:3;fill:none}.l2 .dash{stroke-dasharray:8 8}circle{fill:var(--fg)}text{fill:var(--fg);font:14px "Segoe UI",system-ui,sans-serif}</style>
+<g class="ax"><path d="M40 230H420M60 245V20"/></g>
+<g class="l1"><path d="M60 230Q190 230 320 27.2"/><path d="M110 230L300 116"/></g>
+<g class="l2"><path d="M130 231.5L330 21.5" style="stroke-dasharray:7 6"/></g>
+<circle cx="160" cy="200" r="5"/><circle cx="310" cy="42.5" r="5"/>
+<g class="t"><text x="112" y="196">P (1, 1)</text><text x="322" y="50">Q (2.5, 6.25)</text><text x="306" y="114">tangent at P, slope 2</text><text x="200" y="108" text-anchor="end">chord PQ, slope 3.5</text><text x="460" y="80">h = 1.5 gives slope 3.5</text><text x="460" y="106">h = 0.1 gives slope 2.1</text><text x="460" y="132">h = 0.01 gives slope 2.01</text><text x="460" y="158">the limit is 2</text></g>
+</svg>

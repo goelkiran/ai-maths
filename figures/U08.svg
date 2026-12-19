@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 290" role="img" aria-label="Contour ellipses of a bowl-shaped function with the gradient arrow at (2,1) perpendicular to the contour">
+<style>:root{--bg:#fff;--fg:#1d2430;--mut:#5b6575;--soft:#eef2f7;--acc:#1f5fbf;--two:#c2570c}@media(prefers-color-scheme:dark){:root{--bg:#14181f;--fg:#e4e8ee;--mut:#9aa5b5;--soft:#1c222c;--acc:#7fb0ff;--two:#ff9d57}}
+.ax path{stroke:var(--mut);fill:none}.l1 path{stroke:var(--acc);stroke-width:3;fill:none}.l2 path{stroke:var(--two);stroke-width:3;fill:none}.l2 .dash{stroke-dasharray:8 8}circle{fill:var(--fg)}text{fill:var(--fg);font:14px "Segoe UI",system-ui,sans-serif}</style>
+<defs><marker id="e1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--two);stroke:none"/></marker><marker id="e2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--acc);stroke:none"/></marker></defs>
+<g style="fill:none;stroke:var(--mut);stroke-width:1.5"><ellipse cx="220" cy="145" rx="70.7" ry="50"/><ellipse cx="220" cy="145" rx="122.5" ry="86.6"/><ellipse cx="220" cy="145" rx="173.2" ry="122.5"/></g>
+<g class="ax"><path d="M276 51L364 139" stroke-dasharray="5 5"/></g>
+<g class="l2"><path d="M320 95L370 45" marker-end="url(#e1)"/></g><g class="l1"><path d="M320 95L270 145" marker-end="url(#e2)"/></g>
+<circle cx="320" cy="95" r="5"/><circle cx="220" cy="145" r="4"/>
+<g class="t"><text x="376" y="42">gradient (4, 4): steepest up</text><text x="404" y="150">dashed line, along the contour: no change</text><text x="176" y="166">minimum</text><text x="440" y="90">f(x, y) = x² + 2y²</text><text x="440" y="114">point (2, 1), where f = 6</text></g>
+</svg>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 2 solutions: Matrices, determinants and inverses</title>
+<meta name="description" content="Unit 2 solutions: Matrices, determinants and inverses"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<h1 id="unit-2-solutions-matrices-determinants-and-inverses">Unit 2 solutions: Matrices, determinants and inverses</h1>
+<nav class="toc"><a href="#easy">Easy</a> <a href="#medium">Medium</a> <a href="#challenge">Challenge</a></nav>
+<p>Back to the <a href="U02_Matrices_Determinants.html">unit</a>. Try each problem on paper first. If you get stuck, read only the first line of the solution, then go back.</p>
+<h2 id="easy">Easy</h2>
+<h3 id="problem-1">Problem 1</h3>
+<p><strong>Start:</strong> write the sizes: $\mathbf{r}$ is $3\times1$, so $\mathbf{r}^T$ is $1\times3$.</p>
+<p>$\mathbf{r}^T\mathbf{r}$ is $(1\times3)(3\times1)=1\times1$: $\;1+4+9=14$.</p>
+<p>$\mathbf{r}\mathbf{r}^T$ is $(3\times1)(1\times3)=3\times3$:</p>
+<div>$$\mathbf{r}\mathbf{r}^T=\begin{bmatrix}1&amp;2&amp;3\\2&amp;4&amp;6\\3&amp;6&amp;9\end{bmatrix}$$</div>
+<p>Notice that rows 2 and 3 are multiples of row 1, so the rank is 1. The diagonal adds up to 14, the same number as $\mathbf{r}^T\mathbf{r}$.</p>
+<h3 id="problem-2">Problem 2</h3>
+<p><strong>Start:</strong> use the rules in 3.4 and 3.5 with $n=3$.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Value</th><th>Why</th></tr></thead><tbody><tr><td>$\det(2A)$</td><td>$40$</td><td>$2^3\cdot5$</td></tr><tr><td>$\det(A^{-1})$</td><td>$\tfrac15$</td><td>$1/\det A$</td></tr><tr><td>$\det(A^TA)$</td><td>$25$</td><td>$\det A^T\det A=5\cdot5$</td></tr><tr><td>after a swap</td><td>$-5$</td><td>sign changes</td></tr><tr><td>after $3R_1$</td><td>$15$</td><td>one row scaled</td></tr></tbody></table></div>
+<h3 id="problem-3">Problem 3</h3>
+<p><strong>Start:</strong> find the nine minors, then apply the chessboard signs.</p>
+<div>$$\text{minors }=\begin{bmatrix}-3&amp;-3&amp;6\\-2&amp;-1&amp;2\\2&amp;1&amp;-5\end{bmatrix},\qquad C=\begin{bmatrix}-3&amp;3&amp;6\\2&amp;-1&amp;-2\\2&amp;-1&amp;-5\end{bmatrix}$$</div>
+<p><strong>Determinant</strong> along row 1: $1(-3)+2(3)+0(6)=3$. It isn't 0, so the inverse exists.</p>
+<div>$$\operatorname{adj}A=C^T=\begin{bmatrix}-3&amp;2&amp;2\\3&amp;-1&amp;-1\\6&amp;-2&amp;-5\end{bmatrix},\qquad A^{-1}=\frac13\begin{bmatrix}-3&amp;2&amp;2\\3&amp;-1&amp;-1\\6&amp;-2&amp;-5\end{bmatrix}$$</div>
+<p><strong>Check</strong> row 2 of $A$ times column 2 of $\operatorname{adj}A$: $3(2)+1(-1)+1(-2)=3=\det A$ ✓</p>
+<h2 id="medium">Medium</h2>
+<h3 id="problem-4">Problem 4</h3>
+<p><strong>Start:</strong> clear column 1 with $R_2-2R_1$ and $R_3+R_1$.</p>
+<div>$$\begin{bmatrix}1&amp;2&amp;0&amp;1\\0&amp;1&amp;1&amp;-2\\0&amp;2&amp;3&amp;3\\0&amp;1&amp;2&amp;4\end{bmatrix}\xrightarrow[R_4-R_2]{R_3-2R_2}\begin{bmatrix}1&amp;2&amp;0&amp;1\\0&amp;1&amp;1&amp;-2\\0&amp;0&amp;1&amp;7\\0&amp;0&amp;1&amp;6\end{bmatrix}\xrightarrow{R_4-R_3}\begin{bmatrix}1&amp;2&amp;0&amp;1\\0&amp;1&amp;1&amp;-2\\0&amp;0&amp;1&amp;7\\0&amp;0&amp;0&amp;-1\end{bmatrix}$$</div>
+<p>No swaps and no scaling, so $\det B=1\cdot1\cdot1\cdot(-1)=\mathbf{-1}$. It isn't 0, so <strong>the inverse exists</strong>.</p>
+<p>By cofactors this would take up to four $3\times3$ determinants. Elimination is the better habit from $4\times4$ up.</p>
+<h3 id="problem-5">Problem 5</h3>
+<p><strong>Start:</strong> $R_2-R_1$ and $R_3-R_1$, which don't change the determinant.</p>
+<div>$$\det\begin{bmatrix}1&amp;1&amp;1\\0&amp;1&amp;k-1\\0&amp;k-1&amp;1\end{bmatrix}=1-(k-1)^2=k(2-k)$$</div>
+<p><strong>Singular when $k=0$ or $k=2$.</strong> Then the rank is less than 3, so $A\mathbf{x}=\mathbf{0}$ has infinitely many solutions besides $\mathbf{0}$:</p>
+<ul><li>$k=0$: $\mathbf{x}=t(-2,1,1)$</li><li>$k=2$: $\mathbf{x}=t(0,-1,1)$</li></ul>
+<p>Both come from back-substituting in the reduced rows, as in Unit 1.</p>
+<h3 id="problem-6">Problem 6</h3>
+<p><strong>Start:</strong> one move is enough: $R_2-\tfrac34R_1$.</p>
+<div>$$E=\begin{bmatrix}1&amp;0\\-\tfrac34&amp;1\end{bmatrix},\qquad EA=\begin{bmatrix}4&amp;2\\0&amp;\tfrac72\end{bmatrix}=U$$</div>
+<p>$L=E^{-1}$ undoes the move, so it adds $\tfrac34R_1$ back:</p>
+<div>$$A=\underbrace{\begin{bmatrix}1&amp;0\\\tfrac34&amp;1\end{bmatrix}}_{L}\underbrace{\begin{bmatrix}4&amp;2\\0&amp;\tfrac72\end{bmatrix}}_{U}$$</div>
+<p><strong>Check:</strong> $\det A=20-6=14$ and $\det U=4\cdot\tfrac72=14$ ✓</p>
+<h2 id="challenge">Challenge</h2>
+<h3 id="problem-7">Problem 7</h3>
+<p><strong>Start:</strong> the 1s are on $U$, so this is the Crout version. Write the unknowns and compare entries, column by column.</p>
+<ol><li><strong>Column 1 of $A$:</strong> $\ell_{11}=2,\;\ell_{21}=1,\;\ell_{31}=3$.</li><li><strong>Row 1:</strong> $2u_{12}=4$ gives $u_{12}=2$; $2u_{13}=-2$ gives $u_{13}=-1$.</li><li><strong>Column 2:</strong> $1(2)+\ell_{22}=5$ gives $\ell_{22}=3$; $3(2)+\ell_{32}=3$ gives $\ell_{32}=-3$.</li><li><strong>Row 2:</strong> $1(-1)+3u_{23}=2$ gives $u_{23}=1$.</li><li><strong>Last entry:</strong> $3(-1)+(-3)(1)+\ell_{33}=-4$ gives $\ell_{33}=2$.</li></ol>
+<div>$$L=\begin{bmatrix}2&amp;0&amp;0\\1&amp;3&amp;0\\3&amp;-3&amp;2\end{bmatrix},\qquad U=\begin{bmatrix}1&amp;2&amp;-1\\0&amp;1&amp;1\\0&amp;0&amp;1\end{bmatrix}$$</div>
+<p><strong>Solve in two easy steps.</strong> $L\mathbf{y}=(2,3,9)$ from the top down: $y_1=1$; $1+3y_2=3$ gives $y_2=\tfrac23$; $3-2+2y_3=9$ gives $y_3=4$.</p>
+<p>$U\mathbf{x}=\mathbf{y}$ from the bottom up: $x_3=4$; $x_2=\tfrac23-4=-\tfrac{10}3$; $x_1=1-2(-\tfrac{10}3)+4=\tfrac{35}3$.</p>
+<p><strong>Check</strong> in the first equation: $2\cdot\tfrac{35}3-4\cdot\tfrac{10}3-8=\tfrac{70-40-24}3=2$ ✓</p>
+<p>For another right-hand side, you repeat only the two easy steps.</p>
+<h3 id="problem-8">Problem 8</h3>
+<p><strong>Start:</strong> regroup $(\mathbf{v}\mathbf{v}^T)\mathbf{x}$ as $\mathbf{v}(\mathbf{v}^T\mathbf{x})$. The outer product becomes a number times $\mathbf{v}$.</p>
+<p><strong>(a)</strong> $P\mathbf{v}=\mathbf{v}-\mathbf{v}(\mathbf{v}^T\mathbf{v})=\mathbf{v}-\mathbf{v}=\mathbf{0}$. If $\mathbf{x}\perp\mathbf{v}$, then $\mathbf{v}^T\mathbf{x}=0$ and $P\mathbf{x}=\mathbf{x}$. So $P$ erases the part along $\mathbf{v}$ and leaves the rest alone.</p>
+<p><strong>(b)</strong> $P\mathbf{v}=\mathbf{0}$ with $\mathbf{v}\neq\mathbf{0}$. So $P\mathbf{x}=\mathbf{0}$ has a non-zero solution, and by 3.5 $P$ is singular. $\blacksquare$</p>
+<p><strong>Meaning:</strong> the edit can't be undone from the result alone. All embeddings that differ only along $\mathbf{v}$ become equal.</p>
+<h3 id="problem-9">Problem 9</h3>
+<p><strong>Start:</strong> shapes first: $(256\times1)(1\times768)$.</p>
+<ul><li><strong>Shape:</strong> $256\times768$, the same as the weight matrix.</li><li><strong>Rank 1:</strong> row $i$ of $G$ is $\delta_i\,\mathbf{x}^T$, so every row is a multiple of the same row. The rank is at most 1, and since neither vector is zero, it isn't 0.</li><li><strong>A batch of 32:</strong> the sum $\sum_{b=1}^{32}\boldsymbol\delta_b\mathbf{x}_b^T$ is a product of a $256\times32$ and a $32\times768$ matrix. Its rank is <strong>at most 32</strong>.</li></ul>
+<p>So one training step changes a layer only within a low-dimensional set of directions. That is one reason why low-rank methods such as LoRA work at all.</p>
+<h3 id="problem-10">Problem 10</h3>
+<p><strong>Start:</strong> "every row adds up to 0" is a statement about $K$ times the vector of all ones.</p>
+<p><strong>(a)</strong> The forces are $K\mathbf{x}$ for positions $\mathbf{x}$. Move everything by the same distance: $\mathbf{x}=(c,c,c,c)$. No spring is stretched, so all forces are 0. That says $c\cdot(\text{row sum})=0$ for every row.</p>
+<p><strong>(b)</strong> $K\mathbf{1}=\mathbf{0}$ with $\mathbf{1}\neq\mathbf{0}$, so $K$ is singular and $\det K=\mathbf{0}$. $\blacksquare$</p>
+<p><strong>(c)</strong> The positions are not determined by the forces. If $\mathbf{x}$ is a solution, so is $\mathbf{x}+c\mathbf{1}$: the whole chain can slide. And there is a solution only if the forces add up to zero (for a symmetric $K$). Fix one mass to the wall, and the matrix becomes invertible.</p>
+<p>The same matrix, under the name <em>graph Laplacian</em>, is used in clustering and graph neural networks.</p>
+<nav class="pager"><a href="U02_Matrices_Determinants.html">Back to the unit</a></nav>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>

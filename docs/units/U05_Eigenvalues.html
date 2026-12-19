@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 5: Eigenvalues, diagonalisation and Cholesky</title>
+<meta name="description" content="Unit 5: Eigenvalues, diagonalisation and Cholesky"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<h1 id="unit-5-eigenvalues-diagonalisation-and-cholesky">Unit 5: Eigenvalues, diagonalisation and Cholesky</h1>
+<nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-directions-that-don-t-turn">The idea: directions that don't turn</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
+<p><strong>You need first:</strong> determinants from <a href="U02_Matrices_Determinants.html">Unit 2</a>, null spaces from <a href="U03_Vector_Spaces_Rank.html">Unit 3</a>, orthogonal matrices from <a href="U04_Norms_Orthogonality.html">Unit 4</a>.<br><strong>After this unit you can:</strong> find eigenvalues and eigenvectors, take a matrix to a high power, decide whether a matrix can be diagonalised, and factor a positive definite matrix as $LL^T$.<br><strong>Time:</strong> about 3 hours with the practice.</p>
+<h2 id="1-why-this-exists">1. Why this exists</h2>
+<p>Applying the same matrix again and again is common: a Markov chain stepping forward, a recurrent network, the power method. Working out $A^{100}$ by multiplying is hopeless by hand and tells you nothing.</p>
+<p>But a <strong>diagonal</strong> matrix is easy: $\operatorname{diag}(2,3)^{100}=\operatorname{diag}(2^{100},3^{100})$. So the question is: <em>can I look at $A$ from a direction in which it acts like a diagonal matrix?</em> Those directions are the eigenvectors.</p>
+<h2 id="2-the-idea-directions-that-don-t-turn">2. The idea: directions that don't turn</h2>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 270" role="img" aria-label="The matrix stretches (1,1) to (3,3), keeps (1,-1) fixed, and turns (1,0) to (2,1)">
+
+<defs><marker id="c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--acc);stroke:none"/></marker><marker id="c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--two);stroke:none"/></marker></defs>
+<g class="ax"><path d="M30 190H220M50 250V30M270 190H450M290 250V30M510 190H700M530 250V30"/></g>
+<g class="l2"><path d="M50 190L200 40" marker-end="url(#c2)"/><path d="M290 190L340 240" marker-end="url(#c2)"/><path d="M530 190L630 140" marker-end="url(#c2)"/></g>
+<g class="l1"><path d="M50 190L100 140" marker-end="url(#c1)"/><path d="M530 190H580" marker-end="url(#c1)"/></g>
+<g class="l1"><path d="M290 190L340 240" class="dash" stroke-dasharray="7 7"/></g>
+<g class="t"><text x="108" y="150">(1, 1)</text><text x="150" y="32">(3, 3)</text><text x="348" y="236">(1, −1), unchanged</text><text x="584" y="208">(1, 0)</text><text x="636" y="138">(2, 1)</text><text x="80" y="266">stretched by 3</text><text x="290" y="266">stretched by 1</text><text x="560" y="266">turned</text></g>
+</svg>
+<figcaption>Before (blue) and after (orange) applying A = [2 1; 1 2]. The first two directions are eigenvectors; the third isn't.</figcaption></figure>
+<div>$$\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix}\begin{bmatrix}1\\1\end{bmatrix}=3\begin{bmatrix}1\\1\end{bmatrix},\qquad\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix}\begin{bmatrix}1\\-1\end{bmatrix}=1\begin{bmatrix}1\\-1\end{bmatrix}$$</div>
+<p>Along an eigenvector, the whole matrix behaves like a single number. Any other vector can be split into eigenvector pieces, and each piece just gets scaled.</p>
+<h2 id="3-the-maths">3. The maths</h2>
+<h3 id="3-1-definition">3.1 Definition</h3>
+<p>For a square matrix $A$, a number $\lambda$ is an <strong>eigenvalue</strong> with <strong>eigenvector</strong> $\mathbf{x}$ if</p>
+<div>$$A\mathbf{x}=\lambda\mathbf{x},\qquad\mathbf{x}\neq\mathbf{0}.$$</div>
+<p>$\mathbf{x}$ must not be $\mathbf{0}$, but $\lambda$ may be 0. Any non-zero multiple of $\mathbf{x}$ is also an eigenvector.</p>
+<h3 id="3-2-how-to-find-them">3.2 How to find them</h3>
+<p>Rewrite it as $(A-\lambda I)\mathbf{x}=\mathbf{0}$. This has a non-zero solution exactly when $A-\lambda I$ is singular (Unit 2). So:</p>
+<ol><li>Solve the <strong>characteristic equation</strong> $\det(A-\lambda I)=0$.</li><li>For each root $\lambda$, the eigenvectors are the null space of $A-\lambda I$ (Unit 1).</li></ol>
+<p>For $2\times2$ you can write the equation straight down:</p>
+<div>$$\lambda^2-(\operatorname{tr}A)\,\lambda+\det A=0$$</div>
+<p>Don't stop after step 1. The characteristic equation is only a tool.</p>
+<h3 id="3-3-two-free-checks-trace-and-determinant">3.3 Two free checks: trace and determinant</h3>
+<p>The <strong>trace</strong> is the sum of the diagonal entries.</p>
+<div>$$\boxed{\;\lambda_1+\dots+\lambda_n=\operatorname{tr}A\qquad\qquad\lambda_1\lambda_2\cdots\lambda_n=\det A\;}$$</div>
+<p><strong>Why.</strong> Write $p(\lambda)=\det(A-\lambda I)=(\lambda_1-\lambda)\cdots(\lambda_n-\lambda)$. Put $\lambda=0$: $\det A=\lambda_1\cdots\lambda_n$. For the trace, compare the $\lambda^{n-1}$ terms. On the right the coefficient is $(-1)^{n-1}\sum\lambda_i$. On the left, only the product of the diagonal, $(a_{11}-\lambda)\cdots(a_{nn}-\lambda)$, reaches that power, which gives $(-1)^{n-1}\sum a_{ii}$. $\blacksquare$</p>
+<p>Repeated roots count as many times as they occur, and complex roots count too.</p>
+<h3 id="3-4-eigenvalues-of-related-matrices">3.4 Eigenvalues of related matrices</h3>
+<p>If $A\mathbf{x}=\lambda\mathbf{x}$, then with the <strong>same</strong> $\mathbf{x}$:</p>
+<div class="scroll"><table><thead><tr><th>Matrix</th><th>Eigenvalue</th><th>Why</th></tr></thead><tbody><tr><td>$A^k$</td><td>$\lambda^k$</td><td>apply $A$ again and again</td></tr><tr><td>$A^{-1}$</td><td>$1/\lambda$</td><td>multiply $A\mathbf{x}=\lambda\mathbf{x}$ by $A^{-1}$</td></tr><tr><td>$A+cI$</td><td>$\lambda+c$</td><td>$A\mathbf{x}+c\mathbf{x}$</td></tr><tr><td>$cA$</td><td>$c\lambda$</td><td>$c\lambda\mathbf{x}$</td></tr></tbody></table></div>
+<p>Combine the first row with 3.3:</p>
+<div>$$\operatorname{tr}(A^k)=\sum\lambda_i^k,\qquad\det(A^k)=(\det A)^k$$</div>
+<p>$A^T$ has the same eigenvalues as $A$, because $\det(A^T-\lambda I)=\det(A-\lambda I)$, but usually different eigenvectors. <strong>Similar</strong> matrices $A$ and $P^{-1}AP$ also share their eigenvalues.</p>
+<h3 id="3-5-how-many-eigenvectors">3.5 How many eigenvectors?</h3>
+<ul><li><strong>Algebraic multiplicity</strong> of $\lambda$: how many times it is a root.</li><li><strong>Geometric multiplicity</strong>: the dimension of the null space of $A-\lambda I$, that is, how many independent eigenvectors it has.</li></ul>
+<p>Always $1\le\text{geometric}\le\text{algebraic}$.</p>
+<p><strong>Eigenvectors for different eigenvalues are independent.</strong> For two: suppose $c_1\mathbf{x}_1+c_2\mathbf{x}_2=\mathbf{0}$. Apply $A$: $c_1\lambda_1\mathbf{x}_1+c_2\lambda_2\mathbf{x}_2=\mathbf{0}$. Subtract $\lambda_2$ times the first equation: $c_1(\lambda_1-\lambda_2)\mathbf{x}_1=\mathbf{0}$. Since $\lambda_1\ne\lambda_2$ and $\mathbf{x}_1\neq\mathbf{0}$, $c_1=0$, and then $c_2=0$. The same step, repeated, works for any number. $\blacksquare$</p>
+<h3 id="3-6-diagonalisation">3.6 Diagonalisation</h3>
+<p>Suppose $A$ has $n$ independent eigenvectors. Put them in the columns of $P$ and the matching eigenvalues in the diagonal matrix $D$. Column by column, $AP=PD$. So</p>
+<div>$$A=PDP^{-1},\qquad A^k=PD^kP^{-1}$$</div>
+<p>The second holds because the inner $P^{-1}P$ cancel: $PDP^{-1}PDP^{-1}=PD^2P^{-1}$.</p>
+<p><strong>When does it work?</strong> Exactly when there are $n$ independent eigenvectors. That is guaranteed if all $n$ eigenvalues are different. If some repeat, check that geometric = algebraic for each.</p>
+<div class="scroll"><table><thead><tr><th>Matrix</th><th>Eigenvalues</th><th>Independent eigenvectors</th><th>Diagonalisable?</th></tr></thead><tbody><tr><td>$\begin{bmatrix}1&amp;0\\0&amp;1\end{bmatrix}$</td><td>1, 1</td><td>2</td><td>yes</td></tr><tr><td>$\begin{bmatrix}0&amp;1\\0&amp;0\end{bmatrix}$</td><td>0, 0</td><td>1</td><td>no</td></tr><tr><td>$\begin{bmatrix}1&amp;0\\0&amp;0\end{bmatrix}$</td><td>1, 0</td><td>2</td><td>yes, but not invertible</td></tr><tr><td>$\begin{bmatrix}1&amp;1\\0&amp;1\end{bmatrix}$</td><td>1, 1</td><td>1</td><td>no, but invertible</td></tr></tbody></table></div>
+<p><strong>Two separate questions.</strong> <em>Invertible</em> asks whether 0 is an eigenvalue. <em>Diagonalisable</em> asks whether there are enough eigenvectors. Neither answers the other, as the table shows.</p>
+<h3 id="3-7-symmetric-matrices-everything-works">3.7 Symmetric matrices: everything works</h3>
+<p><strong>Spectral theorem.</strong> If $A$ is real and symmetric, then all its eigenvalues are real, and there is an orthonormal basis of eigenvectors. So</p>
+<div>$$A=Q\Lambda Q^T\qquad(Q\text{ orthogonal, so no inverse to compute}).$$</div>
+<p><strong>Why eigenvectors for different eigenvalues are perpendicular.</strong> Let $A\mathbf{x}=\lambda\mathbf{x}$ and $A\mathbf{y}=\mu\mathbf{y}$. Work out $\mathbf{x}^TA\mathbf{y}$ in two ways. It is $\mu\,\mathbf{x}^T\mathbf{y}$. It is also $(A\mathbf{x})^T\mathbf{y}=\lambda\,\mathbf{x}^T\mathbf{y}$, using $A^T=A$. So $(\lambda-\mu)\,\mathbf{x}^T\mathbf{y}=0$, and since $\lambda\neq\mu$, $\mathbf{x}^T\mathbf{y}=0$. $\blacksquare$</p>
+<p><strong>Why the eigenvalues are real.</strong> Allow $\mathbf{x}$ to be complex and let $\mathbf{x}^H$ be its conjugate transpose. Then $\mathbf{x}^HA\mathbf{x}$ equals its own conjugate, so it is real. It also equals $\lambda\,\mathbf{x}^H\mathbf{x}$, and $\mathbf{x}^H\mathbf{x}$ is real and positive. So $\lambda$ is real. $\blacksquare$</p>
+<p>The last part, that there are always enough eigenvectors even when eigenvalues repeat, is stated here without proof. The books in section 9 prove it.</p>
+<h3 id="3-8-positive-definite-means-positive-eigenvalues">3.8 Positive definite means positive eigenvalues</h3>
+<p>For symmetric $A$: <strong>positive definite $\iff$ all $\lambda_i&gt;0$</strong>, and positive semi-definite $\iff$ all $\lambda_i\ge0$.</p>
+<p><strong>Why.</strong> If $A$ is positive definite and $A\mathbf{x}=\lambda\mathbf{x}$, then $0&lt;\mathbf{x}^TA\mathbf{x}=\lambda\|\mathbf{x}\|^2$, so $\lambda&gt;0$. Conversely, let $\mathbf{y}=Q^T\mathbf{x}$. Then $\mathbf{x}^TA\mathbf{x}=\mathbf{y}^T\Lambda\mathbf{y}=\sum\lambda_iy_i^2&gt;0$ for $\mathbf{x}\neq\mathbf{0}$. $\blacksquare$</p>
+<h3 id="3-9-cholesky">3.9 Cholesky</h3>
+<p>A symmetric positive definite $A$ can be written $A=LL^T$, with $L$ lower triangular and positive diagonal. It is $LU$ with half the work. Compare entries, column by column:</p>
+<div>$$\ell_{11}=\sqrt{a_{11}},\quad\ell_{21}=\frac{a_{21}}{\ell_{11}},\quad\ell_{31}=\frac{a_{31}}{\ell_{11}}$$</div>
+<div>$$\ell_{22}=\sqrt{a_{22}-\ell_{21}^2},\quad\ell_{32}=\frac{a_{32}-\ell_{31}\ell_{21}}{\ell_{22}},\quad\ell_{33}=\sqrt{a_{33}-\ell_{31}^2-\ell_{32}^2}$$</div>
+<p>If a square root of a negative number or zero appears, $A$ was not positive definite. That makes this the quickest test on a computer.</p>
+<h2 id="4-worked-example">4. Worked example</h2>
+<p>For $A=\begin{bmatrix}1&amp;4\\2&amp;3\end{bmatrix}$ find the eigenvalues, the eigenvectors, the diagonalisation and a formula for $A^k$.</p>
+<p><strong>Step 1.</strong> $\operatorname{tr}A=4$ and $\det A=3-8=-5$, so</p>
+<div>$$\lambda^2-4\lambda-5=(\lambda-5)(\lambda+1)=0\quad\Longrightarrow\quad\lambda=5,\;-1$$</div>
+<p><strong>Step 2: eigenvectors.</strong></p>
+<ul><li>$\lambda=5$: $\;A-5I=\begin{bmatrix}-4&amp;4\\2&amp;-2\end{bmatrix}$ gives $x_1=x_2$, so $\mathbf{x}=(1,1)$.</li><li>$\lambda=-1$: $\;A+I=\begin{bmatrix}2&amp;4\\2&amp;4\end{bmatrix}$ gives $x_1=-2x_2$, so $\mathbf{x}=(-2,1)$.</li></ul>
+<p><strong>Always check:</strong> $A(1,1)=(5,5)$ ✓ and $A(-2,1)=(2,-1)=-1\cdot(-2,1)$ ✓</p>
+<p><strong>Step 3.</strong></p>
+<div>$$P=\begin{bmatrix}1&amp;-2\\1&amp;1\end{bmatrix},\quad D=\begin{bmatrix}5&amp;0\\0&amp;-1\end{bmatrix},\quad P^{-1}=\frac13\begin{bmatrix}1&amp;2\\-1&amp;1\end{bmatrix}$$</div>
+<p>Keep the order: column 1 of $P$ goes with entry 1 of $D$.</p>
+<p><strong>Step 4.</strong></p>
+<div>$$A^k=PD^kP^{-1}=\frac13\begin{bmatrix}5^k+2(-1)^k&amp;2\cdot5^k-2(-1)^k\\5^k-(-1)^k&amp;2\cdot5^k+(-1)^k\end{bmatrix}$$</div>
+<p>For $k=1$ this returns $A$ ✓, and $k=3$ gives $\begin{bmatrix}41&amp;84\\42&amp;83\end{bmatrix}$.</p>
+<h3 id="the-same-thing-in-numpy">The same thing in NumPy</h3>
+<pre><code>import numpy as np
+
+A = np.array([[1, 4], [2, 3]], float)
+lam, P = np.linalg.eig(A)                          # columns of P are unit eigenvectors
+print(sorted(np.round(lam, 6).tolist()))           # [-1.0, 5.0]
+print(np.allclose(P @ np.diag(lam) @ np.linalg.inv(P), A))        # True
+print(np.round(P @ np.diag(lam**3) @ np.linalg.inv(P)).tolist())  # [[41.0, 84.0], [42.0, 83.0]]
+
+S = np.array([[4, 2, -2], [2, 5, 1], [-2, 1, 6]], float)          # symmetric
+print(np.all(np.linalg.eigvalsh(S) &gt; 0))           # True, so positive definite
+print(np.round(np.linalg.cholesky(S), 6).tolist()) # [[2.0, 0.0, 0.0], [1.0, 2.0, 0.0], [-1.0, 1.0, 2.0]]</code></pre>
+<p>For symmetric matrices use <code>eigh</code> or <code>eigvalsh</code>. They are faster and always return real values.</p>
+<h2 id="5-scenarios">5. Scenarios</h2>
+<h3 id="physics-two-masses-and-three-springs">Physics: two masses and three springs</h3>
+<p>Two masses of 1 kg sit between two walls, joined by three equal springs of stiffness $k=1$. Let $x_1$ and $x_2$ be their distances from rest. Each spring pulls in proportion to how far it is stretched:</p>
+<div>$$\begin{aligned}\ddot x_1&amp;=-2x_1+x_2\\\ddot x_2&amp;=x_1-2x_2\end{aligned}\qquad\text{or}\qquad\ddot{\mathbf{x}}=-K\mathbf{x},\quad K=\begin{bmatrix}2&amp;-1\\-1&amp;2\end{bmatrix}$$</div>
+<p>The two equations are tangled: each mass affects the other. The eigenvectors untangle them.</p>
+<div class="scroll"><table><thead><tr><th>Eigenvalue</th><th>Eigenvector</th><th>Motion</th></tr></thead><tbody><tr><td>1</td><td>$(1,1)$</td><td>both masses swing together; the middle spring never stretches</td></tr><tr><td>3</td><td>$(1,-1)$</td><td>they swing against each other; the middle spring works hardest</td></tr></tbody></table></div>
+<p>Along an eigenvector, $\ddot{\mathbf{x}}=-\lambda\mathbf{x}$, which is one simple oscillator with angular frequency $\omega=\sqrt\lambda$: 1 and 1.73. Every possible motion, however messy it looks, is a mix of these two <strong>modes</strong>. Engineers do the same with bridges and aircraft wings, to make sure that wind or an engine never shakes them at one of these frequencies.</p>
+<h3 id="ai-ml-pagerank">AI/ML: PageRank</h3>
+<p>Three web pages link to each other. Page 1 links to 2 and 3, page 2 links to 1 and 3, and page 3 links to 1. A surfer follows a random link each time. Column $j$ says where the surfer goes from page $j$:</p>
+<div>$$A=\begin{bmatrix}0&amp;\tfrac12&amp;1\\\tfrac12&amp;0&amp;0\\\tfrac12&amp;\tfrac12&amp;0\end{bmatrix}$$</div>
+<p>After many clicks, the share of time spent on each page stops changing: $A\mathbf{x}=\mathbf{x}$. So the ranking is an <strong>eigenvector with eigenvalue 1</strong>. Solving it gives $x_2=\tfrac12x_1$ and $x_3=\tfrac34x_1$, or as shares:</p>
+<div>$$\mathbf{x}=\tfrac19(4,2,3)\approx(0.44,\,0.22,\,0.33)$$</div>
+<p>Page 1 ranks first. Pages 2 and 3 both get half of page 1's vote, but page 3 also gets one from page 2.</p>
+<p>For billions of pages nobody solves equations. You just multiply by $A$ again and again. Each step shrinks every part except the one with eigenvalue 1. This is the <strong>power method</strong>.</p>
+<h3 id="ai-ml-exploding-and-vanishing-gradients">AI/ML: exploding and vanishing gradients</h3>
+<p>A recurrent network multiplies by the same matrix at every time step, and so does its gradient on the way back. Along an eigenvector, 50 steps multiply by $\lambda^{50}$:</p>
+<div>$$1.1^{50}\approx117\qquad\qquad0.9^{50}\approx0.005$$</div>
+<p>A tiny difference in $\lambda$ decides between a gradient that explodes and one that disappears. Gates (LSTM), residual connections, orthogonal initialisation and gradient clipping are all answers to this one fact.</p>
+<h3 id="where-this-comes-back">Where this comes back</h3>
+<ul><li><strong>PCA</strong> (<a href="U13_PCA.html">Unit 13</a>): the principal components are the eigenvectors of the covariance matrix.</li><li><strong>The SVD</strong> (<a href="U06_SVD.html">Unit 6</a>) is built from the eigenvectors of $A^TA$.</li><li><strong>Minimum, maximum or saddle</strong> (<a href="U09_Taylor_Hessian.html">Unit 9</a>): the signs of the eigenvalues of the Hessian decide.</li><li><strong>Gradient descent</strong> (<a href="U10_Gradient_Descent_Convexity.html">Unit 10</a>): the largest eigenvalue of the Hessian limits the learning rate.</li><li><strong>Sampling from a Gaussian:</strong> if $\Sigma=LL^T$ and $\mathbf{z}$ is standard normal, then $L\mathbf{z}$ has covariance $\Sigma$.</li></ul>
+<h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2>
+<ol><li><strong>Inventing a rule for the trace of a power.</strong> $\operatorname{tr}(A^k)$ is the <strong>sum</strong> $\sum\lambda_i^k$. It isn't $\operatorname{tr}(A)$ times something.</li><li><strong>Stopping at the characteristic equation.</strong> Solve it. For $3\times3$, try small whole numbers that divide the determinant.</li><li><strong>An eigenvector of the wrong size.</strong> For a $k\times k$ matrix it has $k$ entries.</li><li>Giving $\mathbf{0}$ as an eigenvector. If you only find $\mathbf{0}$, your $\lambda$ is wrong.</li><li>Columns of $P$ in a different order from the entries of $D$.</li><li>Using $P^T$ instead of $P^{-1}$ when $A$ isn't symmetric.</li><li>Concluding "repeated eigenvalue, so not diagonalisable". The identity matrix disproves it.</li><li><strong>"The rank is the number of non-zero eigenvalues."</strong> This is false in general: $\begin{bmatrix}0&amp;1\\0&amp;0\end{bmatrix}$ has rank 1 and no non-zero eigenvalue. It is true for diagonalisable matrices, which includes all symmetric ones.</li></ol>
+<h2 id="7-formula-card">7. Formula card</h2>
+<div class="scroll"><table><thead class="empty"><tr><th></th><th></th></tr></thead><tbody><tr><td>Definition</td><td>$A\mathbf{x}=\lambda\mathbf{x}$, $\mathbf{x}\neq\mathbf{0}$</td></tr><tr><td>Find $\lambda$</td><td>$\det(A-\lambda I)=0$; for $2\times2$: $\lambda^2-\operatorname{tr}\lambda+\det=0$</td></tr><tr><td>Find $\mathbf{x}$</td><td>null space of $A-\lambda I$</td></tr><tr><td>Checks</td><td>$\sum\lambda_i=\operatorname{tr}A$, $\;\prod\lambda_i=\det A$</td></tr><tr><td>Powers</td><td>$A^k$ has $\lambda^k$; $\operatorname{tr}A^k=\sum\lambda_i^k$</td></tr><tr><td>Inverse, shift</td><td>$1/\lambda$; $\;\lambda+c$</td></tr><tr><td>Diagonalise</td><td>$A=PDP^{-1}$ when there are $n$ independent eigenvectors</td></tr><tr><td>Distinct eigenvalues</td><td>always diagonalisable</td></tr><tr><td>Invertible</td><td>0 is not an eigenvalue</td></tr><tr><td>Symmetric</td><td>real $\lambda$, orthonormal eigenvectors, $A=Q\Lambda Q^T$</td></tr><tr><td>Positive definite</td><td>symmetric with all $\lambda_i&gt;0$; $A=LL^T$</td></tr></tbody></table></div>
+<p><strong>Blank-page test.</strong> Without looking, write: why $\det(A-\lambda I)=0$; the trace and determinant rules; why $A^k=PD^kP^{-1}$; why a symmetric matrix has perpendicular eigenvectors; one matrix that is invertible but not diagonalisable, and one the other way round.</p>
+<h2 id="8-practice">8. Practice</h2>
+<p>Work on paper, then open the <a href="U05_Eigenvalues_Solutions.html">solutions</a>.</p>
+<h3 id="easy">Easy</h3>
+<ol><li>Find the eigenvalues and eigenvectors of $\begin{bmatrix}4&amp;1\\2&amp;3\end{bmatrix}$ and check the trace and determinant.</li><li>A $3\times3$ matrix $A$ has eigenvalues $2,3,-1$. Find $\operatorname{tr}A$, $\det A$, and the eigenvalues of $A^2$, $A^{-1}$ and $A+2I$. Is $A$ invertible? Is it diagonalisable?</li><li>Find the $2\times2$ matrix that has eigenvector $(1,1)$ with eigenvalue 4 and eigenvector $(1,-1)$ with eigenvalue $-2$.</li></ol>
+<h3 id="medium">Medium</h3>
+<ol start="4"><li>Compute $A^9$ for $A=\begin{bmatrix}1&amp;2\\2&amp;-1\end{bmatrix}$ without repeated multiplication.</li><li><strong>Switching apps.</strong> Each month 10% of the users of app 1 move to app 2, and 20% of the users of app 2 move to app 1. (a) Write the matrix. (b) Find its eigenvalues. (c) What are the shares in the long run? (d) How far from the long-run shares is the market after 10 months, compared with the start?</li><li>Find the Cholesky factor of $\begin{bmatrix}4&amp;2&amp;-2\\2&amp;5&amp;1\\-2&amp;1&amp;6\end{bmatrix}$.</li></ol>
+<h3 id="challenge">Challenge</h3>
+<ol start="7"><li>A matrix has three different real eigenvalues and size $3\times3$. Must it be (a) invertible, (b) diagonalisable? Give a proof or a counterexample for each.</li><li>Without multiplying matrices, find (i) $\operatorname{tr}(C^7)$ and (ii) $\det(C^6)$.
+$$C=\begin{bmatrix}11&amp;-6&amp;3\\5&amp;0&amp;-1\\-8&amp;8&amp;-6\end{bmatrix}$$</li><li><strong>A tiny recurrent network (AI).</strong> $\mathbf{h}_t=W\mathbf{h}_{t-1}$ with $W=\begin{bmatrix}1&amp;0.1\\0.1&amp;1\end{bmatrix}$ and $\mathbf{h}_0=(1,0)$. (a) Find the eigenvalues and eigenvectors. (b) Find $\mathbf{h}_{50}$. (c) Why does an orthogonal $W$ avoid the problem?</li><li><strong>Three masses (physics).</strong> Three equal masses and four equal springs between two walls give $K=\begin{bmatrix}2&amp;-1&amp;0\\-1&amp;2&amp;-1\\0&amp;-1&amp;2\end{bmatrix}$. Find the three modes and their frequencies. Describe each motion in words.</li><li><strong>One training example (AI).</strong> One step of gradient descent on the loss $\tfrac12(\mathbf{w}^T\mathbf{x}-y)^2$ multiplies the error in $\mathbf{w}$ by $M=I-\eta\,\mathbf{x}\mathbf{x}^T$. Here $\mathbf{x}\in\mathbb{R}^n$ isn't $\mathbf{0}$. (a) Find all eigenvalues of $\mathbf{x}\mathbf{x}^T$, and then those of $M$. (b) For which learning rates $\eta$ does no part of the error grow? (c) Which parts of the error never change, and why?</li></ol>
+<h2 id="9-read-more">9. Read more</h2>
+<ul><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> sections 4.1 to 4.4 (trace, eigenvalues, Cholesky, diagonalisation).</li><li><strong>Strang, <em>Introduction to Linear Algebra</em>:</strong> the chapter on eigenvalues, including systems of differential equations and symmetric matrices.</li><li><strong>Kreyszig, <em>Advanced Engineering Mathematics</em>:</strong> matrix eigenvalue problems, with vibrating systems.</li><li><strong>Hoffman &amp; Kunze, <em>Linear Algebra</em>:</strong> a full proof of the spectral theorem.</li></ul>
+<nav class="pager"><a href="U04_Norms_Orthogonality.html">Previous<br>Unit 4: Norms, inner products and orthogonality</a><a href="U06_SVD.html">Next<br>Unit 6: Singular value decomposition</a></nav>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>

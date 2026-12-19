@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330" role="img" aria-label="Left: two classes separated by the widest street. Right: the hinge loss">
+<style>:root{--bg:#fff;--fg:#1d2430;--mut:#5b6575;--soft:#eef2f7;--acc:#1f5fbf;--two:#c2570c}@media(prefers-color-scheme:dark){:root{--bg:#14181f;--fg:#e4e8ee;--mut:#9aa5b5;--soft:#1c222c;--acc:#7fb0ff;--two:#ff9d57}}
+.ax path{stroke:var(--mut);fill:none}.l1 path{stroke:var(--acc);stroke-width:3;fill:none}.l2 path{stroke:var(--two);stroke-width:3;fill:none}.l2 .dash{stroke-dasharray:8 8}circle{fill:var(--fg)}text{fill:var(--fg);font:14px "Segoe UI",system-ui,sans-serif}</style>
+<path d="M30 60L250 280H360V190L190 20H30Z" style="fill:var(--soft);stroke:none"/>
+<g class="ax"><path d="M30 240H370M110 290V10"/></g>
+<path d="M30 60L250 280M190 20L360 190" style="fill:none;stroke:var(--mut);stroke-width:1.5;stroke-dasharray:5 4"/>
+<g class="l1"><path d="M90 20L350 280"/></g>
+<g class="l2"><path d="M160 190L260 90"/></g>
+<circle cx="110" cy="140" r="5"/><circle cx="210" cy="240" r="5"/><circle cx="120" cy="200" r="5"/><circle cx="155" cy="235" r="5"/>
+<circle cx="260" cy="90" r="5" style="fill:var(--two)"/><circle cx="310" cy="80" r="5" style="fill:var(--two)"/><circle cx="325" cy="120" r="5" style="fill:var(--two)"/>
+<circle cx="110" cy="140" r="10" style="fill:none;stroke:var(--fg);stroke-width:1.5"/><circle cx="210" cy="240" r="10" style="fill:none;stroke:var(--fg);stroke-width:1.5"/><circle cx="260" cy="90" r="10" style="fill:none;stroke:var(--fg);stroke-width:1.5"/>
+<g class="t"><text x="244" y="70">(3, 3)</text><text x="62" y="132">(0, 2)</text><text x="222" y="232">(2, 0)</text><text x="60" y="316">Support vectors are circled</text></g>
+<g class="ax"><path d="M430 280H705M550 280V40M610 274V286"/></g>
+<g class="l1"><path d="M440 110L610 280H700"/></g>
+<g class="t"><text x="546" y="300">0</text><text x="606" y="300">1</text><text x="640" y="312">score y·f(x)</text><text x="558" y="50">hinge loss</text><text x="636" y="264">no loss</text><text x="430" y="264">wrong side</text></g>
+</svg>

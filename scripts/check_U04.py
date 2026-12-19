@@ -1,0 +1,20 @@
+"""Recomputes the numbers in Unit 4. Run: python check_U04.py"""
+import numpy as np
+from common import Checks, page_code, ok
+t = Checks(); N = np.linalg.norm; r = np.random.default_rng(4); E = np.linalg.eigvalsh; cos = lambda a, b: np.dot(a,b)/N(a)/N(b)
+proj = lambda u, v: np.dot(u,v)/np.dot(v,v)*np.array(v, float)
+t('picture', ok(proj([2,2],[3,1]),[2.4,.8]) and ok(np.array([2,2])-proj([2,2],[3,1]),[-.4,1.2])); S = np.diag([3,1]); a, b = np.array([1,1]), np.array([-1,1]); t('angle', a@S@b == -2 and a@S@a == 4 == b@S@b)
+u = np.array([[1,1,0],[1,0,1],[0,1,1.]]); q = np.array([[1,1,0]/np.sqrt(2),[1,-1,2]/np.sqrt(6),[-1,1,1]/np.sqrt(3)]); t('worked', ok(q@q.T,np.eye(3)) and ok(np.tril(q@u.T,-1),0))
+d = np.array([np.cos(np.pi/6),-.5]); F = np.array([0,-98.]); t('slope', ok(F@d,49) and ok(N(F-49*d),84.9,.05))
+t('similar', ok([cos([3,4],[6,8]),cos([3,4],[4,-3])],[1,0]) and N([3,4]) == 5 and ok(N([-1,7]),7.07,5e-3))
+A = np.array([[0,1],[1,1],[2,1]]); y = np.array([1,3,6]); t('regression', ok(A.T@A,[[5,3],[3,3]]) and ok(A.T@y,[15,10]) and ok(np.linalg.solve(A.T@A,A.T@y),[2.5,5/6]))
+X = r.normal(size=(2000,2,1000)); c = [cos(*p) for p in X]; t('high dim', .028 < np.std(c) < .035)
+x, y = np.array([1,2,2]), np.array([2,-1,2]); t('P1', x@y == 4 and N(x) == 3 == N(y) and ok(N(x-y),10**.5) and ok(proj(x,y),[8/9,-4/9,8/9]))
+t('P2', (E([[2,1],[1,2]]) > 0).all() and E([[1,2],[2,1]]).min() < 0 and ok(E([[1,1],[1,1]]).min(),0))
+t('P3', ok(np.array([1,3])-proj([1,3],[2,1]),[-1,2]) and np.dot([2,1],[-1,2]) == 0)
+m = lambda v: max(abs(v)); V = r.normal(size=(300,2,2)); t('P4', all(m(a+b) <= m(a)+m(b)+1e-12 for a,b in V)); t('P5', (E([[1,1],[1,3]]) > 0).all())
+B = np.array([[1,1],[1,0],[0,1]]); c = np.linalg.solve(B.T@B,B.T@[1,2,3]); t('P6', ok(B@c,[7/3,2/3,5/3]) and ok(N(B@c-[1,2,3]),4/3**.5))
+n = r.normal(size=3); R = lambda n: np.eye(3)-2*np.outer(n,n); u = n/N(n); t('P7', ok(R(u).T@R(u),np.eye(3)) and ok(R([0,0,1])@[1,-2,2],[1,-2,-2]) and N([1,-2,2]) == 3 and ok(R(n).T@R(n),np.eye(3)+4*(n@n-1)*np.outer(n,n)))
+X = r.normal(size=(3,6)); t('P8', ok(E(X.T@X).min(),0) and ok(E(X.T@X+.1*np.eye(6)).min(),.1)); J = r.normal(size=(5,3)); M = r.normal(size=(5,5)); M = M@M.T+np.eye(5); t('P9', (E(J.T@M@J) > 0).all())
+q, k1, k2 = np.array([1,1]), np.array([1,1.2]), np.array([5,0]); t('P10', ok([q@k1,q@k2],[2.2,5]) and ok([cos(q,k1),cos(q,k2)],[.996,.707],5e-4) and ok([N(q-k1),N(q-k2)],[.2,4.12],5e-3))
+out = page_code('U04_Norms_Orthogonality'); t('code', out.count('True') == 3 and 'False' not in out); t.done('U04')

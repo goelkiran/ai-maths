@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" role="img" aria-label="Vector u, its shadow on v, and the perpendicular leftover between them">
+<style>:root{--bg:#fff;--fg:#1d2430;--mut:#5b6575;--soft:#eef2f7;--acc:#1f5fbf;--two:#c2570c}@media(prefers-color-scheme:dark){:root{--bg:#14181f;--fg:#e4e8ee;--mut:#9aa5b5;--soft:#1c222c;--acc:#7fb0ff;--two:#ff9d57}}
+.ax path{stroke:var(--mut);fill:none}.l1 path{stroke:var(--acc);stroke-width:3;fill:none}.l2 path{stroke:var(--two);stroke-width:3;fill:none}.l2 .dash{stroke-dasharray:8 8}circle{fill:var(--fg)}text{fill:var(--fg);font:14px "Segoe UI",system-ui,sans-serif}</style>
+<defs><marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--acc);stroke:none"/></marker><marker id="b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--two);stroke:none"/></marker></defs>
+<g class="ax"><path d="M150 220H560M170 240V30"/></g>
+<g class="ax"><path d="M170 220L494 112" stroke-dasharray="4 5"/></g>
+<g class="l1"><path d="M170 220L440 130" marker-end="url(#b1)"/><path d="M170 220L350 40" marker-end="url(#b1)"/></g>
+<g class="l2"><path d="M386 148L350 40" marker-end="url(#b2)"/></g>
+<circle cx="386" cy="148" r="5"/>
+<g class="t"><text x="448" y="136">v = (3, 1)</text><text x="270" y="36">u = (2, 2)</text><text x="380" y="92">leftover (−0.4, 1.2)</text><text x="372" y="178">shadow (2.4, 0.8)</text></g>
+</svg>

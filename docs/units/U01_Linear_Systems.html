@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 1: Linear systems and elimination</title>
+<meta name="description" content="Unit 1: Linear systems and elimination"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<h1 id="unit-1-linear-systems-and-elimination">Unit 1: Linear systems and elimination</h1>
+<nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-with-two-lines">The idea, with two lines</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
+<p><strong>You need first:</strong> solving two equations in two unknowns by hand.<br><strong>After this unit you can:</strong> take any system $A\mathbf{x}=\mathbf{b}$, say whether it has no solution, one, or infinitely many, and write down all of them.<br><strong>Time:</strong> about 2 hours with the practice.</p>
+<h2 id="1-why-this-exists">1. Why this exists</h2>
+<p>A data centre runs three kinds of job: small, medium and large. Each kind needs a fixed amount of four resources, and the day's supply must be used up exactly. How many jobs of each kind should it run?</p>
+<div>$$
+\begin{aligned}
+x_1+2x_2+x_3&amp;=7 &amp;&amp;\text{(GPU hours)}\\
+2x_1+x_2+x_3&amp;=8 &amp;&amp;\text{(memory)}\\
+x_1+x_2+2x_3&amp;=9 &amp;&amp;\text{(storage)}\\
+3x_1+x_2+2x_3&amp;=13 &amp;&amp;\text{(network)}
+\end{aligned}
+$$</div>
+<p>The answer is $x_1=2,\;x_2=1,\;x_3=3$. Checking it is easy. The real questions are how to <em>find</em> it, how to know there isn't a second answer, and what to do when there is no answer at all.</p>
+<p>With 3 unknowns you can manage by trial. With 3 million you need a method that never depends on luck. That method is <strong>elimination</strong>.</p>
+<h2 id="2-the-idea-with-two-lines">2. The idea, with two lines</h2>
+<p>Take $x+y=2$ and add a second equation. Only three things can happen.</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 230" role="img" aria-label="Three pairs of lines: crossing at one point, parallel, and lying on top of each other">
+
+<g class="ax"><path d="M30 190H220M40 200V20M270 190H460M280 200V20M510 190H700M520 200V20"/></g>
+<g class="l1"><path d="M40 122L108 190M280 122L348 190M520 122L588 190"/></g>
+<g class="l2"><path d="M40 133.3L125 190"/><path d="M280 20L450 190"/><path d="M520 122L588 190" class="dash"/></g>
+<circle cx="74" cy="156" r="5"/>
+<g class="t"><text x="86" y="152">(1, 1)</text><text x="40" y="222">2x + 3y = 5: one solution</text><text x="280" y="222">2x + 2y = 10: no solution</text><text x="520" y="222">2x + 2y = 4: infinitely many</text></g>
+</svg>
+<figcaption>The line x + y = 2 (blue) with a second line (orange). They cross once, never meet, or are the same line.</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>Second equation</th><th>What it adds</th><th>Solutions</th></tr></thead><tbody><tr><td>$2x+3y=5$</td><td>new information</td><td>exactly one: $(1,1)$</td></tr><tr><td>$2x+2y=10$</td><td>a contradiction: it says $x+y=5$</td><td>none</td></tr><tr><td>$2x+2y=4$</td><td>nothing new: it is the first one doubled</td><td>infinitely many</td></tr></tbody></table></div>
+<p>So what counts is not how many equations you have. It is <strong>how many give new information, and whether any contradict</strong>. That count will be called the <em>rank</em>.</p>
+<p><strong>A second way to look at it.</strong> The same system can be read by columns:</p>
+<div>$$x\begin{bmatrix}1\\2\end{bmatrix}+y\begin{bmatrix}1\\3\end{bmatrix}=\begin{bmatrix}2\\5\end{bmatrix}$$</div>
+<p>Now the question is: <em>which mix of the columns of $A$ makes $\mathbf{b}$?</em> Rows are planes that meet; columns are ingredients that mix. Most of machine learning uses the column view, so get used to switching.</p>
+<h2 id="3-the-maths">3. The maths</h2>
+<h3 id="3-1-notation">3.1 Notation</h3>
+<p>With $m$ equations and $n$ unknowns, write $A\mathbf{x}=\mathbf{b}$, where $A\in\mathbb{R}^{m\times n}$, $\mathbf{x}\in\mathbb{R}^{n}$, $\mathbf{b}\in\mathbb{R}^{m}$. The <strong>augmented matrix</strong> $[A\mid\mathbf{b}]$ is the same thing with the letters left out.</p>
+<h3 id="3-2-three-moves-that-never-change-the-answer">3.2 Three moves that never change the answer</h3>
+<ol><li>Swap two rows.</li><li>Multiply a row by a <strong>non-zero</strong> number.</li><li>Add a multiple of one row to another.</li></ol>
+<p><strong>Why the solutions stay the same.</strong> If $\mathbf{x}$ satisfies the old equations, it satisfies the new ones, because each new row is built from the old rows. And each move can be undone: swap back, divide by the number, subtract the multiple. So any solution of the new system also satisfies the old one. The two solution sets are therefore equal. $\blacksquare$</p>
+<p>This also shows why the multiplier must not be zero. Multiplying by 0 turns the row into $0=0$. That information is lost and can't be recovered.</p>
+<h3 id="3-3-where-elimination-stops">3.3 Where elimination stops</h3>
+<p><strong>Row echelon form (REF):</strong></p>
+<ul><li>rows of all zeros are at the bottom;</li><li>the first non-zero entry of each row, its <strong>pivot</strong>, is further right than the pivot above it.</li></ul>
+<p><strong>Reduced row echelon form (RREF):</strong> also, every pivot is 1 and is the only non-zero entry in its column.</p>
+<p>A matrix has many REFs but exactly <strong>one</strong> RREF. The pivot <em>positions</em> are the same in all of them.</p>
+<blockquote><p><strong>Books define REF differently.</strong> Some require every pivot to be 1. Others allow any non-zero pivot, as this unit does. Making the pivots 1 satisfies both.</p></blockquote>
+<p>Columns with a pivot are <strong>pivot columns</strong>, and their variables are <strong>basic</strong>. The other variables are <strong>free</strong>: you choose their values.</p>
+<h3 id="3-4-the-test-for-how-many-solutions">3.4 The test for how many solutions</h3>
+<p>The <strong>rank</strong> $r$ is the number of pivots, which equals the number of non-zero rows in REF.</p>
+<p>Suppose $[A\mid\mathbf{b}]$ is in REF. Trouble only comes from a row like $[\,0\;\;0\;\cdots\;0\mid c\,]$ with $c\neq0$, because it says $0=c$. Such a row adds a pivot in the last column, so the augmented matrix has one more pivot than $A$. That gives:</p>
+<div class="scroll"><table><thead><tr><th>Compare</th><th>Solutions</th></tr></thead><tbody><tr><td>$\operatorname{rank}(A)&lt;\operatorname{rank}[A\mid\mathbf{b}]$</td><td>none</td></tr><tr><td>$\operatorname{rank}(A)=\operatorname{rank}[A\mid\mathbf{b}]=n$</td><td>exactly one</td></tr><tr><td>$\operatorname{rank}(A)=\operatorname{rank}[A\mid\mathbf{b}]&lt;n$</td><td>infinitely many, with $n-r$ free variables</td></tr></tbody></table></div>
+<p>Compare the rank with $n$, the number of <strong>unknowns</strong>, not with the number of equations.</p>
+<h3 id="3-5-why-there-can-never-be-exactly-two-solutions">3.5 Why there can never be exactly two solutions</h3>
+<p>Suppose $\mathbf{x}\neq\mathbf{y}$ both solve the system: $A\mathbf{x}=\mathbf{b}$ and $A\mathbf{y}=\mathbf{b}$. For any $\lambda$ between 0 and 1, let $\mathbf{z}=\lambda\mathbf{x}+(1-\lambda)\mathbf{y}$, a point on the segment joining them (a <strong>convex combination</strong>). Then</p>
+<div>$$A\mathbf{z}=\lambda A\mathbf{x}+(1-\lambda)A\mathbf{y}=\lambda\mathbf{b}+(1-\lambda)\mathbf{b}=\mathbf{b}.$$</div>
+<p>So every point on the segment is a solution too. Two solutions force infinitely many. $\blacksquare$</p>
+<p>The two weights must add to 1. That is what brings back exactly one $\mathbf{b}$.</p>
+<h3 id="3-6-the-shape-of-every-solution-set">3.6 The shape of every solution set</h3>
+<p>Let $\mathbf{x}_p$ be any one solution of $A\mathbf{x}=\mathbf{b}$ (a <strong>particular solution</strong>). Then</p>
+<div>$$\boxed{\;\text{all solutions}=\{\,\mathbf{x}_p+\mathbf{y}\;:\;A\mathbf{y}=\mathbf{0}\,\}\;}$$</div>
+<p><strong>Adding $\mathbf{y}$ keeps you in the set:</strong> $A(\mathbf{x}_p+\mathbf{y})=\mathbf{b}+\mathbf{0}=\mathbf{b}$.</p>
+<p><strong>Nothing is missed:</strong> if $\mathbf{x}$ is any solution, then $A(\mathbf{x}-\mathbf{x}_p)=\mathbf{b}-\mathbf{b}=\mathbf{0}$. So $\mathbf{x}$ is $\mathbf{x}_p$ plus something that $A$ sends to zero. $\blacksquare$</p>
+<p>In pictures, the solutions of $A\mathbf{y}=\mathbf{0}$ form a line or plane through the origin (the <strong>null space</strong>), and $\mathbf{x}_p$ slides it away from the origin.</p>
+<h3 id="3-7-the-recipe">3.7 The recipe</h3>
+<ol><li>Write $[A\mid\mathbf{b}]$ and reduce it to RREF.</li><li>If a row says $0=c$ with $c\ne0$, stop: there is no solution.</li><li><strong>Particular solution:</strong> set all free variables to 0 and read off the basic ones.</li><li><strong>Null space:</strong> once for each free variable, set it to 1, the other free ones to 0 and the right-hand side to $\mathbf{0}$, then solve.</li><li>General solution = particular + any combination of the null-space vectors.</li></ol>
+<p>Some books put $-1$ in the free position in step 4. That gives the same vectors with opposite signs, so both are correct.</p>
+<h3 id="3-8-a-free-extra-the-inverse">3.8 A free extra: the inverse</h3>
+<p>If $A$ is square with $n$ pivots, its RREF is $I$. Do the same moves on $[A\mid I]$ and you get $[I\mid A^{-1}]$. This works because column $i$ of the right half is the solution of $A\mathbf{x}=\mathbf{e}_i$, which is column $i$ of $A^{-1}$. For example:</p>
+<div>$$\left[\begin{array}{rr|rr}2&amp;1&amp;1&amp;0\\5&amp;3&amp;0&amp;1\end{array}\right]\;\longrightarrow\;\left[\begin{array}{rr|rr}1&amp;0&amp;3&amp;-1\\0&amp;1&amp;-5&amp;2\end{array}\right]$$</div>
+<p>To solve one system, don't compute $A^{-1}$. Eliminating on $[A\mid\mathbf{b}]$ is less work and loses less accuracy.</p>
+<h2 id="4-worked-example">4. Worked example</h2>
+<p>For which $a$ can this be solved, and what are all the solutions?</p>
+<div>$$\left[\begin{array}{rrrrr|r}1&amp;2&amp;1&amp;0&amp;2&amp;3\\2&amp;4&amp;1&amp;1&amp;7&amp;3\\1&amp;2&amp;2&amp;1&amp;3&amp;4\\3&amp;6&amp;2&amp;1&amp;9&amp;a\end{array}\right]$$</div>
+<p><strong>Step 1.</strong> Clear column 1 with $R_2-2R_1$, $R_3-R_1$ and $R_4-3R_1$:</p>
+<div>$$\left[\begin{array}{rrrrr|r}1&amp;2&amp;1&amp;0&amp;2&amp;3\\0&amp;0&amp;-1&amp;1&amp;3&amp;-3\\0&amp;0&amp;1&amp;1&amp;1&amp;1\\0&amp;0&amp;-1&amp;1&amp;3&amp;a-9\end{array}\right]$$</div>
+<p>Column 2 has no pivot: below row 1 it is all zeros. So $x_2$ will be free.</p>
+<p><strong>Step 2.</strong> $R_3+R_2$ and $R_4-R_2$. Then $-R_2$ and $\tfrac12R_3$:</p>
+<div>$$\left[\begin{array}{rrrrr|r}1&amp;2&amp;1&amp;0&amp;2&amp;3\\0&amp;0&amp;1&amp;-1&amp;-3&amp;3\\0&amp;0&amp;0&amp;1&amp;2&amp;-1\\0&amp;0&amp;0&amp;0&amp;0&amp;a-6\end{array}\right]\qquad\text{(REF)}$$</div>
+<p><strong>Step 3: can it be solved?</strong> The last row says $0=a-6$. If $a\neq6$ the ranks are 3 and 4, so there is no solution. Take $a=6$: both ranks are 3 and $n=5$, so there are $5-3=2$ free variables, $x_2$ and $x_5$.</p>
+<p><strong>Step 4.</strong> Clear above the pivots: $R_2+R_3$, then $R_1-R_2$:</p>
+<div>$$\left[\begin{array}{rrrrr|r}1&amp;2&amp;0&amp;0&amp;3&amp;1\\0&amp;0&amp;1&amp;0&amp;-1&amp;2\\0&amp;0&amp;0&amp;1&amp;2&amp;-1\end{array}\right]\qquad\text{(RREF)}$$</div>
+<p><strong>Step 5.</strong> Read off:</p>
+<ul><li>$x_2=x_5=0$ gives $\mathbf{x}_p=(1,0,2,-1,0)$.</li><li>$x_2=1,\;x_5=0$, right side $\mathbf{0}$, gives $(-2,1,0,0,0)$.</li><li>$x_2=0,\;x_5=1$, right side $\mathbf{0}$, gives $(-3,0,1,-2,1)$.</li></ul>
+<div>$$\mathbf{x}=\begin{bmatrix}1\\0\\2\\-1\\0\end{bmatrix}+s\begin{bmatrix}-2\\1\\0\\0\\0\end{bmatrix}+t\begin{bmatrix}-3\\0\\1\\-2\\1\end{bmatrix},\qquad s,t\in\mathbb{R}$$</div>
+<p><strong>Always check:</strong> put $\mathbf{x}_p$ into an original equation. The second gives $2(1)+0+1(2)+1(-1)+0=3$ ✓</p>
+<h3 id="the-same-thing-in-numpy">The same thing in NumPy</h3>
+<pre><code>import numpy as np
+
+A = np.array([[1, 2, 1, 0, 2],
+              [2, 4, 1, 1, 7],
+              [1, 2, 2, 1, 3],
+              [3, 6, 2, 1, 9]], float)
+rank = np.linalg.matrix_rank
+
+for a in (6, 0):
+    b = np.array([3, 3, 4, a], float)
+    print(a, rank(A), rank(np.column_stack([A, b])))   # 6 3 3   then   0 3 4
+
+xp = np.array([1, 0, 2, -1, 0])
+N  = np.array([[-2, 1, 0, 0, 0], [-3, 0, 1, -2, 1]]).T
+print(A @ xp)                # [3. 3. 4. 6.]
+print(np.allclose(A @ N, 0)) # True</code></pre>
+<p><code>np.linalg.solve(A, b)</code> only works for a square $A$ of full rank. For anything else, check the ranks first.</p>
+<h2 id="5-scenarios">5. Scenarios</h2>
+<h3 id="physics-currents-in-a-circuit">Physics: currents in a circuit</h3>
+<p>Two batteries and three resistors form two loops. Current $I_1$ flows through 2 Ω and splits into $I_2$ (through 4 Ω) and $I_3$ (through 3 Ω). Kirchhoff's rules give one equation for the junction and one for each loop:</p>
+<div>$$I_1-I_2-I_3=0,\qquad2I_1+4I_2=10,\qquad-4I_2+3I_3=2$$</div>
+<div>$$\left[\begin{array}{rrr|r}1&amp;-1&amp;-1&amp;0\\2&amp;4&amp;0&amp;10\\0&amp;-4&amp;3&amp;2\end{array}\right]\;\longrightarrow\;I_1=3\text{ A},\quad I_2=1\text{ A},\quad I_3=2\text{ A}$$</div>
+<p>Three pivots, three unknowns, one answer. That is what you expect from a real circuit: the currents aren't a matter of choice.</p>
+<p><strong>Now count the equations.</strong> The second junction gives $I_2+I_3-I_1=0$. That is the first equation times $-1$, so it adds no pivot. This is why textbooks tell you to skip one junction: it isn't wrong, it is <em>redundant</em>. Rank makes "redundant" precise.</p>
+<h3 id="ai-ml-fitting-a-line">AI/ML: fitting a line</h3>
+<p>Fit $y=wx+b$ to three points. Each point is one equation in the two unknowns $w$ and $b$.</p>
+<div class="scroll"><table><thead><tr><th>Data</th><th>Ranks of $A$ and $[A\mid\mathbf{y}]$</th><th>What happens</th></tr></thead><tbody><tr><td>$(0,1),(1,3),(2,5)$</td><td>2 and 2</td><td>exactly one line: $y=2x+1$</td></tr><tr><td>$(0,1),(1,3),(2,6)$</td><td>2 and 3</td><td>no line passes through all three</td></tr></tbody></table></div>
+<p>Real data has noise, so it is nearly always the second case. Then you stop asking for a solution and ask for the <strong>least error</strong> instead. For the second data set that gives $y=2.5x+0.83$ (<a href="U04_Norms_Orthogonality.html">Unit 4</a> shows how).</p>
+<p><strong>The opposite case matters more today.</strong> A large network has more weights than data points. With 2 points and the 3 weights of $y=ax^2+wx+b$, there is a free variable and infinitely many perfect fits. All of them have zero training error, and most are useless on new data. So for large models the question is not <em>whether</em> a perfect fit exists, but <em>which one</em> the training picks.</p>
+<h3 id="where-this-comes-back">Where this comes back</h3>
+<ul><li><strong>Independence, basis and rank</strong> (<a href="U03_Vector_Spaces_Rank.html">Unit 3</a>) are this same elimination with new names.</li><li><strong>Eigenvectors</strong> (<a href="U05_Eigenvalues.html">Unit 5</a>) are null-space vectors of $A-\lambda I$.</li><li><strong>Kalman filters</strong> in robotics contain $S^{-1}$. Good code solves a linear system there instead of forming the inverse.</li></ul>
+<h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2>
+<ol><li><strong>Proving a general claim with one example.</strong> A correct $3\times3$ calculation says nothing about $n\times n$. Use a general entry $c_{ij}$ (problem 9).</li><li><strong>Using an inverse that nobody promised you.</strong> Before you write $B^{-1}$, ask why it exists.</li><li>Comparing the rank with the number of equations instead of the number of unknowns.</li><li>Saying "4 equations, 3 unknowns, so no solution". The data-centre example has exactly that shape and has a solution.</li><li>Forgetting to apply a row move to the right-hand side as well.</li><li>Doing two row moves at once when each uses the other's old row.</li><li>Dividing by a letter such as $k-5$ without treating $k=5$ separately.</li></ol>
+<h2 id="7-formula-card">7. Formula card</h2>
+<div class="scroll"><table><thead class="empty"><tr><th></th><th></th></tr></thead><tbody><tr><td>Allowed moves</td><td>swap; multiply by $k\ne0$; add a multiple of another row</td></tr><tr><td>Rank $r$</td><td>number of pivots = non-zero rows in REF</td></tr><tr><td>No solution</td><td>$\operatorname{rank}(A)&lt;\operatorname{rank}[A\mid\mathbf{b}]$</td></tr><tr><td>One solution</td><td>both ranks equal $n$</td></tr><tr><td>Infinitely many</td><td>ranks equal and less than $n$</td></tr><tr><td>Free variables</td><td>$n-r$</td></tr><tr><td>All solutions</td><td>$\mathbf{x}_p+\text{null space of }A$</td></tr><tr><td>Never exactly two</td><td>$\lambda\mathbf{x}+(1-\lambda)\mathbf{y}$ is also a solution</td></tr><tr><td>Inverse</td><td>$[A\mid I]\to[I\mid A^{-1}]$, only with $n$ pivots</td></tr><tr><td>Cost of elimination</td><td>about $n^3/3$ multiplications for $n\times n$</td></tr></tbody></table></div>
+<p><strong>Blank-page test.</strong> Without looking, write: the three moves and why they are safe; the rank table; the "never two" proof; the five-step recipe.</p>
+<h2 id="8-practice">8. Practice</h2>
+<p>Work on paper, then open the <a href="U01_Linear_Systems_Solutions.html">solutions</a>.</p>
+<h3 id="easy">Easy</h3>
+<p>Say how many solutions each system has, and find them all.</p>
+<ol><li>$x+y+z=4,\quad 2x+3y+z=9,\quad x-y+2z=1$</li><li>$x+y+z=3,\quad 2x+2y+2z=6,\quad x-2y+z=0$</li><li>$x-3y+2z=4,\quad 2x-6y+4z=8,\quad -x+3y-2z=-4$</li></ol>
+<h3 id="medium">Medium</h3>
+<ol start="4"><li>For which $k$ and $c$ does this system have no solution, one, or infinitely many? Solve the infinite case.
+$$x+y+z=2,\qquad x+2y+3z=5,\qquad x+3y+kz=c$$</li><li>Find the null space and its dimension for each matrix.
+$$\text{(a)}\;\begin{bmatrix}1&amp;1&amp;2\\1&amp;3&amp;-4\end{bmatrix}\qquad\text{(b)}\;\begin{bmatrix}1&amp;-2&amp;4\\2&amp;-4&amp;8\\-3&amp;6&amp;-12\end{bmatrix}$$</li><li>An $n\times n$ matrix has full rank and is already in REF. Count the multiplications, divisions and subtractions needed to reach RREF. Which part of elimination is the expensive one?</li></ol>
+<h3 id="challenge">Challenge</h3>
+<ol start="7"><li>$A=[C_1\;C_2\;C_3\;C_4]$ has columns in $\mathbb{R}^4$ and rank 2, with $C_3=2C_1-C_2$ and $C_4=C_1+C_2$. One solution of $A\mathbf{x}=\mathbf{b}$ is $(3,1,0,0)$. (i) Find the general solution. (ii) Find $\mathbf{b}$ if $A$ is its own RREF.</li><li><strong>Pruning (AI).</strong> A large weight matrix is pruned until exactly three non-zero entries are left. What ranks are possible? Describe where the entries must sit for each rank.</li><li><strong>Causal masks (AI).</strong> In a language model, position $i$ may only use positions $j\le i$. So each layer's mixing matrix is lower triangular. (a) Show that two such layers in a row are still causal: if $A$ and $B$ are lower triangular, so is $AB$. (b) Prove or disprove: if $A$ and $AB$ are lower triangular, then $B$ is too.</li><li><strong>Heat in a rod (physics).</strong> A metal rod is held at 0° at the left end and 100° at the right end. Three points in between have temperatures $T_1,T_2,T_3$. When nothing changes any more, each is the average of its two neighbours. (a) Write the system and solve it. (b) Now insulate both ends, so that $T_1=T_2$ and $T_3=T_2$ replace the first and last equations. How many solutions are there, and what does that mean?</li></ol>
+<h2 id="9-read-more">9. Read more</h2>
+<ul><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> sections 2.1 to 2.3 (systems of equations, matrices, solving).</li><li><strong>Strang, <em>Introduction to Linear Algebra</em>:</strong> the chapters on elimination and on the complete solution of $A\mathbf{x}=\mathbf{b}$. The best source for the row and column pictures.</li><li><strong>Kreyszig, <em>Advanced Engineering Mathematics</em>:</strong> Gauss elimination, with circuit examples.</li><li><strong>Hoffman &amp; Kunze, <em>Linear Algebra</em>:</strong> a rigorous treatment of row equivalence.</li></ul>
+<nav class="pager"><a href="U02_Matrices_Determinants.html">Next<br>Unit 2: Matrices, determinants and inverses</a></nav>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>

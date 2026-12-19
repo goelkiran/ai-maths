@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" role="img" aria-label="Two paths in a narrow valley: gradient descent bounces between the walls, momentum settles and moves along the valley">
+<style>:root{--bg:#fff;--fg:#1d2430;--mut:#5b6575;--soft:#eef2f7;--acc:#1f5fbf;--two:#c2570c}@media(prefers-color-scheme:dark){:root{--bg:#14181f;--fg:#e4e8ee;--mut:#9aa5b5;--soft:#1c222c;--acc:#7fb0ff;--two:#ff9d57}}
+.ax path{stroke:var(--mut);fill:none}.l1 path{stroke:var(--acc);stroke-width:3;fill:none}.l2 path{stroke:var(--two);stroke-width:3;fill:none}.l2 .dash{stroke-dasharray:8 8}circle{fill:var(--fg)}text{fill:var(--fg);font:14px "Segoe UI",system-ui,sans-serif}</style>
+<g style="fill:none;stroke:var(--mut);stroke-width:1.2"><ellipse cx="100" cy="130" rx="560" ry="114.8"/><ellipse cx="100" cy="130" rx="380" ry="77.9"/><ellipse cx="100" cy="130" rx="200" ry="41"/></g>
+<path d="M640.0 47.5L590.3 199.3L545.2 71.8L504.3 178.9L467.1 88.9L433.3 164.5L402.6 101.0L374.8 154.3L349.5 109.6L326.6 147.2L305.7 115.6L286.8 142.1L269.6 119.8L254.0 138.6L239.8 122.8" style="fill:none;stroke:var(--two);stroke-width:2"/>
+<path d="M640.0 47.5L613.0 130.0L571.2 179.5L522.5 159.7L472.2 118.1L423.4 105.1L377.9 122.2L336.7 140.3L300.2 140.9L268.3 130.4L240.7 123.7L217.1 126.0L197.1 131.4L180.3 133.2L166.1 131.1" style="fill:none;stroke:var(--acc);stroke-width:3"/>
+<circle cx="100" cy="130" r="5"/><circle cx="640" cy="47.5" r="5"/>
+<g class="t"><text x="60" y="118">minimum</text><text x="628" y="36">start</text><text x="440" y="236">orange: gradient descent</text><text x="440" y="254">blue: momentum</text></g>
+</svg>

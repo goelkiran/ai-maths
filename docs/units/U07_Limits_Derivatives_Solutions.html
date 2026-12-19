@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 7 solutions: Limits, continuity and derivatives</title>
+<meta name="description" content="Unit 7 solutions: Limits, continuity and derivatives"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<h1 id="unit-7-solutions-limits-continuity-and-derivatives">Unit 7 solutions: Limits, continuity and derivatives</h1>
+<nav class="toc"><a href="#easy">Easy</a> <a href="#medium">Medium</a> <a href="#challenge">Challenge</a></nav>
+<p>Back to the <a href="U07_Limits_Derivatives.html">unit</a>. Try each problem on paper first. If you get stuck, read only the first line of the solution, then go back.</p>
+<h2 id="easy">Easy</h2>
+<h3 id="problem-1">Problem 1</h3>
+<p><strong>(a) Start:</strong> factor the top: $\dfrac{(x-2)(x+2)}{x-2}=x+2$, which is allowed because $x\neq2$ on the way to the limit.</p>
+<p>So the limit is <strong>4</strong>, although the fraction has no value at $x=2$.</p>
+<p><strong>(b) Start:</strong> look at each side.</p>
+<ul><li>From the left: $x^2+1\to5$.</li><li>From the right: $3x-1\to5$.</li></ul>
+<p>Both sides agree, so the limit is <strong>5</strong>. <strong>Not continuous at 2,</strong> because $f(2)=7\neq5$. Changing that one value to 5 would repair it.</p>
+<h3 id="problem-2">Problem 2</h3>
+<p><strong>Start:</strong> compare the two one-sided limits at the join.</p>
+<p><strong>At 2:</strong> left $2k+2$, right $4+4=8$, value $f(2)=8$. So $2k+2=8$ and $k=\mathbf3$.</p>
+<p><strong>At 4:</strong> left $16+4=20$, right $18$. They disagree, so $f$ is <strong>not continuous at 4</strong>, whatever $k$ is.</p>
+<h3 id="problem-3">Problem 3</h3>
+<p><strong>(a) Start:</strong> the derivative of the top is $2x$ and of the bottom is 1.</p>
+<div>$$f'(x)=\frac{2x(x+3)-(x^2+1)}{(x+3)^2},\qquad f'(1)=\frac{8-2}{16}=\mathbf{\frac38}$$</div>
+<p><strong>(b) Start:</strong> outside: fifth power. Inside: $2x^2-1$.</p>
+<div>$$g'(x)=5(2x^2-1)^4\cdot4x,\qquad g'(1)=5\cdot1\cdot4=\mathbf{20}$$</div>
+<h2 id="medium">Medium</h2>
+<h3 id="problem-4">Problem 4</h3>
+<p><strong>Start:</strong> two conditions, continuity first.</p>
+<ul><li><strong>Continuous at 1:</strong> $m+c=\tfrac12$.</li><li><strong>Slopes match:</strong> the left slope is $x=1$, the right slope is $m$. So $m=1$.</li></ul>
+<p>Then $c=-\tfrac12$. The line is $x-\tfrac12$.</p>
+<p><strong>Outliers:</strong> the slope of $\tfrac12x^2$ grows with the error, so an error of 100 pulls 100 times harder than an error of 1. With Huber, the pull never exceeds 1. One wrong label can't dominate the training.</p>
+<h3 id="problem-5">Problem 5</h3>
+<p><strong>Start:</strong> name the rule before you differentiate.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Rule</th><th>Answer</th></tr></thead><tbody><tr><td>(a)</td><td>product</td><td>$2x\ln x+x$</td></tr><tr><td>(b)</td><td>quotient</td><td>$\dfrac{e^xx^2-2xe^x}{x^4}=\dfrac{e^x(x-2)}{x^3}$</td></tr><tr><td>(c)</td><td>chain</td><td>$10(5x-4)^9\cdot5=50(5x-4)^9$</td></tr><tr><td>(d)</td><td>chain</td><td>$\dfrac3{3x+1}$</td></tr><tr><td>(e)</td><td>product and chain</td><td>$e^{-x^2}+x\cdot e^{-x^2}(-2x)=(1-2x^2)\,e^{-x^2}$</td></tr></tbody></table></div>
+<h3 id="problem-6">Problem 6</h3>
+<p><strong>Start:</strong> multiply top and bottom by $\sqrt{x+h}+\sqrt x$.</p>
+<div>$$\frac{\sqrt{x+h}-\sqrt x}h\cdot\frac{\sqrt{x+h}+\sqrt x}{\sqrt{x+h}+\sqrt x}=\frac{(x+h)-x}{h\,(\sqrt{x+h}+\sqrt x)}=\frac1{\sqrt{x+h}+\sqrt x}\;\to\;\frac1{2\sqrt x}$$</div>
+<p>This needs $x&gt;0$. At $x=0$ the slope grows without limit, so there is no derivative there.</p>
+<h2 id="challenge">Challenge</h2>
+<h3 id="problem-7">Problem 7</h3>
+<p><strong>Start:</strong> $x$ is in the base and in the exponent, so take logs: $\ln y=x\ln(x^2+1)$.</p>
+<p>Differentiate both sides, using the product rule on the right:</p>
+<div>$$\frac{y'}y=\ln(x^2+1)+x\cdot\frac{2x}{x^2+1}$$</div>
+<div>$$y'=(x^2+1)^x\left[\ln(x^2+1)+\frac{2x^2}{x^2+1}\right]$$</div>
+<h3 id="problem-8">Problem 8</h3>
+<p><strong>Start:</strong> look at each side of 0 separately.</p>
+<p><strong>(a) Yes.</strong> Left limit 0, right limit 0, value 0.</p>
+<p><strong>(b) No.</strong> The left slope is 0 and the right slope is 1.</p>
+<p><strong>(c) Yes.</strong> $r(x)^2$ is 0 for $x\le0$ and $x^2$ for $x&gt;0$. The left slope is 0. On the right, $\dfrac{h^2-0}h=h\to0$. They agree, so the derivative at 0 is <strong>0</strong>. Squaring has smoothed the corner.</p>
+<h3 id="problem-9">Problem 9</h3>
+<p><strong>Start:</strong> call the top $s=e^x-e^{-x}$ and the bottom $c=e^x+e^{-x}$. Notice that $s'=c$ and $c'=s$.</p>
+<div>$$\left(\frac sc\right)'=\frac{s'c-sc'}{c^2}=\frac{c^2-s^2}{c^2}=1-\tanh^2x.\qquad\blacksquare$$</div>
+<p>Since $\tanh^2x\ge0$, the slope is never more than <strong>1</strong>, and it reaches 1 at $x=0$. That is four times the sigmoid's best slope, one reason tanh often trained better than sigmoid before ReLU.</p>
+<h3 id="problem-10">Problem 10</h3>
+<p><strong>Start:</strong> put in $t=5$: $70=20+70e^{-5k}$.</p>
+<p><strong>(a)</strong> $e^{-5k}=\tfrac57$, so $k=\tfrac15\ln\tfrac75\approx\mathbf{0.0673}$ per minute.</p>
+<p><strong>(b)</strong> $T'(t)=-70k\,e^{-kt}$, so $T'(0)=-70k\approx\mathbf{-4.7}$ degrees per minute.</p>
+<p><strong>(c)</strong> $T-20=70e^{-kt}$. Multiply by $-k$ and you have exactly $T'$. $\blacksquare$</p>
+<p><strong>Meaning:</strong> the bigger the difference from the room, the faster the cooling. Near room temperature it almost stops. This is <em>Newton's law of cooling</em>.</p>
+<h3 id="problem-11">Problem 11</h3>
+<p><strong>Start:</strong> product rule, with $\sigma'=\sigma(1-\sigma)$.</p>
+<p><strong>(a)</strong> $f'(x)=\sigma(x)+x\,\sigma(x)\big(1-\sigma(x)\big)$, and $f'(0)=\sigma(0)+0=\mathbf{\tfrac12}$.</p>
+<p><strong>(b)</strong> As $x\to\infty$, $\sigma\to1$ very quickly, so $f$ behaves like $x$ and $f'\to1$. As $x\to-\infty$, $\sigma$ falls like $e^x$, which beats the growth of $|x|$, so $f\to0$ and $f'\to0$. For large inputs it looks just like ReLU.</p>
+<p><strong>(c)</strong> It has no corner, and its slope isn't exactly 0 for moderately negative inputs. So a unit that gets negative inputs still receives a small signal and can recover, while a ReLU unit may be "dead".</p>
+<nav class="pager"><a href="U07_Limits_Derivatives.html">Back to the unit</a></nav>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>

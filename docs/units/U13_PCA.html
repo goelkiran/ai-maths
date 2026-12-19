@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 13: Principal component analysis (PCA)</title>
+<meta name="description" content="Unit 13: Principal component analysis (PCA)"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<h1 id="unit-13-principal-component-analysis-pca">Unit 13: Principal component analysis (PCA)</h1>
+<nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-look-along-the-direction-where-the-data-spreads-most">The idea: look along the direction where the data spreads most</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
+<p><strong>You need first:</strong> projections from <a href="U04_Norms_Orthogonality.html">Unit 4</a>, symmetric matrices from <a href="U05_Eigenvalues.html">Unit 5</a>, the SVD from <a href="U06_SVD.html">Unit 6</a>, Lagrange multipliers from <a href="U12_Constrained_Optimisation.html">Unit 12</a>.<br><strong>After this unit you can:</strong> find principal components by hand, project and rebuild data, say how much variance is kept, and prove why it works.<br><strong>Time:</strong> about 3 hours with the practice.</p>
+<h2 id="1-why-this-exists">1. Why this exists</h2>
+<p>Real data has many columns, and many of them say nearly the same thing. Height, weight and shoe size rise together, so three numbers per person carry little more than one number's worth of information. PCA finds the few directions that carry most of the information, so you can plot, store or model the data with far fewer numbers.</p>
+<p>It uses almost everything so far: projections, eigenvectors, the SVD and Lagrange multipliers all meet here.</p>
+<h2 id="2-the-idea-look-along-the-direction-where-the-data-spreads-most">2. The idea: look along the direction where the data spreads most</h2>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" role="img" aria-label="The same eight points projected onto two different lines">
+
+<g class="l1"><path d="M52.0 266.0L308.0 74.0"/></g>
+<g class="ax"><path d="M87.2 259.6L77.6 246.8M84.0 202.0L103.2 227.6M160.8 224.4L141.6 198.8M157.6 166.8L167.2 179.6M183.2 147.6L192.8 160.4M237.6 166.8L218.4 141.2M237.6 86.8L256.8 112.4M292.0 106.0L282.4 93.2"/></g><circle cx="87.2" cy="259.6" r="4"/><circle cx="77.6" cy="246.8" r="4" style="fill:var(--acc)"/><circle cx="84.0" cy="202.0" r="4"/><circle cx="103.2" cy="227.6" r="4" style="fill:var(--acc)"/><circle cx="160.8" cy="224.4" r="4"/><circle cx="141.6" cy="198.8" r="4" style="fill:var(--acc)"/><circle cx="157.6" cy="166.8" r="4"/><circle cx="167.2" cy="179.6" r="4" style="fill:var(--acc)"/><circle cx="183.2" cy="147.6" r="4"/><circle cx="192.8" cy="160.4" r="4" style="fill:var(--acc)"/><circle cx="237.6" cy="166.8" r="4"/><circle cx="218.4" cy="141.2" r="4" style="fill:var(--acc)"/><circle cx="237.6" cy="86.8" r="4"/><circle cx="256.8" cy="112.4" r="4" style="fill:var(--acc)"/><circle cx="292.0" cy="106.0" r="4"/><circle cx="282.4" cy="93.2" r="4" style="fill:var(--acc)"/>
+<g class="l2"><path d="M465.0 70.0L615.0 270.0"/></g>
+<g class="ax"><path d="M447.2 259.6L549.6 182.8M444.0 202.0L520.8 144.4M520.8 224.4L559.2 195.6M517.6 166.8L530.4 157.2M543.2 147.6L530.4 157.2M597.6 166.8L559.2 195.6M597.6 86.8L520.8 144.4M652.0 106.0L549.6 182.8"/></g><circle cx="447.2" cy="259.6" r="4"/><circle cx="549.6" cy="182.8" r="4" style="fill:var(--two)"/><circle cx="444.0" cy="202.0" r="4"/><circle cx="520.8" cy="144.4" r="4" style="fill:var(--two)"/><circle cx="520.8" cy="224.4" r="4"/><circle cx="559.2" cy="195.6" r="4" style="fill:var(--two)"/><circle cx="517.6" cy="166.8" r="4"/><circle cx="530.4" cy="157.2" r="4" style="fill:var(--two)"/><circle cx="543.2" cy="147.6" r="4"/><circle cx="530.4" cy="157.2" r="4" style="fill:var(--two)"/><circle cx="597.6" cy="166.8" r="4"/><circle cx="559.2" cy="195.6" r="4" style="fill:var(--two)"/><circle cx="597.6" cy="86.8" r="4"/><circle cx="520.8" cy="144.4" r="4" style="fill:var(--two)"/><circle cx="652.0" cy="106.0" r="4"/><circle cx="549.6" cy="182.8" r="4" style="fill:var(--two)"/>
+<g class="t"><text x="60" y="26">Best line: shadows spread out</text><text x="420" y="26">Worst line: shadows bunch up</text></g>
+</svg>
+<figcaption>The same eight points (black) and their shadows (coloured) on two lines. The grey drops are the information lost.</figcaption></figure>
+<p>Replace each point by its shadow on a line. On the left the shadows are spread out, so you can still tell the points apart. On the right they bunch together, and most of the information is gone. PCA picks the line with the <strong>most spread-out shadows</strong>. That is also the line with the <strong>shortest grey drops</strong>, as section 3.4 proves.</p>
+<h2 id="3-the-maths">3. The maths</h2>
+<h3 id="3-1-set-up">3.1 Set-up</h3>
+<p>The data are $\mathbf{x}_1,\dots,\mathbf{x}_N\in\mathbb{R}^D$. <strong>First subtract the mean</strong> from every point. From here on, $\mathbf{x}_n$ means the centred point. The covariance matrix is</p>
+<div>$$S=\frac1N\sum_{n=1}^N\mathbf{x}_n\mathbf{x}_n^T=\frac1NXX^T\qquad(D\times D)$$</div>
+<p>$S$ is symmetric and positive semidefinite, so its eigenvalues are $\lambda_1\ge\lambda_2\ge\dots\ge\lambda_D\ge0$ with orthonormal eigenvectors (Unit 5).</p>
+<p><strong>Layout warning.</strong> This unit puts each <em>point in a column</em> ($X$ is $D\times N$), so $S=\tfrac1NXX^T$. Data tables and most software put each <em>point in a row</em>, and then it is $\tfrac1NX^TX$. Either way, $S$ must be (features) × (features).</p>
+<p><strong>$N$ or $N-1$?</strong> This unit divides by $N$. Much software divides by $N-1$. The directions don't change, and neither do the percentages. Only the eigenvalues are scaled by $\tfrac N{N-1}$. Say which one you use.</p>
+<h3 id="3-2-the-variance-along-a-direction">3.2 The variance along a direction</h3>
+<p>Take a unit vector $\mathbf{b}$. The shadow of $\mathbf{x}_n$ has coordinate $z_n=\mathbf{b}^T\mathbf{x}_n$. The $z_n$ have mean 0, so their variance is</p>
+<div>$$V=\frac1N\sum z_n^2=\frac1N\sum\mathbf{b}^T\mathbf{x}_n\mathbf{x}_n^T\mathbf{b}=\boxed{\mathbf{b}^TS\,\mathbf{b}}$$</div>
+<p>We need $\|\mathbf{b}\|=1$. Otherwise, making $\mathbf{b}$ longer would make $V$ as large as we like.</p>
+<h3 id="3-3-the-best-direction-is-an-eigenvector">3.3 The best direction is an eigenvector</h3>
+<p>Maximise $\mathbf{b}^TS\mathbf{b}$ subject to $\mathbf{b}^T\mathbf{b}=1$. With $\mathcal L=\mathbf{b}^TS\mathbf{b}+\lambda(1-\mathbf{b}^T\mathbf{b})$:</p>
+<div>$$\frac{\partial\mathcal L}{\partial\mathbf{b}}=2\mathbf{b}^TS-2\lambda\mathbf{b}^T=\mathbf{0}\quad\Longrightarrow\quad S\mathbf{b}=\lambda\mathbf{b}$$</div>
+<p>So every candidate is an eigenvector, and its variance is $V=\mathbf{b}^TS\mathbf{b}=\lambda\mathbf{b}^T\mathbf{b}=\lambda$. The largest variance is $\lambda_1$, in the direction $\mathbf{b}_1$. That is the <strong>first principal component</strong>.</p>
+<p><strong>Several directions at once.</strong> Choose $M$ orthonormal directions $\mathbf{b}_1,\dots,\mathbf{b}_M$, and let $\mathbf{q}_i$ be the unit eigenvectors of $S$. Then the total variance kept is</p>
+<div>$$\sum_{m}\mathbf{b}_m^TS\mathbf{b}_m=\sum_i\lambda_iw_i,\qquad w_i=\sum_m(\mathbf{b}_m^T\mathbf{q}_i)^2,\qquad0\le w_i\le1,\quad\sum_iw_i=M$$</div>
+<p>It is like having $M$ coins to place on the eigenvalues, at most one on each. The best you can do is to cover the $M$ largest. So the answer is the <strong>top $M$ eigenvectors</strong>, and the variance kept is $\lambda_1+\dots+\lambda_M$. $\blacksquare$</p>
+<p>You can also find them one at a time: remove $\mathbf{b}_1$ from the data, then find the best direction of what is left. Removing it leaves the other eigenvectors alone and turns $\lambda_1$ into 0.</p>
+<p><strong>Share of variance kept:</strong></p>
+<div>$$\frac{\lambda_1+\dots+\lambda_M}{\lambda_1+\dots+\lambda_D},\qquad\lambda_1+\dots+\lambda_D=\operatorname{tr}(S)=\text{the sum of the feature variances}$$</div>
+<h3 id="3-4-the-other-view-the-smallest-rebuilding-error">3.4 The other view: the smallest rebuilding error</h3>
+<p>Put the chosen directions in the columns of $B=[\mathbf{b}_1,\dots,\mathbf{b}_M]$.</p>
+<div>$$\text{code: }\mathbf{z}=B^T\mathbf{x}\;(M\text{ numbers}),\qquad\text{rebuilt: }\tilde{\mathbf{x}}=B\mathbf{z}=BB^T\mathbf{x}$$</div>
+<p>$BB^T$ is an orthogonal projection, so by Pythagoras $\|\mathbf{x}\|^2=\|\mathbf{z}\|^2+\|\mathbf{x}-\tilde{\mathbf{x}}\|^2$. Average over the data:</p>
+<div>$$\underbrace{\operatorname{tr}(S)}_{\text{fixed}}=\text{variance kept}+\text{average squared error}$$</div>
+<p>The left side never changes. So the <strong>most variance</strong> and the <strong>least error</strong> are the same goal, and</p>
+<div>$$\boxed{\text{average squared error}=\lambda_{M+1}+\dots+\lambda_D}\qquad\blacksquare$$</div>
+<h3 id="3-5-pca-from-the-svd">3.5 PCA from the SVD</h3>
+<p>If the centred data is $X=U\Sigma V^T$ ($D\times N$), then $S=\tfrac1NXX^T=U\left(\tfrac1N\Sigma\Sigma^T\right)U^T$. So</p>
+<div>$$\mathbf{b}_m=\mathbf{u}_m,\qquad\boxed{\lambda_m=\frac{\sigma_m^2}N}$$</div>
+<p>Keeping $M$ components is exactly the best rank-$M$ approximation of $X$ (Eckart–Young, Unit 6). With points in rows, use $\mathbf{v}_m$ instead of $\mathbf{u}_m$.</p>
+<h3 id="3-6-fewer-points-than-features">3.6 Fewer points than features</h3>
+<p>With 50 images of 10 000 pixels, $S$ is $10\,000\times10\,000$. Use the small $N\times N$ matrix instead:</p>
+<div>$$\frac1NX^TX\,\mathbf{c}=\lambda\mathbf{c}\quad\xrightarrow{\;\times X\;}\quad S\,(X\mathbf{c})=\lambda\,(X\mathbf{c})$$</div>
+<p>So: find an eigenvector $\mathbf{c}$ of the small matrix with $\lambda\neq0$, compute $X\mathbf{c}$, and <strong>divide by its length</strong>.</p>
+<h3 id="3-7-power-iteration">3.7 Power iteration</h3>
+<p>To get only the top eigenvector, start anywhere and repeat $\mathbf{x}\leftarrow S\mathbf{x}/\|S\mathbf{x}\|$. Write the start as $\sum c_i\mathbf{q}_i$. After $k$ steps the parts have grown by $\lambda_i^k$, so the largest wins.</p>
+<p>It needs $c_1\neq0$ (some part along $\mathbf{q}_1$) and $\lambda_1&gt;\lambda_2$. It is slow when $\lambda_2/\lambda_1$ is near 1.</p>
+<h3 id="3-8-the-steps-in-practice">3.8 The steps in practice</h3>
+<ol><li><strong>Centre:</strong> subtract the mean of each feature.</li><li><strong>Standardise</strong> if the features have different units: divide each by its standard deviation. Then $S$ is the <strong>correlation matrix</strong>.</li><li><strong>Eigenvectors</strong> of $S$, largest eigenvalue first. Make them unit length.</li><li><strong>Project:</strong> $\mathbf{z}=B^T\mathbf{x}$.</li><li><strong>Rebuild</strong> if needed: $\tilde{\mathbf{x}}=B\mathbf{z}$, then multiply by the standard deviation and add the mean back.</li></ol>
+<p>A <strong>new</strong> point must go through the same steps with the <strong>training</strong> mean and standard deviation.</p>
+<p><strong>Why step 2 matters.</strong> Measure height in millimetres instead of metres, and its variance grows a million times. PCA would then report "height" as the first component, just because of the unit.</p>
+<h2 id="4-worked-example">4. Worked example</h2>
+<p>Four points: $(1,5),\;(3,3),\;(5,9),\;(7,7)$. Find the covariance matrix, its eigenvalues and unit eigenvectors, and project the data onto one dimension.</p>
+<p><strong>Step 1: centre.</strong> The mean is $(4,6)$. The centred points are $(-3,-1),\;(-1,-3),\;(1,3),\;(3,1)$.</p>
+<p><strong>Step 2: covariance.</strong></p>
+<div>$$\sum x^2=20,\qquad\sum y^2=20,\qquad\sum xy=4\cdot3=12$$</div>
+<div>$$S=\tfrac14\begin{bmatrix}20&amp;12\\12&amp;20\end{bmatrix}=\begin{bmatrix}5&amp;3\\3&amp;5\end{bmatrix}$$</div>
+<p><strong>Step 3: eigenvalues and eigenvectors.</strong> $(5-\lambda)^2=9$ gives $\lambda_1=8$, $\lambda_2=2$.</p>
+<div>$$\mathbf{b}_1=\tfrac1{\sqrt2}\begin{bmatrix}1\\1\end{bmatrix},\qquad\mathbf{b}_2=\tfrac1{\sqrt2}\begin{bmatrix}1\\-1\end{bmatrix}$$</div>
+<p><em>Check:</em> $8+2=10=\operatorname{tr}(S)$ ✓</p>
+<p><strong>Step 4: project.</strong> We project onto the line through the mean in the direction $(1,1)$. With $z=\tfrac1{\sqrt2}(x+y)$ on the centred points:</p>
+<div>$$z=-\tfrac4{\sqrt2},\;-\tfrac4{\sqrt2},\;\tfrac4{\sqrt2},\;\tfrac4{\sqrt2}\;\approx\;-2.83,\;-2.83,\;2.83,\;2.83$$</div>
+<p><em>Check:</em> the variance of $z$ is $\tfrac{16}2=8=\lambda_1$ ✓</p>
+<p><strong>Step 5: how good is it?</strong> It keeps $\tfrac8{10}=80\%$ of the variance.</p>
+<p><strong>Step 6: rebuild the first point.</strong> $-\tfrac4{\sqrt2}\mathbf{b}_1=(-2,-2)$. Add the mean: $(2,4)$, against the original $(1,5)$. The squared error is $1+1=2=\lambda_2$ ✓ (Here it is the same for all four points.)</p>
+<h3 id="the-same-thing-in-python">The same thing in Python</h3>
+<pre><code>import numpy as np
+
+X = np.array([[1., 5.], [3., 3.], [5., 9.], [7., 7.]])   # one point per row
+mean = X.mean(axis=0)
+C = X - mean
+S = C.T @ C / len(X)
+
+lam, B = np.linalg.eigh(S)            # smallest eigenvalue first
+lam, B = lam[::-1], B[:, ::-1]
+b1 = B[:, :1] * np.sign(B[0, 0])      # fix the sign so the answer is easy to compare
+z = C @ b1
+print("eigenvalues", lam.round(3))
+print("kept", round(lam[0] / lam.sum(), 4))
+print("codes", z.ravel().round(2))
+print("rebuilt", (mean + z @ b1.T).round(2).tolist())
+
+s = np.linalg.svd(C, compute_uv=False)
+print("from the SVD", (s**2 / len(X)).round(3))</code></pre>
+<h2 id="5-scenarios">5. Scenarios</h2>
+<h3 id="physics-why-a-thrown-book-tumbles">Physics: why a thrown book tumbles</h3>
+<p>Every solid body has three perpendicular <strong>principal axes</strong>. They are the eigenvectors of a matrix built from the positions of its parts, the same covariance matrix as in PCA. Along $\mathbf{b}_1$ the mass is spread out most. Turning about that axis is easiest, because all the mass stays close to it (problem 7).</p>
+<p>Hold a book closed with a rubber band and spin it. About its longest and its shortest axis it spins steadily. About the middle one it soon starts to tumble, however carefully you throw it. The eigenvectors tell you which axes exist; the order of the eigenvalues tells you which is which.</p>
+<h3 id="physics-the-shape-of-an-uncertainty">Physics: the shape of an uncertainty</h3>
+<p>A GPS position comes with a $2\times2$ covariance matrix. Its eigenvectors are the axes of the error ellipse, and the square roots of its eigenvalues are the half-lengths. Between tall buildings the ellipse is long and thin: you know your position well across the street and badly along it.</p>
+<h3 id="ai-ml-making-embeddings-smaller">AI/ML: making embeddings smaller</h3>
+<p>A search system stores 10 million texts as vectors of length 768. In 32-bit format that is about 31 GB. If the first 128 principal components keep most of the variance, store only those: about 5 GB, and each comparison is 6 times faster. Then measure whether the search results are still good, because high variance doesn't guarantee usefulness (problem 5).</p>
+<h3 id="ai-ml-pca-is-the-simplest-autoencoder">AI/ML: PCA is the simplest autoencoder</h3>
+<p>An autoencoder squeezes the input through a narrow layer and tries to rebuild it. With linear layers and squared error, the best one finds the same subspace as PCA: $B^T$ is the encoder, $B$ is the decoder and $\mathbf{z}$ is the code. Deep autoencoders replace these with curved maps, and VAEs add a probability distribution over $\mathbf{z}$.</p>
+<h3 id="where-this-comes-back">Where this comes back</h3>
+<ul><li><strong>In production,</strong> fit the mean, the scale and $B$ on the training set only, save them, and reuse them. Refitting on test data is data leakage.</li><li><strong>Looking inside networks:</strong> PCA of the hidden vectors of a language model often shows directions with a meaning, such as the position in the text.</li></ul>
+<h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2>
+<ol><li><strong>Not doing what was asked.</strong> If you are asked to project the original data, do that, and mention the standardised version separately. Say which data you use.</li><li><strong>No sanity checks.</strong> The projections of centred data must add up to 0. Standardised data must give exactly 1 on the diagonal of $S$. The eigenvalues must add up to the trace.</li><li>Forgetting to centre the data. Without it, $\tfrac1NXX^T$ isn't the covariance matrix, and the first direction may simply point at the mean.</li><li>Building $S$ with the wrong shape. It must be features × features.</li><li>Not making eigenvectors unit length. The codes are then stretched, and their variance isn't $\lambda$.</li><li>Forgetting the $\tfrac1N$ in $\lambda=\sigma^2/N$.</li><li>Saying "PCA selects features". Each component is a <em>mixture</em> of all the features.</li><li>Expecting PCA to separate classes. It never looks at labels (problem 5).</li><li>Worrying about signs. $\mathbf{b}$ and $-\mathbf{b}$ are both right.</li></ol>
+<h2 id="7-formula-card">7. Formula card</h2>
+<div class="scroll"><table><thead class="empty"><tr><th></th><th></th></tr></thead><tbody><tr><td>Covariance</td><td>$S=\tfrac1N\sum\mathbf{x}_n\mathbf{x}_n^T$, centred data, features × features</td></tr><tr><td>Variance along unit $\mathbf{b}$</td><td>$\mathbf{b}^TS\mathbf{b}$</td></tr><tr><td>Principal components</td><td>unit eigenvectors of $S$, largest $\lambda$ first</td></tr><tr><td>Code and rebuild</td><td>$\mathbf{z}=B^T\mathbf{x}$, $\;\tilde{\mathbf{x}}=BB^T\mathbf{x}$, then add the mean</td></tr><tr><td>Share kept</td><td>$\sum_{m\le M}\lambda_m/\operatorname{tr}(S)$</td></tr><tr><td>Average squared error</td><td>$\lambda_{M+1}+\dots+\lambda_D$</td></tr><tr><td>From the SVD</td><td>$\lambda_m=\sigma_m^2/N$</td></tr><tr><td>$N&lt;D$</td><td>eigenvector $\mathbf{c}$ of $\tfrac1NX^TX$, then $X\mathbf{c}/\|X\mathbf{c}\|$</td></tr><tr><td>Two standardised features</td><td>$\lambda=1\pm\rho$, $\;\mathbf{b}=\tfrac1{\sqrt2}(1,\pm1)$</td></tr></tbody></table></div>
+<p><strong>Blank-page test.</strong> Without looking, write: why $V=\mathbf{b}^TS\mathbf{b}$; the Lagrange argument that gives $S\mathbf{b}=\lambda\mathbf{b}$; why the most variance and the least error are the same goal; the five steps in practice; the trick for $N&lt;D$.</p>
+<h2 id="8-practice">8. Practice</h2>
+<p>Work on paper, then open the <a href="U13_PCA_Solutions.html">solutions</a>.</p>
+<h3 id="easy">Easy</h3>
+<ol><li>Points $(1,2),(3,3),(4,7),(8,8)$. (a) Find the unit principal directions. Which one would you keep? (b) Find the four codes and draw the projections. (c) Rebuild the data from one component and find the average squared error.</li><li>Centred data with $N=100$ points has singular values 30, 10 and 5. Find the eigenvalues of $S$. How many components keep at least 95% of the variance? What is the average squared error then?</li><li>Use power iteration on $A=\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix}$, starting from $(1,0)$. Do three steps without normalising. Which direction does it approach, and how fast? From which start would it fail?</li></ol>
+<h3 id="medium">Medium</h3>
+<ol start="4"><li>Four sensors give uncorrelated signals with variances $9,4,2,1$. (a) What are the principal components? (b) How many do you need for 80% of the variance? (c) For another data set, the smallest eigenvalue of the covariance matrix is exactly 0. What does that say about the sensors, and can you invert the matrix?</li><li>Two classes are projected onto the first principal component. Can a simple threshold always separate them? Prove it or give a counterexample.</li><li><strong>A change of units.</strong> After the PCA is done, somebody changes the units: every centred point $(x_1,\dots,x_D)$ becomes $(\alpha_1x_1,\dots,\alpha_Dx_D)$. (a) Can you simply rescale each old eigenvector in the same way? (b) Can you find the new covariance matrix without touching the $N$ data points? How much work is it?</li><li><strong>Principal axes (physics).</strong> Four masses of 1 kg sit at $(2,1),(1,2),(-2,-1),(-1,-2)$. (a) Find the principal axes. (b) The moment of inertia about an axis is the sum of mass × (distance from the axis)². Find it for both axes, and connect it to the eigenvalues.</li></ol>
+<h3 id="challenge">Challenge</h3>
+<ol start="8"><li>Two variables measured five times: $x_1=1,2,3,4,5$ and $x_2=200,100,400,300,500$.
+(a) Without standardising, what is the first principal component (roughly), and why? (b) Standardise both, and find the covariance matrix, its eigenvalues and eigenvectors. (c) Find the five codes. (d) A new measurement $(4,500)$ arrives. Find its code.</li><li><strong>More features than points (AI).</strong> Three centred "images" of 4 pixels are the columns of $X$. Find the first two principal components with the small $3\times3$ matrix.
+$$X=\begin{bmatrix}1&amp;-1&amp;0\\1&amp;-1&amp;0\\1&amp;1&amp;-2\\0&amp;0&amp;0\end{bmatrix}$$</li><li>Two standardised features have correlation $\rho&gt;0$. (a) Prove that the first principal component is always $\tfrac1{\sqrt2}(1,1)$ and that it keeps $\tfrac{1+\rho}2$ of the variance. (b) For which $\rho$ does one component keep at least 95%? (c) What happens when $\rho=0$?</li></ol>
+<h2 id="9-read-more">9. Read more</h2>
+<ul><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> chapter 10. Sections 10.2 (maximum variance), 10.3 (projection), 10.5 (high dimensions) and 10.6 (PCA in practice).</li><li><strong>Strang, <em>Introduction to Linear Algebra</em>:</strong> PCA as an application of the SVD.</li><li><strong>Aggarwal, <em>Linear Algebra and Optimization for Machine Learning</em>:</strong> PCA, the SVD and their use in machine learning.</li></ul>
+<nav class="pager"><a href="U12_Constrained_Optimisation.html">Previous<br>Unit 12: Constraints, Lagrange multipliers, duality and KKT</a><a href="U14_SVM_Kernels.html">Next<br>Unit 14: Support vector machines and kernels</a></nav>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>

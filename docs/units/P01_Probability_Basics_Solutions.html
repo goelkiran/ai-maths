@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit P1 solutions: Random variables, mean, variance and covariance</title>
+<meta name="description" content="Unit P1 solutions: Random variables, mean, variance and covariance"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<h1 id="unit-p1-solutions-random-variables-mean-variance-and-covariance">Unit P1 solutions: Random variables, mean, variance and covariance</h1>
+<nav class="toc"><a href="#easy">Easy</a> <a href="#medium">Medium</a> <a href="#challenge">Challenge</a></nav>
+<p>Back to the <a href="P01_Probability_Basics.html">unit</a>. Try each problem on paper first. If you get stuck, read only the first line of the solution, then go back.</p>
+<h2 id="easy">Easy</h2>
+<h3 id="problem-1">Problem 1</h3>
+<p><strong>Start:</strong> add a row for $x\,P(x)$ and a row for $x^2P(x)$.</p>
+<div class="scroll"><table><thead><tr><th>$x$</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>Sum</th></tr></thead><tbody><tr><td>$P(x)$</td><td>0.50</td><td>0.25</td><td>0.15</td><td>0.07</td><td>0.03</td><td><strong>1.00</strong></td></tr><tr><td>$x\,P(x)$</td><td>0</td><td>0.25</td><td>0.30</td><td>0.21</td><td>0.12</td><td><strong>0.88</strong></td></tr><tr><td>$x^2P(x)$</td><td>0</td><td>0.25</td><td>0.60</td><td>0.63</td><td>0.48</td><td><strong>1.96</strong></td></tr></tbody></table></div>
+<p><strong>(a)</strong> No value is negative and the sum is 1, so it is <strong>valid</strong>.</p>
+<p><strong>(b)</strong> $\mu=\mathbf{0.88}$</p>
+<p><strong>(c)</strong> $\sigma^2=1.96-0.88^2=1.96-0.7744=\mathbf{1.1856}$, so $\sigma\approx1.09$.</p>
+<p><strong>(d)</strong> Over many calls there is a little less than one repeat per call. The spread is larger than the mean: half the calls need no repeat at all, while a few need three or four.</p>
+<h3 id="problem-2">Problem 2</h3>
+<p><strong>Start:</strong> there are 8 equally likely outcomes. Count those with $x$ heads.</p>
+<div class="scroll"><table><thead><tr><th>$x$</th><th>0</th><th>1</th><th>2</th><th>3</th></tr></thead><tbody><tr><td>$p(x)$</td><td>$\tfrac18$</td><td>$\tfrac38$</td><td>$\tfrac38$</td><td>$\tfrac18$</td></tr></tbody></table></div>
+<div>$$\mu=\tfrac{0+3+6+3}8=\mathbf{1.5},\qquad E[X^2]=\tfrac{0+3+12+9}8=3,\qquad\sigma^2=3-2.25=\mathbf{0.75}$$</div>
+<p><em>Faster:</em> $X$ is the sum of three independent Bernoulli variables with $p=\tfrac12$. The means add up to $3\cdot\tfrac12$ and the variances to $3\cdot\tfrac14$ ✓</p>
+<h3 id="problem-3">Problem 3</h3>
+<p><strong>Start:</strong> check the sign first, then the area.</p>
+<ul><li><strong>(a) Valid.</strong> $\int_0^12x\,dx=1$. Near $x=1$ the density is close to 2, and that is fine.</li><li><strong>(b) Not valid.</strong> The area is $\tfrac{3-1}2=1$, but $f$ is <strong>negative</strong> on $[-1,0)$. The total alone isn't enough.</li><li><strong>(c) Valid.</strong> $3\cdot\tfrac13=1$.</li><li><strong>(d) Not valid.</strong> $\int_0^1x^2dx=\tfrac13$. Multiplying by 3 would fix it.</li></ul>
+<h2 id="medium">Medium</h2>
+<h3 id="problem-4">Problem 4</h3>
+<p><strong>Start:</strong> the total is $T=2X+5$.</p>
+<div>$$E[T]=2(0.88)+5=\mathbf{6.76}\text{ s},\qquad\operatorname{Var}(T)=2^2(1.1856)=\mathbf{4.7424}$$</div>
+<div>$$\sigma_T=2\sigma_X\approx\mathbf{2.18}\text{ s}$$</div>
+<p>The fixed 5 seconds move the mean and do nothing to the spread.</p>
+<h3 id="problem-5">Problem 5</h3>
+<p><strong>Start:</strong> use "total area is 1" to find $c$.</p>
+<div>$$\int_0^2(2x-x^2)\,dx=\left[x^2-\tfrac{x^3}3\right]_0^2=4-\tfrac83=\tfrac43\quad\Longrightarrow\quad\boldsymbol{c=\tfrac34}$$</div>
+<p><strong>Mean:</strong> the curve is symmetric about 1, so $\mu=\mathbf{1}$.</p>
+<p><strong>Variance:</strong> $E[X^2]=\tfrac34\int_0^2(2x^3-x^4)\,dx=\tfrac34\left(8-\tfrac{32}5\right)=1.2$, so $\sigma^2=1.2-1=\mathbf{0.2}$.</p>
+<p><strong>Probability:</strong> $P(X\le\tfrac12)=\tfrac34\left[x^2-\tfrac{x^3}3\right]_0^{1/2}=\tfrac34\left(\tfrac14-\tfrac1{24}\right)=\tfrac5{32}\approx\mathbf{0.156}$</p>
+<h3 id="problem-6">Problem 6</h3>
+<p><strong>Start:</strong> the means are 4 and 5. Centre the data.</p>
+<p>Centred: $(-3,-3),(-1,-2),(0,2),(4,3)$.</p>
+<div>$$\operatorname{Var}(x)=\tfrac{9+1+0+16}4=6.5,\quad\operatorname{Var}(y)=\tfrac{9+4+4+9}4=6.5,\quad\operatorname{cov}=\tfrac{9+2+0+12}4=5.75$$</div>
+<div>$$\Sigma=\begin{bmatrix}6.5&amp;5.75\\5.75&amp;6.5\end{bmatrix},\qquad\rho=\tfrac{5.75}{\sqrt{6.5}\sqrt{6.5}}\approx\mathbf{0.885}$$</div>
+<p>This matrix returns in Unit 13, problem 1.</p>
+<h3 id="problem-7">Problem 7</h3>
+<p><strong>Start:</strong> $\operatorname{Cov}(X,Y)=E[XY]-E[X]E[Y]$, and $XY=X^3$.</p>
+<p>$E[X]=0$ and $E[X^3]=\tfrac{-1+0+1}3=0$. So $\operatorname{Cov}(X,Y)=\mathbf{0}$.</p>
+<p><strong>They are not independent.</strong> If you know $X$, you know $Y$ exactly. In numbers: $P(X=0,Y=0)=\tfrac13$, but $P(X=0)P(Y=0)=\tfrac19$.</p>
+<p>The relationship is a perfect parabola. Covariance looks for a straight line and sees nothing. PCA has the same blind spot.</p>
+<h2 id="challenge">Challenge</h2>
+<h3 id="problem-8">Problem 8</h3>
+<p><strong>Start:</strong> independent, so the variances add: $V(w)=4w^2+1\cdot(1-w)^2$.</p>
+<p>$V'(w)=8w-2(1-w)=10w-2=0$ gives $\boldsymbol{w=0.2}$. $V''=10&gt;0$, so it is the minimum.</p>
+<div>$$V=4(0.04)+0.64=\mathbf{0.8}$$</div>
+<ul><li>The better sensor gets the larger weight, 0.8.</li><li>The combined variance, 0.8, is smaller than the variance of <strong>either</strong> sensor. Even a poor sensor helps.</li><li>In general each weight is proportional to $1/\sigma^2$. The same step is at the heart of the Kalman filter.</li></ul>
+<h3 id="problem-9">Problem 9</h3>
+<p><strong>Start:</strong> Bayes' rule with $P(\text{open})=0.5$.</p>
+<div>$$P(\text{open}\mid z)=\frac{0.6\cdot0.5}{0.6\cdot0.5+0.3\cdot0.5}=\frac{0.30}{0.45}=\mathbf{\tfrac23}$$</div>
+<p>For the second reading, start from the <strong>new</strong> belief:</p>
+<div>$$\frac{0.6\cdot\tfrac23}{0.6\cdot\tfrac23+0.3\cdot\tfrac13}=\frac{0.4}{0.5}=\mathbf{0.8}$$</div>
+<p><em>Faster with odds:</em> each "open" reading multiplies the odds by $\tfrac{0.6}{0.3}=2$. The odds go $1:1\to2:1\to4:1$, and $4:1$ is 0.8 ✓</p>
+<h3 id="problem-10">Problem 10</h3>
+<p><strong>Start:</strong> $\mu$ and $\sigma$ are constants. Use linearity.</p>
+<p><strong>(a)</strong> $E[X]=\mu+\sigma\cdot0=\boldsymbol\mu$ and $\operatorname{Var}(X)=\sigma^2\cdot1=\boldsymbol{\sigma^2}$.</p>
+<p>This is why a VAE can sample a standard $\varepsilon$ and then shift and scale it. The randomness sits in $\varepsilon$, so gradients can pass through $\mu$ and $\sigma$.</p>
+<p><strong>(b)</strong> Turn the variance formula round: $E[X^2]=\operatorname{Var}(X)+\mu^2=\boldsymbol{\sigma^2+\mu^2}$.</p>
+<p><strong>(c)</strong> The mean of $\mathbf{b}^T\mathbf{x}$ is $\mathbf{b}^T\boldsymbol\mu$. A number equals its own transpose, so</p>
+<div>$$\left(\mathbf{b}^T(\mathbf{x}-\boldsymbol\mu)\right)^2=\mathbf{b}^T(\mathbf{x}-\boldsymbol\mu)\,(\mathbf{x}-\boldsymbol\mu)^T\mathbf{b}$$</div>
+<p>Take the expected value. $\mathbf{b}$ is constant and comes out on both sides:</p>
+<div>$$\operatorname{Var}(\mathbf{b}^T\mathbf{x})=\mathbf{b}^T\,E\left[(\mathbf{x}-\boldsymbol\mu)(\mathbf{x}-\boldsymbol\mu)^T\right]\mathbf{b}=\mathbf{b}^T\Sigma\mathbf{b}\qquad\blacksquare$$</div>
+<p>With $\mathbf{b}=(1,1)$ this is the rule $\operatorname{Var}(X+Y)=\operatorname{Var}X+\operatorname{Var}Y+2\operatorname{Cov}(X,Y)$.</p>
+<nav class="pager"><a href="P01_Probability_Basics.html">Back to the unit</a></nav>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 345" role="img" aria-label="A wedge-shaped allowed region, with a circle around the origin touching it at one point">
+<style>:root{--bg:#fff;--fg:#1d2430;--mut:#5b6575;--soft:#eef2f7;--acc:#1f5fbf;--two:#c2570c}@media(prefers-color-scheme:dark){:root{--bg:#14181f;--fg:#e4e8ee;--mut:#9aa5b5;--soft:#1c222c;--acc:#7fb0ff;--two:#ff9d57}}
+.ax path{stroke:var(--mut);fill:none}.l1 path{stroke:var(--acc);stroke-width:3;fill:none}.l2 path{stroke:var(--two);stroke-width:3;fill:none}.l2 .dash{stroke-dasharray:8 8}circle{fill:var(--fg)}text{fill:var(--fg);font:14px "Segoe UI",system-ui,sans-serif}</style>
+<defs><marker id="g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--two);stroke:none"/></marker><marker id="g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--acc);stroke:none"/></marker></defs>
+<path d="M230 90L422.5 282.5H294.2Z" style="fill:var(--soft);stroke:none"/>
+<g class="ax"><path d="M40 230H460M160 300V15"/></g>
+<circle cx="160" cy="230" r="60" style="fill:none;stroke:var(--mut);stroke-width:1.5"/><circle cx="160" cy="230" r="110.7" style="fill:none;stroke:var(--mut);stroke-width:1.5"/>
+<path d="M203.2 9.5L294.2 282.5M170 30L422.5 282.5" style="fill:none;stroke:var(--fg);stroke-width:2.5"/>
+<g class="l2"><path d="M265 195L313 179" marker-end="url(#g1)"/></g>
+<g class="l1"><path d="M265 195L217 211" marker-end="url(#g2)"/></g>
+<circle cx="265" cy="195" r="5"/><circle cx="160" cy="230" r="5"/>
+<g class="t"><text x="92" y="250">tower (0, 0)</text><text x="212" y="24">3x + y = 10</text><text x="330" y="170">x + y = 6</text><text x="302" y="262">allowed</text><text x="276" y="212">(3, 1)</text><text x="480" y="90">orange: uphill, the direction of ∇f</text><text x="480" y="114">blue: downhill, into the wall</text></g>
+</svg>

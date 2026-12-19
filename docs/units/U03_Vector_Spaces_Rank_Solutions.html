@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 3 solutions: Vector spaces, basis and rank</title>
+<meta name="description" content="Unit 3 solutions: Vector spaces, basis and rank"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<h1 id="unit-3-solutions-vector-spaces-basis-and-rank">Unit 3 solutions: Vector spaces, basis and rank</h1>
+<nav class="toc"><a href="#easy">Easy</a> <a href="#medium">Medium</a> <a href="#challenge">Challenge</a></nav>
+<p>Back to the <a href="U03_Vector_Spaces_Rank.html">unit</a>. Try each problem on paper first. If you get stuck, read only the first line of the solution, then go back.</p>
+<h2 id="easy">Easy</h2>
+<h3 id="problem-1">Problem 1</h3>
+<p><strong>Start:</strong> put the vectors in as columns and reduce.</p>
+<div>$$\begin{bmatrix}1&amp;3&amp;5\\2&amp;1&amp;5\\1&amp;-2&amp;0\end{bmatrix}\to\begin{bmatrix}1&amp;3&amp;5\\0&amp;-5&amp;-5\\0&amp;-5&amp;-5\end{bmatrix}\to\text{RREF}\begin{bmatrix}1&amp;0&amp;2\\0&amp;1&amp;1\\0&amp;0&amp;0\end{bmatrix}$$</div>
+<p>Column 3 has no pivot, so they are <strong>dependent</strong>. Reading it: $\mathbf{v}_3=2\mathbf{v}_1+\mathbf{v}_2$.</p>
+<p><strong>Check:</strong> $2(1,2,1)+(3,1,-2)=(5,5,0)$ ✓</p>
+<h3 id="problem-2">Problem 2</h3>
+<p><strong>Start:</strong> same method, now with a $4\times3$ matrix.</p>
+<div>$$\begin{bmatrix}1&amp;0&amp;1\\0&amp;1&amp;1\\2&amp;1&amp;0\\-1&amp;3&amp;1\end{bmatrix}\to\begin{bmatrix}1&amp;0&amp;1\\0&amp;1&amp;1\\0&amp;1&amp;-2\\0&amp;3&amp;2\end{bmatrix}\to\begin{bmatrix}1&amp;0&amp;1\\0&amp;1&amp;1\\0&amp;0&amp;-3\\0&amp;0&amp;-1\end{bmatrix}$$</div>
+<p>There is a pivot in every column, so they are <strong>independent</strong>. (They are a basis of their span, not of $\mathbb{R}^4$.)</p>
+<h3 id="problem-3">Problem 3</h3>
+<p><strong>Start:</strong> is $(0,0,0)$ in the set?</p>
+<p><strong>(a) Yes, a subspace.</strong> $(0,0,0)$ fits. The condition $c-2a+b=0$ is a system $A\mathbf{x}=\mathbf{0}$ with $A=[-2\;\;1\;\;1]$, and the solutions of such a system always form a subspace (3.2).</p>
+<p><strong>Basis:</strong> pull the free choices apart: $(a,b,2a-b)=a(1,0,2)+b(0,1,-1)$. The basis is $\{(1,0,2),(0,1,-1)\}$ and the <strong>dimension is 2</strong>.</p>
+<p><strong>(b) Not a subspace.</strong> $(0,0,0)$ would need $0=0+2$.</p>
+<p><strong>(c) Not a subspace,</strong> although it contains $\mathbf{0}$. $(1,1,0)$ and $(1,-1,0)$ are in the set, but their sum $(2,0,0)$ isn't: $4\neq0$. So the $\mathbf{0}$ test can only reject, never accept.</p>
+<h2 id="medium">Medium</h2>
+<h3 id="problem-4">Problem 4</h3>
+<p><strong>Start:</strong> the dimension of the span is the rank. You can put the vectors in as rows here, because only the rank is asked for.</p>
+<div>$$\begin{bmatrix}1&amp;0&amp;1&amp;2&amp;1\\2&amp;1&amp;0&amp;3&amp;1\\0&amp;1&amp;-2&amp;-1&amp;-1\\1&amp;1&amp;1&amp;1&amp;0\end{bmatrix}\to\begin{bmatrix}1&amp;0&amp;1&amp;2&amp;1\\0&amp;1&amp;-2&amp;-1&amp;-1\\0&amp;1&amp;-2&amp;-1&amp;-1\\0&amp;1&amp;0&amp;-1&amp;-1\end{bmatrix}\to\begin{bmatrix}1&amp;0&amp;1&amp;2&amp;1\\0&amp;1&amp;-2&amp;-1&amp;-1\\0&amp;0&amp;0&amp;0&amp;0\\0&amp;0&amp;2&amp;0&amp;0\end{bmatrix}$$</div>
+<p>Three non-zero rows with pivots, so the <strong>dimension is 3</strong>. The third vector is the second minus twice the first.</p>
+<h3 id="problem-5">Problem 5</h3>
+<p><strong>Start:</strong> by 3.7 the $\mathbf{b}$'s don't matter. Test the recipes, one per <strong>column</strong>.</p>
+<p><strong>(a)</strong></p>
+<div>$$\det\begin{bmatrix}1&amp;0&amp;1\\1&amp;1&amp;0\\0&amp;1&amp;1\end{bmatrix}=1(1)-0+1(1)=2\neq0\quad\Longrightarrow\quad\textbf{independent}$$</div>
+<p><strong>(b)</strong> Add all three: $(\mathbf{b}_1-\mathbf{b}_2)+(\mathbf{b}_2-\mathbf{b}_3)+(\mathbf{b}_3-\mathbf{b}_1)=\mathbf{0}$. A combination with coefficients $1,1,1$ gives $\mathbf{0}$, so they are <strong>dependent</strong>.</p>
+<p><strong>Lesson:</strong> differences around a closed loop always add up to zero. The same thing happens with voltages around a circuit loop.</p>
+<h3 id="problem-6">Problem 6</h3>
+<p><strong>Start:</strong> $R_2-2R_1$, $R_3-3R_1$, then $R_3-R_2$.</p>
+<div>$$\text{RREF}=\begin{bmatrix}1&amp;2&amp;0&amp;1\\0&amp;0&amp;1&amp;-1\\0&amp;0&amp;0&amp;0\end{bmatrix}$$</div>
+<p>The pivots are in columns 1 and 3, so $r=2$.</p>
+<div class="scroll"><table><thead><tr><th>Space</th><th>Basis</th><th>Dimension</th></tr></thead><tbody><tr><td>Column space</td><td>$(1,2,3)$ and $(0,1,1)$, columns 1 and 3 of the <strong>original</strong> $A$</td><td>2</td></tr><tr><td>Row space</td><td>$(1,2,0,1)$ and $(0,0,1,-1)$</td><td>2</td></tr><tr><td>Null space</td><td>$(-2,1,0,0)$ and $(-1,0,1,1)$</td><td>2</td></tr></tbody></table></div>
+<p>Rank–nullity: $2+2=4=n$ ✓</p>
+<p><strong>The classic mistake:</strong> giving $(1,0,0)$ and $(0,1,0)$, the pivot columns of the RREF. Every column of $A$ has third entry = first + second, and $(1,0,0)$ doesn't. So it isn't even in the column space.</p>
+<h2 id="challenge">Challenge</h2>
+<h3 id="problem-7">Problem 7</h3>
+<p><strong>Start:</strong> write a general member: $\begin{bmatrix}a&amp;b\\b&amp;-a\end{bmatrix}$.</p>
+<p><strong>(i)</strong> The zero matrix is symmetric with trace 0. If $A$ and $B$ are in $M$, then $(\lambda A+\mu B)^T=\lambda A+\mu B$, and the trace is $\lambda\cdot0+\mu\cdot0=0$. So $\lambda A+\mu B\in M$. $\blacksquare$</p>
+<p><strong>(ii)</strong></p>
+<div>$$\begin{bmatrix}a&amp;b\\b&amp;-a\end{bmatrix}=a\begin{bmatrix}1&amp;0\\0&amp;-1\end{bmatrix}+b\begin{bmatrix}0&amp;1\\1&amp;0\end{bmatrix}$$</div>
+<p>These two matrices span $M$ and are independent (the combination is zero only for $a=b=0$). So they are a basis, and the <strong>dimension is 2</strong>.</p>
+<p><strong>(iii) Dependent:</strong> three members of a 2-dimensional space always are. Reading off $a=2$, $b=-3$: the third is $2$ times the first minus $3$ times the second.</p>
+<p>In quantum physics the two basis matrices are the Pauli matrices $\sigma_z$ and $\sigma_x$.</p>
+<h3 id="problem-8">Problem 8</h3>
+<p><strong>Start:</strong> find the pivots from the three non-zero entries.</p>
+<p>$p$, $q$ and $s$ are each the first non-zero entry of their row, and each is further right than the one above. So the matrix is already in REF with pivots in columns 2, 3 and 5, and the <strong>rank is 3</strong>. The stars don't matter.</p>
+<p><strong>(a) For every $\mathbf{b}$.</strong> There are 3 rows and 3 pivots, so $[A\mid\mathbf{b}]$ can't contain a row $[0\cdots0\mid c]$ with $c\neq0$.</p>
+<p><strong>(b)</strong> $n-r=5-3=\mathbf{2}$.</p>
+<p><strong>(c)</strong> The columns without a pivot: $x_1$ and $x_4$.</p>
+<h3 id="problem-9">Problem 9</h3>
+<p><strong>Start:</strong> think of columns. Every column of $BA$ is a mix of the columns of $B$.</p>
+<p><strong>(a)</strong> Every column of $B_1A_1+B_2A_2$ is a mix of the 4 columns of $B_1$ and the 4 columns of $B_2$. So the column space is spanned by 8 vectors, and the rank is at most <strong>8</strong>. $\blacksquare$ (You can also write the sum as $[B_1\;B_2]\begin{bmatrix}A_1\\A_2\end{bmatrix}$.)</p>
+<p><strong>(b) Yes.</strong> Let $M$ have rank 4. Choose a basis of its column space: 4 vectors. Put them in the columns of $B$. Every column of $M$ is a mix of them in exactly one way. Put those recipes in the columns of $A$. Then $M=BA$. $\blacksquare$</p>
+<p>So "rank at most $r$" and "product of two thin matrices of width $r$" are the same thing. LoRA can express every low-rank change, and nothing else.</p>
+<h3 id="problem-10">Problem 10</h3>
+<p><strong>Start:</strong> one column for each quantity, one row for each unit. A newton is kg·m/s².</p>
+<div>$$\begin{array}{c|cccc}&amp;F&amp;\rho&amp;v&amp;S\\\hline\text{kg}&amp;1&amp;1&amp;0&amp;0\\\text{m}&amp;1&amp;-3&amp;1&amp;2\\\text{s}&amp;-2&amp;0&amp;-1&amp;0\end{array}$$</div>
+<p>The rank is 3, so the null space has dimension 1. Set the power of $F$ to 1:</p>
+<ul><li>kg: $1+b=0$ gives $b=-1$</li><li>s: $-2-c=0$ gives $c=-2$</li><li>m: $1+3-2+2d=0$ gives $d=-1$</li></ul>
+<p>So $\dfrac{F}{\rho v^2S}$ has no units, and it must be constant:</p>
+<div>$$\boxed{F=C\,\rho\,v^2S}$$</div>
+<p><strong>Doubling the speed multiplies the drag by 4.</strong> Wind tunnels measure the constant, usually written $\tfrac12c_d$. (This assumes that nothing else matters. Including the stickiness of the air adds a column, and then $C$ can depend on one more unit-free number, the Reynolds number.)</p>
+<nav class="pager"><a href="U03_Vector_Spaces_Rank.html">Back to the unit</a></nav>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 230" role="img" aria-label="Three pairs of lines: crossing at one point, parallel, and lying on top of each other">
+<style>:root{--bg:#fff;--fg:#1d2430;--mut:#5b6575;--soft:#eef2f7;--acc:#1f5fbf;--two:#c2570c}@media(prefers-color-scheme:dark){:root{--bg:#14181f;--fg:#e4e8ee;--mut:#9aa5b5;--soft:#1c222c;--acc:#7fb0ff;--two:#ff9d57}}
+.ax path{stroke:var(--mut);fill:none}.l1 path{stroke:var(--acc);stroke-width:3;fill:none}.l2 path{stroke:var(--two);stroke-width:3;fill:none}.l2 .dash{stroke-dasharray:8 8}circle{fill:var(--fg)}text{fill:var(--fg);font:14px "Segoe UI",system-ui,sans-serif}</style>
+<g class="ax"><path d="M30 190H220M40 200V20M270 190H460M280 200V20M510 190H700M520 200V20"/></g>
+<g class="l1"><path d="M40 122L108 190M280 122L348 190M520 122L588 190"/></g>
+<g class="l2"><path d="M40 133.3L125 190"/><path d="M280 20L450 190"/><path d="M520 122L588 190" class="dash"/></g>
+<circle cx="74" cy="156" r="5"/>
+<g class="t"><text x="86" y="152">(1, 1)</text><text x="40" y="222">2x + 3y = 5: one solution</text><text x="280" y="222">2x + 2y = 10: no solution</text><text x="520" y="222">2x + 2y = 4: infinitely many</text></g>
+</svg>

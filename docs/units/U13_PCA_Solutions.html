@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 13 solutions: Principal component analysis (PCA)</title>
+<meta name="description" content="Unit 13 solutions: Principal component analysis (PCA)"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<h1 id="unit-13-solutions-principal-component-analysis-pca">Unit 13 solutions: Principal component analysis (PCA)</h1>
+<nav class="toc"><a href="#easy">Easy</a> <a href="#medium">Medium</a> <a href="#challenge">Challenge</a></nav>
+<p>Back to the <a href="U13_PCA.html">unit</a>. Try each problem on paper first. If you get stuck, read only the first line of the solution, then go back.</p>
+<h2 id="easy">Easy</h2>
+<h3 id="problem-1">Problem 1</h3>
+<p><strong>Start:</strong> the mean is $(4,5)$. Subtract it.</p>
+<p><strong>(a)</strong> Centred points: $(-3,-3),(-1,-2),(0,2),(4,3)$. Then $\sum x^2=26$, $\sum y^2=26$, $\sum xy=23$.</p>
+<div>$$S=\begin{bmatrix}6.5&amp;5.75\\5.75&amp;6.5\end{bmatrix},\qquad\lambda_1=12.25,\;\lambda_2=0.75$$</div>
+<div>$$\mathbf{b}_1=\tfrac1{\sqrt2}(1,1),\qquad\mathbf{b}_2=\tfrac1{\sqrt2}(1,-1)$$</div>
+<p><strong>Keep $\mathbf{b}_1$:</strong> it has the larger variance, $\tfrac{12.25}{13}\approx94\%$ of the total.</p>
+<p><strong>(b)</strong> $z=\tfrac1{\sqrt2}(-6,\,-3,\,2,\,7)\approx-4.24,\;-2.12,\;1.41,\;4.95$. They add up to 0 ✓. Draw the line through the mean $(4,5)$ with slope 1.</p>
+<p><strong>(c)</strong> $\tilde{\mathbf{x}}=(4,5)+z\mathbf{b}_1$ gives $\mathbf{(1,2),\,(2.5,3.5),\,(5,6),\,(7.5,8.5)}$.</p>
+<p>The squared errors are $0,\;0.5,\;2,\;0.5$. The average is $\tfrac34=0.75=\lambda_2$ ✓</p>
+<h3 id="problem-2">Problem 2</h3>
+<p><strong>Start:</strong> $\lambda=\sigma^2/N$.</p>
+<p>$\lambda=9,\;1,\;0.25$. The total is $10.25$.</p>
+<p>One component keeps $\tfrac9{10.25}=87.8\%$. Two keep $\tfrac{10}{10.25}=97.6\%$. So <strong>two components</strong> are needed, and the average squared error is the part left out, <strong>0.25</strong>.</p>
+<h3 id="problem-3">Problem 3</h3>
+<p><strong>Start:</strong> multiply again and again.</p>
+<div>$$(1,0)\to(2,1)\to(5,4)\to(14,13)$$</div>
+<p>It approaches the direction $(1,1)$, the eigenvector for $\lambda_1=3$.</p>
+<p><strong>How fast:</strong> $(1,0)=\tfrac12(1,1)+\tfrac12(1,-1)$. After $k$ steps the two parts have grown by $3^k$ and $1^k$. So the wrong part shrinks by a factor of $\lambda_2/\lambda_1=\tfrac13$ per step, compared with the right one.</p>
+<p><strong>It fails</strong> from $(1,-1)$, or any multiple of it: that start has no part along $(1,1)$, and it stays where it is. In practice rounding errors supply a tiny part, and it grows.</p>
+<h2 id="medium">Medium</h2>
+<h3 id="problem-4">Problem 4</h3>
+<p><strong>Start:</strong> uncorrelated means that $S=\operatorname{diag}(9,4,2,1)$.</p>
+<p><strong>(a)</strong> The eigenvectors of a diagonal matrix are $\mathbf{e}_1,\dots,\mathbf{e}_4$. So the components <em>are</em> the sensors, in the order of their variances.</p>
+<p><strong>(b)</strong> The total is 16. One keeps $\tfrac9{16}=56\%$, two keep $\tfrac{13}{16}=81\%$. So <strong>two</strong>.</p>
+<p><strong>(c)</strong> An eigenvalue of 0 means no variance along some direction $\mathbf{b}$: $\mathbf{b}^T\mathbf{x}$ is the same for every measurement. So one sensor is an <strong>exact linear combination</strong> of the others and adds nothing. The determinant is the product of the eigenvalues, so it is 0, and the matrix has <strong>no inverse</strong>.</p>
+<h3 id="problem-5">Problem 5</h3>
+<p><strong>Start:</strong> make the classes differ in a direction where the data hardly spreads.</p>
+<p><strong>No.</strong> Take</p>
+<ul><li>class A: $(-10,1),(0,1),(10,1)$</li><li>class B: $(-10,-1),(0,-1),(10,-1)$</li></ul>
+<p>The mean is $\mathbf{0}$ and $S=\operatorname{diag}\left(\tfrac{200}3,1\right)$. The first component is $(1,0)$. Both classes project onto $-10,0,10$, so no threshold can tell them apart. The <em>second</em> component separates them perfectly.</p>
+<p>PCA never sees the labels. High variance doesn't mean useful for classification.</p>
+<h3 id="problem-6">Problem 6</h3>
+<p><strong>Start:</strong> let $A=\operatorname{diag}(\alpha_1,\dots,\alpha_D)$. The new points are $A\mathbf{x}$.</p>
+<div>$$S'=\tfrac1N\sum(A\mathbf{x}_n)(A\mathbf{x}_n)^T=ASA$$</div>
+<p>The data is still centred, because $A\mathbf{0}=\mathbf{0}$.</p>
+<p><strong>(a) No.</strong> The proposal is that $A\mathbf{b}$ is an eigenvector of $S'$. But $S'(A\mathbf{b})=ASA^2\mathbf{b}$, and the $A^2$ in the middle normally stops $S$ from meeting $\mathbf{b}$.</p>
+<p><em>Counterexample.</em> Take $S=\begin{bmatrix}5&amp;3\\3&amp;5\end{bmatrix}$ from the worked example, $\mathbf{b}=(1,1)$ and $\alpha=(1,2)$. Then $S'=\begin{bmatrix}5&amp;6\\6&amp;20\end{bmatrix}$ and $A\mathbf{b}=(1,2)$, but $S'(1,2)^T=(17,46)^T$. That isn't a multiple of $(1,2)$.</p>
+<p>It does work in special cases: when all the $|\alpha_i|$ are equal, because then $A^2=c^2I$, or when $S$ is diagonal. In general you must find the eigenvectors again.</p>
+<p><strong>(b) Yes.</strong> Entry by entry, $S'_{ij}=\alpha_i\alpha_jS_{ij}$. That is a fixed amount of work for each of the $D^2$ entries, so $O(D^2)$, however large $N$ is.</p>
+<p><strong>Lesson:</strong> PCA depends on the units. That is why you standardise first.</p>
+<h3 id="problem-7">Problem 7</h3>
+<p><strong>Start:</strong> the centre of mass is at the origin, so the points are already centred.</p>
+<p><strong>(a)</strong> $\sum x^2=\sum y^2=10$ and $\sum xy=8$, so $S=\begin{bmatrix}2.5&amp;2\\2&amp;2.5\end{bmatrix}$ with $\lambda_1=4.5$ and $\lambda_2=0.5$. The principal axes are $\mathbf{b}_1=\tfrac1{\sqrt2}(1,1)$ and $\mathbf{b}_2=\tfrac1{\sqrt2}(1,-1)$.</p>
+<p><strong>(b)</strong> The distance of $\mathbf{x}$ from the axis along $\mathbf{b}$ is the leftover of the projection, so its square is $\|\mathbf{x}\|^2-(\mathbf{b}^T\mathbf{x})^2$. Add over the $N=4$ masses:</p>
+<div>$$I_{\mathbf{b}}=N\left(\operatorname{tr}S-\mathbf{b}^TS\mathbf{b}\right)$$</div>
+<ul><li>About $\mathbf{b}_1$: $4(5-4.5)=\mathbf2$ kg·m²</li><li>About $\mathbf{b}_2$: $4(5-0.5)=\mathbf{18}$ kg·m²</li></ul>
+<p>In two dimensions, the moment about one axis is $N$ times the <em>other</em> eigenvalue. The axis with the largest variance has the <strong>smallest</strong> moment of inertia. Physicists ask for the axis with the least inertia, data scientists for the line with the least rebuilding error, and it is the same line.</p>
+<h2 id="challenge">Challenge</h2>
+<h3 id="problem-8">Problem 8</h3>
+<p><strong>Start:</strong> means 3 and 300. The centred values are $(-2,-1,0,1,2)$ and $(-100,-200,100,0,200)$.</p>
+<p><strong>(a)</strong> $S=\begin{bmatrix}2&amp;160\\160&amp;20000\end{bmatrix}$. The second variance is 10 000 times the first, so the first component is almost exactly the <strong>$x_2$ axis</strong>: about $(0.008,\,1)$. That reflects only the units. Measure $x_2$ in thousands, and the result changes completely.</p>
+<p><strong>(b)</strong> The standard deviations are $\sqrt2$ and $100\sqrt2$. The standardised values are</p>
+<div>$$\tfrac1{\sqrt2}(-2,-1,0,1,2)\qquad\text{and}\qquad\tfrac1{\sqrt2}(-1,-2,1,0,2)$$</div>
+<div>$$\rho=\tfrac15\cdot\tfrac12(2+2+0+0+4)=0.8,\qquad S=\begin{bmatrix}1&amp;0.8\\0.8&amp;1\end{bmatrix}$$</div>
+<div>$$\lambda_1=1.8,\;\;\lambda_2=0.2,\qquad\mathbf{b}_1=\tfrac1{\sqrt2}(1,1),\;\;\mathbf{b}_2=\tfrac1{\sqrt2}(1,-1)$$</div>
+<p>One component keeps 90%.</p>
+<p><strong>(c)</strong> $z=\tfrac1{\sqrt2}(\text{first}+\text{second})$:</p>
+<div>$$\mathbf{-1.5,\;-1.5,\;0.5,\;0.5,\;2}$$</div>
+<p>Sum 0 ✓, variance $\tfrac{2.25+2.25+0.25+0.25+4}5=1.8=\lambda_1$ ✓</p>
+<p><strong>(d)</strong> Use the <strong>old</strong> mean and standard deviation: $\tfrac{4-3}{\sqrt2}$ and $\tfrac{500-300}{100\sqrt2}=\tfrac2{\sqrt2}$. So $z=\tfrac12(1+2)=\mathbf{1.5}$.</p>
+<h3 id="problem-9">Problem 9</h3>
+<p><strong>Start:</strong> there are 4 features and only 3 points, so use the small $3\times3$ matrix.</p>
+<p>Every row adds up to 0, so the data is already centred. With $N=3$:</p>
+<div>$$\tfrac13X^TX=\tfrac13\begin{bmatrix}3&amp;-1&amp;-2\\-1&amp;3&amp;-2\\-2&amp;-2&amp;4\end{bmatrix}$$</div>
+<p>Look for symmetric patterns. $(1,1,-2)$ has eigenvalue $\tfrac63=2$, $(1,-1,0)$ has $\tfrac43$, and $(1,1,1)$ has 0.</p>
+<p><strong>$\lambda=2$:</strong> $X(1,1,-2)^T=(0,0,6,0)$. Divide by the length: $\mathbf{b}_1=(0,0,1,0)$.</p>
+<p><strong>$\lambda=\tfrac43$:</strong> $X(1,-1,0)^T=(2,2,0,0)$, so $\mathbf{b}_2=\tfrac1{\sqrt2}(1,1,0,0)$.</p>
+<p><em>Check:</em> the trace of $\tfrac13XX^T$ is $\tfrac13(2+2+6+0)=\tfrac{10}3=2+\tfrac43$ ✓. Two components keep <strong>100%</strong>, because 3 centred points always lie in a plane.</p>
+<p>The components are "images" themselves: the third pixel alone, and the first two pixels together. For photographs of faces they are called <em>eigenfaces</em>.</p>
+<h3 id="problem-10">Problem 10</h3>
+<p><strong>Start:</strong> $S=\begin{bmatrix}1&amp;\rho\\\rho&amp;1\end{bmatrix}$.</p>
+<p><strong>(a)</strong> $S(1,1)^T=(1+\rho)(1,1)^T$ and $S(1,-1)^T=(1-\rho)(1,-1)^T$. These are two perpendicular eigenvectors, so they are all there are. For $\rho&gt;0$ the larger eigenvalue is $1+\rho$. The trace is 2, so the share is $\tfrac{1+\rho}2$. $\blacksquare$</p>
+<p><strong>(b)</strong> $\tfrac{1+\rho}2\ge0.95$ gives $\boldsymbol{\rho\ge0.9}$.</p>
+<p><strong>(c)</strong> $S=I$. Every direction has variance 1, so <strong>no direction is better than another</strong> and PCA can't help.</p>
+<p><em>Worth remembering:</em> for two standardised features, the direction never depends on the data, only on the sign of $\rho$. (For $\rho&lt;0$ it is $\tfrac1{\sqrt2}(1,-1)$.) The data only decide how good it is.</p>
+<nav class="pager"><a href="U13_PCA.html">Back to the unit</a></nav>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>

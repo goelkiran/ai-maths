@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit P2 solutions: Softmax, entropy, cross-entropy and KL divergence</title>
+<meta name="description" content="Unit P2 solutions: Softmax, entropy, cross-entropy and KL divergence"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<h1 id="unit-p2-solutions-softmax-entropy-cross-entropy-and-kl-divergence">Unit P2 solutions: Softmax, entropy, cross-entropy and KL divergence</h1>
+<nav class="toc"><a href="#easy">Easy</a> <a href="#medium">Medium</a> <a href="#challenge">Challenge</a></nav>
+<p>Back to the <a href="P02_Softmax_Entropy_KL.html">unit</a>. Try each problem on paper first. If you get stuck, read only the first line of the solution, then go back.</p>
+<h2 id="easy">Easy</h2>
+<h3 id="problem-1">Problem 1</h3>
+<p><strong>Start:</strong> $e^{\ln a}=a$.</p>
+<p>The exponentials are $1,2,5$ with the sum 8, so the probabilities are $\left(\tfrac18,\tfrac28,\tfrac58\right)$.</p>
+<p><strong>Adding 10 changes nothing.</strong> Every exponential is multiplied by $e^{10}$, and so is the sum.</p>
+<h3 id="problem-2">Problem 2</h3>
+<p><strong>Start:</strong> $-\log_2$ of $\tfrac12,\tfrac14,\tfrac18$ is $1,2,3$.</p>
+<div>$$H=\tfrac12\cdot1+\tfrac14\cdot2+\tfrac18\cdot3+\tfrac18\cdot3=\mathbf{1.75}\text{ bits},\qquad H_{\text{uniform}}=\log_24=\mathbf{2}\text{ bits}$$</div>
+<p><strong>Questions:</strong> "Is it the first?" If not: "Is it the second?" If not: "Is it the third?" You need 1, 2, 3 or 3 questions with those probabilities, on average 1.75. Frequent outcomes get short answers. File compression works the same way.</p>
+<h3 id="problem-3">Problem 3</h3>
+<p><strong>Start:</strong> $L=-\ln q_c$.</p>
+<div class="scroll"><table><thead><tr><th>$q_c$</th><th>Loss</th></tr></thead><tbody><tr><td>0.5</td><td>0.693</td></tr><tr><td>0.1</td><td>2.303</td></tr><tr><td>0.01</td><td>4.605</td></tr></tbody></table></div>
+<p>Each further factor of 10 costs another $\ln10\approx\mathbf{2.303}$. Being confidently wrong is expensive, and the price has no upper limit.</p>
+<h2 id="medium">Medium</h2>
+<h3 id="problem-4">Problem 4</h3>
+<p><strong>Start:</strong> write out the two terms each time.</p>
+<div>$$D_{\mathrm{KL}}(\mathbf{p}\|\mathbf{q})=0.5\ln\tfrac{0.5}{0.9}+0.5\ln\tfrac{0.5}{0.1}=-0.294+0.805=\mathbf{0.511}$$</div>
+<div>$$D_{\mathrm{KL}}(\mathbf{q}\|\mathbf{p})=0.9\ln\tfrac{0.9}{0.5}+0.1\ln\tfrac{0.1}{0.5}=0.529-0.161=\mathbf{0.368}$$</div>
+<p>They differ. Expecting a loaded coin when it is fair costs more than the other way round, because you meet the "unlikely" side half of the time.</p>
+<h3 id="problem-5">Problem 5</h3>
+<p><strong>Start:</strong> divide the top and the bottom by $e^{z_1}$.</p>
+<div>$$p_1=\frac{e^{z_1}}{e^{z_1}+e^{z_2}}=\frac1{1+e^{z_2-z_1}}=\sigma(z_1-z_2).\qquad\blacksquare$$</div>
+<p>So logistic regression is a softmax with two classes, where one score is fixed at 0.</p>
+<h3 id="problem-6">Problem 6</h3>
+<p><strong>Start:</strong> average the surprises, not the probabilities.</p>
+<p>The product of the probabilities is $0.5\cdot0.25\cdot0.1\cdot0.8=0.01$. So the average loss is $-\tfrac14\ln0.01=\tfrac{4.605}4=\mathbf{1.151}$.</p>
+<div>$$\text{perplexity}=e^{1.151}=0.01^{-1/4}=\sqrt{10}\approx\mathbf{3.16}$$</div>
+<p>The probabilities belong to steps that must <em>all</em> go right, so they multiply. Averaging them (0.41) would hide the weak word: a single probability of 0 makes the whole sentence impossible, and only the product shows that.</p>
+<h2 id="challenge">Challenge</h2>
+<h3 id="problem-7">Problem 7</h3>
+<p><strong>Start:</strong> put $E=0$ and $E=\Delta E$ into the Boltzmann formula.</p>
+<p><strong>(a)</strong></p>
+<div>$$p_{\text{up}}=\frac{e^{-\Delta E/kT}}{1+e^{-\Delta E/kT}}=\sigma\!\left(-\frac{\Delta E}{kT}\right)$$</div>
+<p><strong>(b)</strong> $\sigma(-1)\approx\mathbf{0.269}$</p>
+<p><strong>(c)</strong> $T\to0$: the exponent goes to $-\infty$ and $p_{\text{up}}\to\mathbf{0}$. $T\to\infty$: the exponent goes to 0 and $p_{\text{up}}\to\mathbf{\tfrac12}$. Heating alone never gets <strong>more than half</strong> into the upper state. A laser needs more than half, and that is why it must be "pumped" in some other way.</p>
+<h3 id="problem-8">Problem 8</h3>
+<p><strong>Start:</strong> take $q_i=\tfrac1n$ for all $i$.</p>
+<div>$$0\le D_{\mathrm{KL}}(\mathbf{p}\|\mathbf{q})=\sum_ip_i\ln(n\,p_i)=\ln n\sum_ip_i+\sum_ip_i\ln p_i=\ln n-H(\mathbf{p})$$</div>
+<p>So $H(\mathbf{p})\le\ln n$. Equality holds only for $\mathbf{p}=\mathbf{q}$, the uniform distribution. $\blacksquare$</p>
+<h3 id="problem-9">Problem 9</h3>
+<p><strong>Start:</strong> the largest number in double precision is about $1.8\cdot10^{308}$, and $e^{1000}\approx10^{434}$.</p>
+<p>Both exponentials overflow to infinity, and $\infty/\infty$ is <code>nan</code>. Subtract the maximum first: the scores become $(-1,0)$.</p>
+<div>$$\left(\frac{e^{-1}}{e^{-1}+1},\;\frac1{e^{-1}+1}\right)\approx\mathbf{(0.269,\;0.731)}$$</div>
+<p>The same as for the scores $(0,1)$, because only differences count.</p>
+<h3 id="problem-10">Problem 10</h3>
+<p><strong>Start:</strong> $D_{\mathrm{KL}}=E\left[\ln q(x)-\ln p(x)\right]$, where $x$ follows $q$.</p>
+<p>The logarithms of the two densities are</p>
+<div>$$\ln q=-\tfrac12\ln(2\pi)-\tfrac12\ln\sigma^2-\frac{(x-\mu)^2}{2\sigma^2},\qquad\ln p=-\tfrac12\ln(2\pi)-\frac{x^2}2$$</div>
+<p>Take expected values under $q$: $E[(x-\mu)^2]=\sigma^2$ and $E[x^2]=\mu^2+\sigma^2$ (Unit P1). So</p>
+<div>$$D_{\mathrm{KL}}=-\tfrac12\ln\sigma^2-\tfrac12+\tfrac12(\mu^2+\sigma^2)=\tfrac12\left(\mu^2+\sigma^2-1-\ln\sigma^2\right).\qquad\blacksquare$$</div>
+<p>For $\mu=1$, $\sigma=0.5$: $\tfrac12(1+0.25-1+1.386)=\mathbf{0.818}$.</p>
+<p>It is 0 only for $\mu=0$, $\sigma=1$. The function $s-1-\ln s$ is 0 only at $s=1$. So the penalty pulls every code towards the standard Gaussian.</p>
+<h3 id="problem-11">Problem 11</h3>
+<p><strong>Start:</strong> cross-entropy = entropy of the target + KL divergence, and only the KL part can be changed.</p>
+<p><strong>(a)</strong> The best prediction is the target itself, $(0.9,0.05,0.05)$. The loss there is its entropy:</p>
+<div>$$-0.9\ln0.9-2\cdot0.05\ln0.05=0.095+0.300=\mathbf{0.394}$$</div>
+<p>It isn't 0, and that is fine.</p>
+<p><strong>(b)</strong> With the hard target, the loss $-\ln q_1$ is 0 only for $q_1=1$, and a softmax reaches that only with an <strong>infinite</strong> difference between the scores. So the scores keep growing and the model becomes overconfident. With the smoothed target, the best difference is finite: $\ln\tfrac{0.9}{0.05}\approx2.89$. Training can come to rest there.</p>
+<nav class="pager"><a href="P02_Softmax_Entropy_KL.html">Back to the unit</a></nav>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>

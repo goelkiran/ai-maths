@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 6: Singular value decomposition</title>
+<meta name="description" content="Unit 6: Singular value decomposition"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<h1 id="unit-6-singular-value-decomposition">Unit 6: Singular value decomposition</h1>
+<nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-every-matrix-turns-a-circle-into-an-ellipse">The idea: every matrix turns a circle into an ellipse</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
+<p><strong>You need first:</strong> orthogonal matrices from <a href="U04_Norms_Orthogonality.html">Unit 4</a> and symmetric eigenvalue problems from <a href="U05_Eigenvalues.html">Unit 5</a>.<br><strong>After this unit you can:</strong> find the SVD of a small matrix by hand, build the best low-rank approximation, and say exactly how much it loses.<br><strong>Time:</strong> about 2½ hours with the practice.</p>
+<h2 id="1-why-this-exists">1. Why this exists</h2>
+<p>Diagonalisation is powerful but picky. The matrix must be square, it needs enough eigenvectors, and those eigenvectors may not be perpendicular. Real data is usually a tall rectangle: 10,000 customers by 50 features.</p>
+<p>The <strong>singular value decomposition</strong> works for <strong>every</strong> matrix, of any shape, and always gives perpendicular directions. It also ranks those directions by importance, so you can keep the first few and drop the rest. That is why it sits behind PCA, image compression and recommender systems.</p>
+<h2 id="2-the-idea-every-matrix-turns-a-circle-into-an-ellipse">2. The idea: every matrix turns a circle into an ellipse</h2>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 270" role="img" aria-label="A unit circle with two perpendicular directions v1 and v2, and the ellipse they become, with perpendicular axes along u1 and u2">
+
+<defs><marker id="d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--acc);stroke:none"/></marker><marker id="d2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--two);stroke:none"/></marker></defs>
+<g class="ax"><path d="M60 130H260M160 230V30M400 130H640M520 240V20"/></g>
+<circle cx="160" cy="130" r="50" style="fill:none;stroke:var(--mut);stroke-width:2"/>
+<ellipse cx="520" cy="130" rx="100.6" ry="33.5" transform="rotate(-71.565 520 130)" style="fill:none;stroke:var(--mut);stroke-width:2"/>
+<g class="l1"><path d="M160 130L195.4 94.6" marker-end="url(#d1)"/><path d="M520 130L551.8 34.5" marker-end="url(#d1)"/></g>
+<g class="l2"><path d="M160 130L195.4 165.4" marker-end="url(#d2)"/><path d="M520 130L551.8 140.6" marker-end="url(#d2)"/></g>
+<g class="t"><text x="200" y="90">v₁</text><text x="200" y="180">v₂</text><text x="558" y="34">σ₁u₁, length 6.7</text><text x="560" y="150">σ₂u₂, length 2.2</text><text x="100" y="262">unit circle</text><text x="460" y="262">after A (drawn at a smaller scale)</text></g>
+</svg>
+<figcaption>For A = [3 0; 4 5]. Two perpendicular input directions land on two perpendicular output directions. The stretch factors are the singular values.</figcaption></figure>
+<p>For any matrix there are perpendicular input directions $\mathbf{v}_1,\mathbf{v}_2,\dots$ that stay perpendicular on the way out. Each one is stretched by its own factor:</p>
+<div>$$A\mathbf{v}_i=\sigma_i\mathbf{u}_i$$</div>
+<p>That single line is the whole SVD. Eigenvectors ask for <em>the same direction</em> in and out. The SVD allows a different direction out, and that freedom is why it always works.</p>
+<h2 id="3-the-maths">3. The maths</h2>
+<h3 id="3-1-the-statement">3.1 The statement</h3>
+<p>Every $A\in\mathbb{R}^{m\times n}$ of rank $r$ can be written</p>
+<div>$$\underbrace{A}_{m\times n}=\underbrace{U}_{m\times m}\;\underbrace{\Sigma}_{m\times n}\;\underbrace{V^T}_{n\times n}$$</div>
+<ul><li>$U$ is orthogonal. Its columns $\mathbf{u}_i$ are the <strong>left singular vectors</strong>.</li><li>$V$ is orthogonal. Its columns $\mathbf{v}_i$ are the <strong>right singular vectors</strong>.</li><li>$\Sigma$ has the same shape as $A$, with $\sigma_1\ge\sigma_2\ge\dots\ge\sigma_r&gt;0$ on its diagonal and zeros everywhere else. These are the <strong>singular values</strong>.</li></ul>
+<p>Read it from right to left: turn ($V^T$), stretch ($\Sigma$), turn again ($U$).</p>
+<h3 id="3-2-where-the-pieces-come-from">3.2 Where the pieces come from</h3>
+<p>Multiply out, using $U^TU=I$ and $V^TV=I$:</p>
+<div>$$A^TA=V(\Sigma^T\Sigma)V^T\qquad\qquad AA^T=U(\Sigma\Sigma^T)U^T$$</div>
+<p>These are exactly the diagonalisations of two symmetric matrices. So:</p>
+<ul><li>the $\mathbf{v}_i$ are the eigenvectors of $A^TA$;</li><li>the $\mathbf{u}_i$ are the eigenvectors of $AA^T$;</li><li>$\sigma_i=\sqrt{\lambda_i}$, where the $\lambda_i$ are the non-zero eigenvalues of either one.</li></ul>
+<h3 id="3-3-why-it-always-exists">3.3 Why it always exists</h3>
+<p>$A^TA$ is symmetric, so the spectral theorem gives an orthonormal basis of eigenvectors $\mathbf{v}_1,\dots,\mathbf{v}_n$. Its eigenvalues are never negative, because $\lambda_i=\mathbf{v}_i^TA^TA\mathbf{v}_i=\|A\mathbf{v}_i\|^2$. So $\sigma_i=\sqrt{\lambda_i}$ makes sense, and it is the length of $A\mathbf{v}_i$.</p>
+<p>Now the key step: the outputs are still perpendicular. For $i\neq j$,</p>
+<div>$$(A\mathbf{v}_i)^T(A\mathbf{v}_j)=\mathbf{v}_i^T(A^TA\mathbf{v}_j)=\lambda_j\mathbf{v}_i^T\mathbf{v}_j=0.$$</div>
+<p>So for $\sigma_i&gt;0$ the vectors $\mathbf{u}_i=A\mathbf{v}_i/\sigma_i$ are orthonormal. If there are fewer than $m$ of them, fill up with any orthonormal vectors. Then $AV=U\Sigma$, and multiplying by $V^T$ gives $A=U\Sigma V^T$. $\blacksquare$</p>
+<h3 id="3-4-the-recipe">3.4 The recipe</h3>
+<ol><li>Compute $A^TA$ (or $AA^T$ if it is smaller, see the tip).</li><li>Find its eigenvalues and sort them from largest to smallest. $\sigma_i=\sqrt{\lambda_i}$.</li><li>Find <strong>unit</strong> eigenvectors $\mathbf{v}_i$.</li><li>For each $\sigma_i&gt;0$: $\;\mathbf{u}_i=\dfrac1{\sigma_i}A\mathbf{v}_i$.</li><li>If $U$ or $V$ still needs columns, complete it with unit vectors perpendicular to the ones you have.</li><li>Write $V^T$, not $V$, and check one entry.</li></ol>
+<p><strong>Don't find $U$ and $V$ separately</strong> from $AA^T$ and $A^TA$. An eigenvector's sign is free, so the two sets may not match, and the product comes out wrong. Step 4 fixes the signs for you.</p>
+<p><strong>Tip.</strong> If $AA^T$ is smaller, find the $\mathbf{u}_i$ first and use $\mathbf{v}_i=\tfrac1{\sigma_i}A^T\mathbf{u}_i$.</p>
+<h3 id="3-5-a-sum-of-simple-layers">3.5 A sum of simple layers</h3>
+<p>Multiplying out $U\Sigma V^T$ gives</p>
+<div>$$A=\sigma_1\mathbf{u}_1\mathbf{v}_1^T+\sigma_2\mathbf{u}_2\mathbf{v}_2^T+\dots+\sigma_r\mathbf{u}_r\mathbf{v}_r^T$$</div>
+<p>Each $\mathbf{u}_i\mathbf{v}_i^T$ is an outer product, so it is an $m\times n$ matrix of rank 1 (Unit 2). The layers come in order of importance.</p>
+<p>Everything from Unit 3 can be read off:</p>
+<div class="scroll"><table><thead><tr><th>Space</th><th>Orthonormal basis</th></tr></thead><tbody><tr><td>Column space of $A$</td><td>$\mathbf{u}_1,\dots,\mathbf{u}_r$</td></tr><tr><td>Row space of $A$</td><td>$\mathbf{v}_1,\dots,\mathbf{v}_r$</td></tr><tr><td>Null space of $A$</td><td>$\mathbf{v}_{r+1},\dots,\mathbf{v}_n$</td></tr></tbody></table></div>
+<p>And <strong>rank = number of non-zero singular values</strong>. (Remember from Unit 5 that this fails for eigenvalues.)</p>
+<h3 id="3-6-the-best-low-rank-approximation">3.6 The best low-rank approximation</h3>
+<p>Keep only the first $k$ layers:</p>
+<div>$$A_k=\sum_{i=1}^k\sigma_i\mathbf{u}_i\mathbf{v}_i^T$$</div>
+<p><strong>Eckart–Young theorem:</strong> no matrix of rank $k$ or less is closer to $A$. The error is known exactly:</p>
+<div>$$\|A-A_k\|_2=\sigma_{k+1},\qquad\|A-A_k\|_F=\sqrt{\sigma_{k+1}^2+\dots+\sigma_r^2}$$</div>
+<p>$\|\cdot\|_F$ is the <strong>Frobenius norm</strong>, the square root of the sum of all squared entries. Since $\|A\|_F^2=\sum\sigma_i^2$, the share of "energy" kept is $\dfrac{\sigma_1^2+\dots+\sigma_k^2}{\sigma_1^2+\dots+\sigma_r^2}$.</p>
+<p><strong>Storage.</strong> An $m\times n$ matrix needs $mn$ numbers; $A_k$ needs only $k(m+n+1)$.</p>
+<h3 id="3-7-the-spectral-norm">3.7 The spectral norm</h3>
+<p>$\|A\|_2=\max_{\mathbf{x}\neq\mathbf{0}}\dfrac{\|A\mathbf{x}\|}{\|\mathbf{x}\|}$ is the largest stretch $A$ can give, and it equals $\sigma_1$.</p>
+<p><strong>Why.</strong> Write a unit vector as $\mathbf{x}=\sum c_i\mathbf{v}_i$ with $\sum c_i^2=1$. Then $\|A\mathbf{x}\|^2=\sum\sigma_i^2c_i^2\le\sigma_1^2$, and $\mathbf{x}=\mathbf{v}_1$ reaches it. $\blacksquare$</p>
+<h3 id="3-8-compared-with-diagonalisation">3.8 Compared with diagonalisation</h3>
+<div class="scroll"><table><thead><tr><th></th><th>$A=PDP^{-1}$</th><th>$A=U\Sigma V^T$</th></tr></thead><tbody><tr><td>Works for</td><td>square, with $n$ independent eigenvectors</td><td>every matrix</td></tr><tr><td>Directions perpendicular</td><td>only guaranteed for symmetric $A$</td><td>always</td></tr><tr><td>Diagonal entries</td><td>can be negative or complex</td><td>real and $\ge0$</td></tr><tr><td>In and out directions</td><td>the same</td><td>different</td></tr></tbody></table></div>
+<p>For a symmetric positive semi-definite matrix the two agree. For a symmetric matrix with negative eigenvalues, $\sigma_i=|\lambda_i|$, and the minus sign moves into $\mathbf{u}_i$.</p>
+<h2 id="4-worked-example">4. Worked example</h2>
+<p>Find the SVD of</p>
+<div>$$A=\begin{bmatrix}4&amp;7&amp;5\\-4&amp;5&amp;7\end{bmatrix}.$$</div>
+<p><strong>Step 1.</strong> $AA^T$ is only $2\times2$, so get the singular values there:</p>
+<div>$$AA^T=\begin{bmatrix}90&amp;54\\54&amp;90\end{bmatrix},\qquad\lambda^2-180\lambda+5184=(\lambda-144)(\lambda-36)=0$$</div>
+<p>So $\sigma_1=12$ and $\sigma_2=6$. ($A^TA$ has the same two, plus a 0.)</p>
+<p><strong>Step 2: $\mathbf{u}$'s.</strong> $\lambda=144$ gives $\mathbf{u}_1=\tfrac1{\sqrt2}(1,1)$ and $\lambda=36$ gives $\mathbf{u}_2=\tfrac1{\sqrt2}(1,-1)$.</p>
+<p><strong>Step 3: $\mathbf{v}$'s from the $\mathbf{u}$'s,</strong> using $\mathbf{v}_i=\tfrac1{\sigma_i}A^T\mathbf{u}_i$:</p>
+<div>$$\mathbf{v}_1=\frac1{12\sqrt2}(0,12,12)=\frac1{\sqrt2}(0,1,1),\qquad\mathbf{v}_2=\frac1{6\sqrt2}(8,2,-2)=\frac1{\sqrt{18}}(4,1,-1)$$</div>
+<p><strong>Step 4: complete $V$.</strong> $\mathbf{v}_3$ must be perpendicular to both. From $x_2+x_3=0$ and $4x_1+x_2-x_3=0$: take $x_2=2$, $x_3=-2$, $x_1=-1$, so $\mathbf{v}_3=\tfrac13(-1,2,-2)$.</p>
+<div>$$A=\underbrace{\frac1{\sqrt2}\begin{bmatrix}1&amp;1\\1&amp;-1\end{bmatrix}}_{U}\underbrace{\begin{bmatrix}12&amp;0&amp;0\\0&amp;6&amp;0\end{bmatrix}}_{\Sigma}\underbrace{\begin{bmatrix}0&amp;\tfrac1{\sqrt2}&amp;\tfrac1{\sqrt2}\\\tfrac4{\sqrt{18}}&amp;\tfrac1{\sqrt{18}}&amp;-\tfrac1{\sqrt{18}}\\-\tfrac13&amp;\tfrac23&amp;-\tfrac23\end{bmatrix}}_{V^T}$$</div>
+<p><strong>Step 5: as layers.</strong></p>
+<div>$$A=\underbrace{\begin{bmatrix}0&amp;6&amp;6\\0&amp;6&amp;6\end{bmatrix}}_{\sigma_1\mathbf{u}_1\mathbf{v}_1^T}+\underbrace{\begin{bmatrix}4&amp;1&amp;-1\\-4&amp;-1&amp;1\end{bmatrix}}_{\sigma_2\mathbf{u}_2\mathbf{v}_2^T}$$</div>
+<p>The sum is $A$ ✓. The first layer alone is the best rank-1 approximation. Its error is $\sigma_2=6$, and it keeps $\tfrac{144}{144+36}=80\%$ of the energy.</p>
+<h3 id="the-same-thing-in-numpy">The same thing in NumPy</h3>
+<pre><code>import numpy as np
+
+A = np.array([[4, 7, 5], [-4, 5, 7]], float)
+U, s, Vt = np.linalg.svd(A)                    # gives V transposed, and s as a list
+print(np.round(s, 6).tolist())                 # [12.0, 6.0]
+S = np.zeros_like(A); S[:2, :2] = np.diag(s)
+print(np.allclose(U @ S @ Vt, A))              # True
+A1 = s[0] * np.outer(U[:, 0], Vt[0])
+print(np.allclose(A1, [[0, 6, 6], [0, 6, 6]])) # True
+print(round(np.linalg.norm(A - A1, 2), 6))     # 6.0</code></pre>
+<p>NumPy may return some $\mathbf{u}_i$ and $\mathbf{v}_i$ with both signs flipped. The product is the same.</p>
+<h2 id="5-scenarios">5. Scenarios</h2>
+<h3 id="physics-shearing-a-rubber-sheet">Physics: shearing a rubber sheet</h3>
+<p>Push the top of a square rubber sheet sideways by one side length. Every point moves by</p>
+<div>$$F=\begin{bmatrix}1&amp;1\\0&amp;1\end{bmatrix}$$</div>
+<p>Where does the rubber stretch most, and by how much? The eigenvalues of $F$ are no help: they are 1 and 1. The singular values answer the question:</p>
+<div>$$F^TF=\begin{bmatrix}1&amp;1\\1&amp;2\end{bmatrix},\qquad\lambda=\frac{3\pm\sqrt5}2,\qquad\sigma_1\approx1.618,\quad\sigma_2\approx0.618$$</div>
+<p>A line drawn along $\mathbf{v}_1$ becomes 62% longer, and one along $\mathbf{v}_2$ becomes 38% shorter. The two are perpendicular before and after. Engineers call them the <em>principal stretches</em>, and the rubber tears along them first. The product is $\sigma_1\sigma_2=1=\det F$: the area hasn't changed.</p>
+<h3 id="ai-ml-what-do-these-people-like">AI/ML: what do these people like?</h3>
+<p>Four people rate three films from 1 to 5:</p>
+<div class="scroll"><table><thead><tr><th></th><th>Space opera</th><th>Robot war</th><th>Love story</th></tr></thead><tbody><tr><td>Asha</td><td>5</td><td>4</td><td>1</td></tr><tr><td>Ben</td><td>4</td><td>5</td><td>1</td></tr><tr><td>Chen</td><td>1</td><td>1</td><td>5</td></tr><tr><td>Dina</td><td>2</td><td>1</td><td>4</td></tr></tbody></table></div>
+<p>The singular values are about 10.1, 5.4 and 1.1. Two layers keep about 99% of the energy. So twelve ratings are really about <strong>two tastes</strong>: roughly "how highly do you rate films" and "science fiction or romance". Nobody told the matrix about genres. It found them.</p>
+<p>Recommender systems use the same idea on a huge scale: store a few "taste" numbers for each person and each film, and multiply them to predict a missing rating. (Real rating tables are mostly empty, so the factors are fitted only to the ratings that exist.)</p>
+<h3 id="ai-ml-compressing-an-image-or-a-layer">AI/ML: compressing an image or a layer</h3>
+<p>A $1000\times1000$ matrix needs 1 000 000 numbers. Keep $k=50$ layers, and you need $50\cdot2001=100\,050$, ten times fewer. Photographs, and many weight matrices, have singular values that fall quickly, so little is lost. Random noise has no such structure: all its singular values are of similar size, and it can't be compressed this way.</p>
+<h3 id="where-this-comes-back">Where this comes back</h3>
+<ul><li><strong>PCA</strong> (<a href="U13_PCA.html">Unit 13</a>) is the SVD of centred data.</li><li><strong>Robot vision:</strong> the rotation between two camera pictures is read from the SVD of a $3\times3$ matrix.</li><li><strong>Numerical safety:</strong> $\sigma_1/\sigma_n$ is the <em>condition number</em>. When it is huge, small errors in the data give large errors in the answer (problem 9).</li></ul>
+<h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2>
+<ol><li>Writing $V$ where $V^T$ belongs. The $\mathbf{v}_i$ are the <strong>rows</strong> of $V^T$.</li><li>Forgetting the square root: $\sigma_i=\sqrt{\lambda_i}$.</li><li>Not normalising the eigenvectors.</li><li>Giving $\Sigma$ the wrong shape. It has the shape of $A$.</li><li>Not sorting the singular values from largest to smallest.</li><li>Finding $U$ and $V$ separately, with signs that don't match (3.4).</li><li>Saying "$A^TA$ is positive definite". In general it is only positive <em>semi</em>-definite. It is definite only if the columns of $A$ are independent.</li><li>Taking singular values for eigenvalues. A shear has eigenvalues 1 and 1, but it clearly stretches things.</li></ol>
+<p><strong>A trick worth remembering:</strong> insert $U^TU=I$ or $V^TV=I$ in the middle of a product. It solves many proofs about the SVD (problem 7).</p>
+<h2 id="7-formula-card">7. Formula card</h2>
+<div class="scroll"><table><thead class="empty"><tr><th></th><th></th></tr></thead><tbody><tr><td>SVD</td><td>$A=U\Sigma V^T$, shapes $(m\times m)(m\times n)(n\times n)$</td></tr><tr><td>Core relation</td><td>$A\mathbf{v}_i=\sigma_i\mathbf{u}_i$</td></tr><tr><td>$V$, $U$</td><td>eigenvectors of $A^TA$ and of $AA^T$</td></tr><tr><td>Singular values</td><td>$\sigma_i=\sqrt{\lambda_i(A^TA)}$, sorted, $\ge0$</td></tr><tr><td>Layers</td><td>$A=\sum\sigma_i\mathbf{u}_i\mathbf{v}_i^T$</td></tr><tr><td>Rank</td><td>number of non-zero $\sigma_i$</td></tr><tr><td>Best rank $k$</td><td>first $k$ layers</td></tr><tr><td>Error</td><td>$\|A-A_k\|_2=\sigma_{k+1}$; Frobenius: root of the sum of the dropped $\sigma_i^2$</td></tr><tr><td>Spectral norm</td><td>$\|A\|_2=\sigma_1$</td></tr><tr><td>Frobenius norm</td><td>$\|A\|_F^2=\sum\sigma_i^2$</td></tr><tr><td>Storage</td><td>$k(m+n+1)$ instead of $mn$</td></tr></tbody></table></div>
+<p><strong>Blank-page test.</strong> Without looking, write: the statement with shapes; why $A\mathbf{v}_i$ and $A\mathbf{v}_j$ are perpendicular; the six-step recipe; the rank-$k$ error formulas; why $\|A\|_2=\sigma_1$.</p>
+<h2 id="8-practice">8. Practice</h2>
+<p>Work on paper, then open the <a href="U06_SVD_Solutions.html">solutions</a>.</p>
+<h3 id="easy">Easy</h3>
+<ol><li>Write down the SVD of $\begin{bmatrix}3&amp;0\\0&amp;-2\end{bmatrix}$ without computing any eigenvalues.</li><li>A $5\times3$ matrix has singular values $10,4,1$. Find its rank, $\|A\|_2$, the spectral-norm errors of $A_1$ and $A_2$, and the energy each keeps.</li><li>A $4000\times1000$ weight matrix is stored with $k=100$ layers. How many numbers is that, and how much smaller than the original? From which $k$ on does it save nothing?</li></ol>
+<h3 id="medium">Medium</h3>
+<ol start="4"><li>Find the SVD of $\begin{bmatrix}1&amp;0\\0&amp;1\\1&amp;1\end{bmatrix}$.</li><li><strong>One taste (AI).</strong> Three people rate two films: $R=\begin{bmatrix}2&amp;4\\1&amp;2\\3&amp;6\end{bmatrix}$. (a) Why is there only one non-zero singular value? (b) Find $\sigma_1$, $\mathbf{u}_1$, $\mathbf{v}_1$. (c) A new person gives the first film 2.5. What does the model predict for the second?</li></ol>
+<h3 id="challenge">Challenge</h3>
+<ol start="6"><li>$A=\begin{bmatrix}-1.5&amp;3.5\\3.5&amp;-1.5\end{bmatrix}$. Find its eigenvalues, its singular values and its best rank-1 approximation. What is the trap?</li><li><strong>Rotation and stretch (physics).</strong> Every change of shape $F$ (a square, invertible matrix) can be split into a pure stretch $S$ followed by a rotation or reflection $R$: $F=RS$, with $S$ symmetric positive definite and $R$ orthogonal. (a) Show that $UV^T$ is orthogonal. (b) Use the SVD to find $R$ and $S$. (c) Do it for $F=\begin{bmatrix}0&amp;-1\\2&amp;0\end{bmatrix}$ and describe the result.</li><li>Prove that $A^TA$ and $AA^T$ have the same non-zero eigenvalues, without using the SVD.</li><li><strong>A dangerous matrix.</strong> $A=\begin{bmatrix}1&amp;1\\1&amp;1.001\end{bmatrix}$. (a) Solve $A\mathbf{x}=(2,2)$ and $A\mathbf{x}=(2,2.001)$. (b) The right-hand sides differ by 0.05%. By how much do the answers differ? (c) Estimate $\sigma_1$ and $\sigma_2$ from the trace of $A^TA$ and from $\det A$, and explain what you saw.</li></ol>
+<h2 id="9-read-more">9. Read more</h2>
+<ul><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> sections 4.5 (SVD) and 4.6 (matrix approximation).</li><li><strong>Strang, <em>Introduction to Linear Algebra</em>:</strong> the chapter on the SVD, with image compression and geometry.</li><li><strong>Aggarwal, <em>Linear Algebra and Optimization for Machine Learning</em>:</strong> the SVD and matrix factorisation for recommender systems.</li></ul>
+<nav class="pager"><a href="U05_Eigenvalues.html">Previous<br>Unit 5: Eigenvalues, diagonalisation and Cholesky</a><a href="U07_Limits_Derivatives.html">Next<br>Unit 7: Limits, continuity and derivatives</a></nav>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>

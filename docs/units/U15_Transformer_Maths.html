@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 15: The maths of a transformer</title>
+<meta name="description" content="Unit 15: The maths of a transformer"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<h1 id="unit-15-the-maths-of-a-transformer">Unit 15: The maths of a transformer</h1>
+<nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-every-word-asks-every-word-answers">The idea: every word asks, every word answers</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
+<p><strong>You need first:</strong> dot products from <a href="U04_Norms_Orthogonality.html">Unit 4</a>, backpropagation from <a href="U08_Gradients_Backprop.html">Unit 8</a>, variance from <a href="P01_Probability_Basics.html">Unit P1</a> and the softmax from <a href="P02_Softmax_Entropy_KL.html">Unit P2</a>. Units 2, 3 and 11 help.<br><strong>After this unit you can:</strong> follow a sentence through a transformer with real numbers, explain every symbol in the attention formula, count its parameters, and say what it costs to run.<br><strong>Time:</strong> about 4 hours with the practice. Split it: sections 1 to 4 on day 1, the rest on day 2.</p>
+<h2 id="1-why-this-exists">1. Why this exists</h2>
+<p>ChatGPT, Claude, Gemini, image generators and protein models are all built around the same block: the <strong>transformer</strong>. Its papers look forbidding. But it contains nothing that you haven't met in these units: matrix products, dot products, a softmax, averages and the chain rule.</p>
+<p>This unit puts the pieces together. The problem it solves: a word's meaning depends on the other words. In "the bank of the river", <em>bank</em> must look at <em>river</em>. A transformer lets every word collect information from the words that matter to it.</p>
+<h2 id="2-the-idea-every-word-asks-every-word-answers">2. The idea: every word asks, every word answers</h2>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 280" role="img" aria-label="A three by three grid of attention weights, with the upper right triangle masked, next to the idea of query, key and value">
+
+<g style="stroke:var(--mut);stroke-width:1.2"><rect x="120" y="60" width="70" height="56" style="fill:var(--acc)"/><rect x="190" y="60" width="70" height="56" style="fill:none"/><rect x="260" y="60" width="70" height="56" style="fill:none"/><rect x="120" y="116" width="70" height="56" style="fill:var(--acc);fill-opacity:.27"/><rect x="190" y="116" width="70" height="56" style="fill:var(--acc);fill-opacity:.73"/><rect x="260" y="116" width="70" height="56" style="fill:none"/><rect x="120" y="172" width="70" height="56" style="fill:var(--acc);fill-opacity:.31"/><rect x="190" y="172" width="70" height="56" style="fill:var(--acc);fill-opacity:.19"/><rect x="260" y="172" width="70" height="56" style="fill:var(--acc);fill-opacity:.51"/></g>
+<g class="t"><text x="141" y="93" style="fill:var(--bg)">1.00</text><text x="141" y="149">0.27</text><text x="211" y="149">0.73</text><text x="141" y="205">0.31</text><text x="211" y="205">0.19</text><text x="281" y="205">0.51</text><text x="208" y="93">hidden</text><text x="278" y="93">hidden</text><text x="278" y="149">hidden</text><text x="141" y="48">the</text><text x="213" y="48">cat</text><text x="284" y="48">sat</text><text x="84" y="93">the</text><text x="84" y="149">cat</text><text x="84" y="205">sat</text><text x="120" y="258">Row: who is asking. Column: who is answering.</text><text x="400" y="90">Query: what am I looking for?</text><text x="400" y="122">Key: what do I offer?</text><text x="400" y="154">Value: what do I pass on?</text><text x="400" y="200">Weight = softmax(query · key)</text><text x="400" y="222">Output = weighted average of values</text></g>
+</svg>
+<figcaption>The attention weights of the example in section 4. Each row adds up to 1. A word can't look at later words, because during training it has to predict them.</figcaption></figure>
+<p>Think of a library. Your <strong>query</strong> is what you want to know. Every book has a <strong>key</strong>, the label on its spine. You compare your query with all the labels, and then read the books, their <strong>values</strong>, with more attention to those that match. Attention is a <em>soft</em> lookup: not one book, but a weighted average of all.</p>
+<h2 id="3-the-maths">3. The maths</h2>
+<p>Notation: $n$ words (more exactly <em>tokens</em>, pieces of words), vectors of length $d$, $h$ heads, $V$ words in the vocabulary. This unit puts <strong>each word in a row</strong>, as most code does. So $X$ is $n\times d$.</p>
+<h3 id="3-1-the-whole-path">3.1 The whole path</h3>
+<div class="scroll"><table><thead><tr><th>Step</th><th>Formula</th><th>Shape</th><th>Unit</th></tr></thead><tbody><tr><td>Embed</td><td>look up a row of $E$ for each word</td><td>$n\times d$</td><td><a href="U04_Norms_Orthogonality.html">4</a></td></tr><tr><td>Add position</td><td>3.2</td><td>$n\times d$</td><td><a href="U02_Matrices_Determinants.html">2</a></td></tr><tr><td>Attention</td><td>3.3 to 3.5</td><td>$n\times d$</td><td><a href="U04_Norms_Orthogonality.html">4</a>, <a href="P01_Probability_Basics.html">P1</a>, <a href="P02_Softmax_Entropy_KL.html">P2</a></td></tr><tr><td>Feed-forward</td><td>3.6</td><td>$n\times d$</td><td><a href="U07_Limits_Derivatives.html">7</a></td></tr><tr><td>Residual and norm</td><td>3.7</td><td>$n\times d$</td><td><a href="U05_Eigenvalues.html">5</a>, <a href="U10_Gradient_Descent_Convexity.html">10</a></td></tr><tr><td>Repeat the last three steps $N$ times</td><td></td><td>$n\times d$</td><td></td></tr><tr><td>Scores for the next word</td><td>$HE^T$</td><td>$n\times V$</td><td><a href="U04_Norms_Orthogonality.html">4</a></td></tr><tr><td>Loss and training</td><td>softmax, cross-entropy, AdamW</td><td>a number</td><td><a href="P02_Softmax_Entropy_KL.html">P2</a>, <a href="U08_Gradients_Backprop.html">8</a>, <a href="U11_Optimisers.html">11</a></td></tr></tbody></table></div>
+<p>The shape $n\times d$ goes in and comes out of every block. That is why you can stack as many as you like.</p>
+<h3 id="3-2-position">3.2 Position</h3>
+<p>Without help, attention can't tell "dog bites man" from "man bites dog" (problem 5). Two solutions are common.</p>
+<p><strong>Add a position vector.</strong> The original transformer used sines and cosines of different speeds, like the hands of a clock: the fast hand separates neighbours, the slow hands separate distant places.</p>
+<p><strong>Rotate (RoPE).</strong> Most newer models take the entries of $\mathbf{q}$ and $\mathbf{k}$ in pairs and rotate each pair by an angle proportional to its position $m$, with the rotation matrix $R(m\theta)$. The score between positions $m$ and $n$ is then</p>
+<div>$$(R(m\theta)\mathbf{q})^T(R(n\theta)\mathbf{k})=\mathbf{q}^TR(m\theta)^TR(n\theta)\mathbf{k}=\mathbf{q}^TR\big((n-m)\theta\big)\mathbf{k}$$</div>
+<p>because $R(\alpha)^T=R(-\alpha)$, and rotations add their angles. So the score depends only on the <strong>distance</strong> $n-m$, not on where in the text the pair stands. $\blacksquare$</p>
+<h3 id="3-3-attention">3.3 Attention</h3>
+<p>Three learned matrices make queries, keys and values from the same input:</p>
+<div>$$Q=XW_Q,\qquad K=XW_K,\qquad V=XW_V$$</div>
+<div>$$\boxed{\operatorname{Attention}(Q,K,V)=\operatorname{softmax}\!\left(\frac{QK^T}{\sqrt{d_k}}\right)V}$$</div>
+<p>Read it from the inside out:</p>
+<ol><li><strong>$QK^T$</strong> holds the dot product of every query with every key: an $n\times n$ table of matches (<a href="U04_Norms_Orthogonality.html">Unit 4</a>).</li><li><strong>$\div\sqrt{d_k}$</strong> ($d_k$ is the length of a query) brings the variance back to about 1, so that the softmax doesn't freeze (<a href="P01_Probability_Basics.html">Unit P1</a>).</li><li><strong>softmax, row by row,</strong> turns each row into weights that are positive and add up to 1.</li><li><strong>$\times V$</strong> gives each word a weighted average of the values.</li></ol>
+<h3 id="3-4-the-mask">3.4 The mask</h3>
+<p>A model that predicts the next word must not see it. So before the softmax, set the scores of all later words to $-\infty$. Since $e^{-\infty}=0$, they get a weight of exactly 0, and the remaining weights still add up to 1. The weight matrix becomes <strong>lower triangular</strong>, and products of such matrices stay lower triangular (<a href="U01_Linear_Systems.html">Unit 1</a>, problem 9). So nothing leaks through, however many layers you stack.</p>
+<p>One pass then trains on $n$ predictions at once: each word predicts its successor.</p>
+<h3 id="3-5-several-heads">3.5 Several heads</h3>
+<p>One table of weights can follow only one kind of relationship. So split the $d$ numbers into $h$ parts of length $d_k=d/h$, run attention on each part with its own matrices, put the results side by side, and mix them with one more matrix $W_O$ ($d\times d$).</p>
+<p>In code, $W_Q$, $W_K$, $W_V$ and $W_O$ are four $d\times d$ matrices for all heads together, so a layer has <strong>$4d^2$</strong> weights here, whatever the number of heads.</p>
+<h3 id="3-6-the-feed-forward-network">3.6 The feed-forward network</h3>
+<p>After the words have exchanged information, each is processed on its own, with the same small network:</p>
+<div>$$\operatorname{FFN}(\mathbf{x})=W_2\,\phi(W_1\mathbf{x}),\qquad d\to4d\to d$$</div>
+<p>$\phi$ is a smooth relative of ReLU. That is <strong>$8d^2$</strong> weights, twice as many as in attention. Without $\phi$, the two matrices would collapse into one.</p>
+<h3 id="3-7-residuals-and-normalisation">3.7 Residuals and normalisation</h3>
+<p><strong>Residual connection:</strong> each block <em>adds</em> to its input, $\mathbf{x}\leftarrow\mathbf{x}+F(\mathbf{x})$. Its Jacobian is $I+J_F$. Going back through $N$ layers, the gradient is multiplied by</p>
+<div>$$(I+J_N)\cdots(I+J_1)=I+(\text{terms with }J)$$</div>
+<p>The lone $I$ is a direct route from the loss to every layer. Without it, the product $J_N\cdots J_1$ would usually vanish or explode (<a href="U05_Eigenvalues.html">Unit 5</a>).</p>
+<p><strong>Layer normalisation</strong> rescales each word's vector separately:</p>
+<div>$$\operatorname{LN}(\mathbf{x})=\boldsymbol\gamma\odot\frac{\mathbf{x}-\mu}{\sigma}+\boldsymbol\beta,\qquad\mu,\sigma^2=\text{mean and variance of the }d\text{ entries}$$</div>
+<p>$\odot$ means entry by entry, and $\boldsymbol\gamma,\boldsymbol\beta$ are learned. Before $\boldsymbol\gamma$ and $\boldsymbol\beta$ act, the result always has length $\sqrt d$. So no vector can grow out of control. (Many newer models use <em>RMSNorm</em>, which skips the mean. Most also normalise <em>before</em> each block instead of after it.)</p>
+<h3 id="3-8-from-vectors-to-words-and-back-to-gradients">3.8 From vectors to words, and back to gradients</h3>
+<p>The final vector of a word is compared with every row of the embedding matrix: $\mathbf{z}=E\,\mathbf{h}$. The word whose embedding fits best gets the highest score. (Using the same $E$ at both ends is called <em>weight tying</em>.) Then softmax, and the loss $-\ln p_{\text{right}}$.</p>
+<p>Backwards, the gradient starts as $\mathbf{p}-\mathbf{y}$ and passes through every block by the rules of <a href="U08_Gradients_Backprop.html">Unit 8</a>. For one output of attention, $\mathbf{o}=\sum_iw_i\mathbf{v}_i$ with $\mathbf{w}=\operatorname{softmax}(\mathbf{s})$, there is a pretty result (problem 9):</p>
+<div>$$\frac{\partial\mathbf{o}}{\partial s_j}=w_j\,(\mathbf{v}_j-\mathbf{o})$$</div>
+<p>Raising the score of word $j$ pulls the output towards its value, and by more if the word already gets attention.</p>
+<h3 id="3-9-what-it-costs">3.9 What it costs</h3>
+<ul><li><strong>Weights:</strong> about $12d^2$ per layer, plus $Vd$ for the embeddings.</li><li><strong>Time per layer:</strong> about $n^2d$ for the attention tables and $nd^2$ for the matrices. The first one hurts for long texts: twice the length, four times the work.</li><li><strong>Memory while writing:</strong> to avoid repeating work, the model stores $K$ and $V$ of all earlier words. This <em>KV cache</em> grows with $n$.</li></ul>
+<h2 id="4-worked-example">4. Worked example</h2>
+<p>One attention head, a residual, a normalisation, a prediction, a loss and a learning step. The text is "the cat sat", and the next word is "the" (… <em>the mat</em>). The vocabulary is just $\{$the, cat, sat$\}$, with $d=4$. To keep the numbers friendly, there is no feed-forward network, and positions are left out.</p>
+<div>$$E=X=\begin{bmatrix}1&amp;0&amp;1&amp;0\\0&amp;1&amp;0&amp;1\\1&amp;1&amp;0&amp;0\end{bmatrix}\begin{matrix}\text{the}\\\text{cat}\\\text{sat}\end{matrix},\qquad W_Q=\operatorname{diag}(2,1,1,1),\qquad W_K=W_V=I$$</div>
+<p><strong>Step 1: the query of "sat".</strong> $\mathbf{q}=(1,1,0,0)W_Q=(2,1,0,0)$. Keys and values are the rows of $X$.</p>
+<p><strong>Step 2: scores.</strong> $\mathbf{q}\cdot\mathbf{k}=2,\;1,\;3$ for the, cat, sat. Divide by $\sqrt4=2$: $\;1,\;0.5,\;1.5$.</p>
+<p><strong>Step 3: softmax.</strong> $e^1=2.718$, $e^{0.5}=1.649$, $e^{1.5}=4.482$, with the sum $8.849$:</p>
+<div>$$\mathbf{w}\approx(0.307,\;0.186,\;0.506)$$</div>
+<p>This is the last row of the picture. ("sat" is the last word, so there is nothing to mask.)</p>
+<p><strong>Step 4: the weighted average of the values.</strong></p>
+<div>$$\begin{aligned}\mathbf{o}&amp;=0.307\,(1,0,1,0)+0.186\,(0,1,0,1)+0.506\,(1,1,0,0)\\&amp;\approx(0.814,\;0.693,\;0.307,\;0.186)\end{aligned}$$</div>
+<p><strong>Step 5: residual.</strong> $(1,1,0,0)+\mathbf{o}=(1.814,\;1.693,\;0.307,\;0.186)$.</p>
+<p><strong>Step 6: normalise.</strong> The mean is 1 and the standard deviation is 0.756 (with $\boldsymbol\gamma=\mathbf{1}$, $\boldsymbol\beta=\mathbf{0}$):</p>
+<div>$$\mathbf{h}\approx(1.077,\;0.917,\;-0.917,\;-1.077)$$</div>
+<p><em>Check:</em> $\|\mathbf{h}\|^2=4=d$ ✓</p>
+<p><strong>Step 7: scores for the next word.</strong> $E\mathbf{h}=(0.160,\;-0.160,\;1.994)$, and the softmax gives</p>
+<div>$$\mathbf{p}\approx(0.125,\;0.091,\;0.784)$$</div>
+<p>The untrained model bets on "sat" again.</p>
+<p><strong>Step 8: the loss.</strong> The right word is "the": $L=-\ln0.125=\mathbf{2.077}$.</p>
+<p><strong>Step 9: learn.</strong> The gradient for the scores is $\mathbf{p}-\mathbf{y}=(-0.875,\;0.091,\;0.784)$. The scores are $E\mathbf{h}$, so the gradient for the output matrix is the outer product $(\mathbf{p}-\mathbf{y})\,\mathbf{h}^T$. One step with $\alpha=1$ on this matrix alone changes the scores by $-(\mathbf{p}-\mathbf{y})\|\mathbf{h}\|^2=-4(\mathbf{p}-\mathbf{y})$:</p>
+<div>$$\mathbf{z}_{\text{new}}\approx(3.659,\;-0.524,\;-1.141),\qquad p_{\text{the}}=\mathbf{0.977}$$</div>
+<p>The loss falls from 2.077 to 0.023. A real model does the same for billions of weights, with much smaller steps, on trillions of words.</p>
+<h3 id="the-same-thing-in-python">The same thing in Python</h3>
+<pre><code>import numpy as np
+
+def softmax(s):
+    e = np.exp(s - s.max(axis=-1, keepdims=True))
+    return e / e.sum(axis=-1, keepdims=True)
+
+E = X = np.array([[1, 0, 1, 0], [0, 1, 0, 1], [1, 1, 0, 0]], float)    # the, cat, sat
+W_Q = np.diag([2., 1, 1, 1])
+
+S = (X @ W_Q) @ X.T / np.sqrt(4)                       # all scores at once
+S[np.triu_indices(3, 1)] = -np.inf                     # the mask
+W = softmax(S)
+print(W.round(3))
+
+H = X + W @ X                                          # residual
+H = (H - H.mean(1, keepdims=True)) / H.std(1, keepdims=True)
+h = H[2]
+p = softmax(E @ h)
+print("probabilities", p.round(3), " loss", round(-np.log(p[0]), 3))
+
+y = np.array([1., 0, 0])
+E_out = E - 1.0 * np.outer(p - y, h)                   # one learning step
+p = softmax(E_out @ h)
+print("after a step ", p.round(3), " loss", round(-np.log(p[0]), 3))</code></pre>
+<h2 id="5-scenarios">5. Scenarios</h2>
+<h3 id="physics-particles-that-choose-whom-to-listen-to">Physics: particles that choose whom to listen to</h3>
+<p>In a gas or a galaxy, every particle feels the others: $n$ particles, $n^2$ pairs, just like the table $QK^T$. In physics the law of the force is fixed. In attention the "force law" is learned, and it needn't be symmetric: <em>it</em> may look at <em>cat</em> without <em>cat</em> looking at <em>it</em>.</p>
+<p>The softmax makes the picture exact. Give word $j$ the energy $E_j=-\mathbf{q}\cdot\mathbf{k}_j$ at the temperature $\sqrt{d_k}$. The attention weights are then the <strong>Boltzmann probabilities</strong> of <a href="P02_Softmax_Entropy_KL.html">Unit P2</a>, and the output is the thermal average of the values.</p>
+<h3 id="physics-depth-as-time">Physics: depth as time</h3>
+<p>A residual block is $\mathbf{x}_{l+1}=\mathbf{x}_l+F_l(\mathbf{x}_l)$. Compare it with one time step of a moving particle, $\mathbf{x}(t+\Delta t)=\mathbf{x}(t)+\Delta t\,\mathbf{v}$. So a deep network moves each word's vector along a path, one small push per layer. This view explains why you can often delete a middle layer of a trained model without disaster: one small push is missing, but the path stays almost the same.</p>
+<h3 id="waves-positions-as-clock-hands">Waves: positions as clock hands</h3>
+<p>Sines of different speeds describe a position just as the hands of a clock describe a time. The second hand alone can't tell 10:15:07 from 11:15:07, and the hour hand can't separate neighbouring seconds. Together they can. With RoPE, turning <em>both</em> clocks forward by the same amount changes no score, because only the angle <em>between</em> the hands counts.</p>
+<h3 id="ai-ml-how-big-is-gpt-2">AI/ML: how big is GPT-2?</h3>
+<p>Take $d=768$, 12 layers, $V=50\,257$ words and 1024 positions.</p>
+<div class="scroll"><table><thead><tr><th>Part</th><th>Formula</th><th>Weights</th></tr></thead><tbody><tr><td>Attention and feed-forward</td><td>$12\cdot12d^2$</td><td>84 934 656</td></tr><tr><td>Word embeddings</td><td>$Vd$</td><td>38 597 376</td></tr><tr><td>Position embeddings</td><td>$1024d$</td><td>786 432</td></tr><tr><td>Biases and normalisation</td><td>problem 4</td><td>121 344</td></tr><tr><td><strong>Total</strong></td><td></td><td><strong>124 439 808</strong></td></tr></tbody></table></div>
+<p>That is the true size of the smallest GPT-2, down to the last weight. You can now read the description of any transformer and work out its size on the back of an envelope.</p>
+<h3 id="ai-ml-fine-tuning-and-images">AI/ML: fine-tuning and images</h3>
+<ul><li><strong>LoRA</strong> (<a href="U03_Vector_Spaces_Rank.html">Unit 3</a>) adds thin matrices to $W_Q$ and $W_V$ and trains only those.</li><li><strong>Vision transformers</strong> cut a picture into squares and treat each square as a word. The rest is identical.</li></ul>
+<h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2>
+<ol><li>Applying the softmax to columns. It goes along each <strong>row</strong>: every query spreads 100% of its attention.</li><li>Forgetting $\sqrt{d_k}$, or dividing by $d_k$. And $d_k$ is the length <em>per head</em>, not $d$.</li><li>Setting masked scores to 0 instead of $-\infty$. $e^0=1$ is a real weight.</li><li>Masking after the softmax. The rows then no longer add up to 1.</li><li>Thinking that more heads mean more weights. The $d$ numbers are only divided differently.</li><li>Reading attention weights as an explanation. They show where a head looked, not why the model decided as it did.</li><li>Believing that attention knows the order of the words. Only the position information does.</li><li>Confusing layer normalisation with batch normalisation. Layer norm uses one word at a time and never looks at other examples.</li><li>Forgetting that only the last position predicts something new when the model writes text. During training all positions predict.</li></ol>
+<h2 id="7-formula-card">7. Formula card</h2>
+<div class="scroll"><table><thead class="empty"><tr><th></th><th></th></tr></thead><tbody><tr><td>Queries, keys, values</td><td>$Q=XW_Q$, $\;K=XW_K$, $\;V=XW_V$</td></tr><tr><td>Attention</td><td>$\operatorname{softmax}\left(QK^T/\sqrt{d_k}\right)V$, along each row</td></tr><tr><td>Mask</td><td>scores of later words $=-\infty$ before the softmax</td></tr><tr><td>Heads</td><td>$d_k=d/h$; put side by side, then $\times W_O$</td></tr><tr><td>Feed-forward</td><td>$W_2\,\phi(W_1\mathbf{x})$, $\;d\to4d\to d$</td></tr><tr><td>Residual</td><td>$\mathbf{x}+F(\mathbf{x})$, Jacobian $I+J_F$</td></tr><tr><td>Layer norm</td><td>$(\mathbf{x}-\mu)/\sigma$, then scale and shift; length $\sqrt d$</td></tr><tr><td>RoPE</td><td>rotate $\mathbf{q}$ and $\mathbf{k}$ by position; only $n-m$ counts</td></tr><tr><td>Gradient of attention</td><td>$\partial\mathbf{o}/\partial s_j=w_j(\mathbf{v}_j-\mathbf{o})$</td></tr><tr><td>Weights</td><td>about $12d^2$ per layer $+\,Vd$</td></tr><tr><td>Time</td><td>$n^2d+nd^2$ per layer</td></tr></tbody></table></div>
+<p><strong>Blank-page test.</strong> Without looking, write: the path of a word from embedding to loss, with shapes; the attention formula and the reason for each of its parts; why the mask uses $-\infty$; why residuals keep gradients alive; why RoPE depends only on distance; the count of $12d^2$.</p>
+<h2 id="8-practice">8. Practice</h2>
+<p>Work on paper, then open the <a href="U15_Transformer_Maths_Solutions.html">solutions</a>.</p>
+<h3 id="easy">Easy</h3>
+<ol><li>A sentence has $n=10$ tokens, with $d=512$ and $h=8$ heads. Give the shapes of $X$, of $Q$ for one head, of $QK^T$ for one head, of the output of one head, and of the output of the whole layer.</li><li>The scaled scores of the <strong>second</strong> word are $(1,2,3)$. Find its attention weights with the mask. What would happen if you set the forbidden score to 0 instead?</li><li>Normalise $\mathbf{x}=(2,4,6,8)$ with layer normalisation ($\boldsymbol\gamma=\mathbf{1}$, $\boldsymbol\beta=\mathbf{0}$). Do the same for $10\mathbf{x}+3$. What do you notice?</li></ol>
+<h3 id="medium">Medium</h3>
+<ol start="4"><li>Count the weights of GPT-2 small exactly: $d=768$, 12 layers, $V=50\,257$, 1024 positions. Every matrix in attention and feed-forward has a bias vector. Each layer has two normalisations, with one more at the end, each with $\boldsymbol\gamma$ and $\boldsymbol\beta$. The output uses the same matrix as the embedding.</li><li>Leave out positions and the mask. Show that if you shuffle the words, the outputs are shuffled in the same way and don't change otherwise. What does that mean for "dog bites man"?</li><li><strong>RoPE.</strong> In two dimensions, with $\theta=30°$ per position: $\mathbf{q}=(1,0)$ stands at position 3 and $\mathbf{k}=(1,0)$ at position 1. Find the score. Find it again at positions 8 and 6. What is the score at equal positions?</li></ol>
+<h3 id="challenge">Challenge</h3>
+<ol start="7"><li><strong>Sharper attention.</strong> In the worked example, multiply $W_Q$ by 10. Find the new weights of "sat". What happens to the gradient $\partial\mathbf{o}/\partial s_j$? Connect this to the factor $\tfrac1{\sqrt{d_k}}$.</li><li><strong>Why residuals? (AI and physics)</strong> Reduce each layer to one number: its derivative is $\epsilon=0.1$. (a) By what factor is the gradient multiplied through 10 layers, without and with residual connections? (b) What about $\epsilon=-0.1$? (c) Which law of growth from physics or finance does $(1+\epsilon)^N$ remind you of?</li><li>Let $\mathbf{o}=\sum_iw_i\mathbf{v}_i$ with $\mathbf{w}=\operatorname{softmax}(\mathbf{s})$. Show that $\dfrac{\partial\mathbf{o}}{\partial s_j}=w_j(\mathbf{v}_j-\mathbf{o})$. When is this $\mathbf{0}$? Check it for the first score of the worked example.</li><li><strong>The price of long texts.</strong> (a) By what factor does the attention table grow from 1000 to 100 000 tokens? (b) A model has 32 layers and $d=4096$, and stores $K$ and $V$ with 2 bytes per number. How large is the KV cache for 8192 tokens? (c) Some models let several heads share the same $K$ and $V$. With 32 heads for $Q$ but only 8 for $K$ and $V$, how large is it then?</li></ol>
+<h2 id="9-read-more">9. Read more</h2>
+<ul><li><strong>Vaswani et al. (2017), "Attention Is All You Need":</strong> the original paper. After this unit you can read it.</li><li><strong>Su et al. (2021), "RoFormer: Enhanced Transformer with Rotary Position Embedding"</strong> (RoPE).</li><li><strong>Radford et al. (2019), "Language Models are Unsupervised Multitask Learners"</strong> (GPT-2).</li><li><strong>Bishop &amp; Bishop, <em>Deep Learning: Foundations and Concepts</em>:</strong> a textbook chapter on transformers.</li><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> section 3.9 for rotations, and chapter 5 for the gradients.</li></ul>
+<nav class="pager"><a href="U14_SVM_Kernels.html">Previous<br>Unit 14: Support vector machines and kernels</a></nav>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>

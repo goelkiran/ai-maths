@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 10: Gradient descent and convexity</title>
+<meta name="description" content="Unit 10: Gradient descent and convexity"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<h1 id="unit-10-gradient-descent-and-convexity">Unit 10: Gradient descent and convexity</h1>
+<nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-walking-down-a-valley">The idea: walking down a valley</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
+<p><strong>You need first:</strong> gradients from <a href="U08_Gradients_Backprop.html">Unit 8</a>, the Hessian from <a href="U09_Taylor_Hessian.html">Unit 9</a>, eigenvalues from <a href="U05_Eigenvalues.html">Unit 5</a>.<br><strong>After this unit you can:</strong> run gradient descent by hand, find the best step size, say when a step is too large, and prove that a function is convex.<br><strong>Time:</strong> about 3 hours with the practice.</p>
+<h2 id="1-why-this-exists">1. Why this exists</h2>
+<p>Unit 9 found minima by solving $\nabla f=\mathbf{0}$. For most machine-learning losses nobody can solve that equation. <strong>Gradient descent</strong> gets there by walking: look at the slope, take a step downhill, repeat.</p>
+<p>Two questions follow at once. <em>How big should the step be?</em> And <em>when I stop, is this really the lowest point?</em> The second has a clean answer for one special family of functions: the <strong>convex</strong> ones.</p>
+<h2 id="2-the-idea-walking-down-a-valley">2. The idea: walking down a valley</h2>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" role="img" aria-label="Elliptical contours with a zigzag path of gradient descent steps towards the centre">
+
+<defs><marker id="f1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--two);stroke:none"/></marker></defs>
+<g style="fill:none;stroke:var(--mut);stroke-width:1.5"><ellipse cx="340" cy="170" rx="313" ry="156.5"/><ellipse cx="340" cy="170" rx="187.8" ry="93.9"/><ellipse cx="340" cy="170" rx="112.7" ry="56.3"/><ellipse cx="340" cy="170" rx="67.6" ry="33.8"/></g>
+<g class="l2"><path d="M620 100L508 212" marker-end="url(#f1)"/><path d="M508 212L440.8 144.8" marker-end="url(#f1)"/><path d="M440.8 144.8L400.5 185.1" marker-end="url(#f1)"/><path d="M400.5 185.1L376.3 160.9" marker-end="url(#f1)"/></g>
+<circle cx="340" cy="170" r="5"/><circle cx="620" cy="100" r="5"/>
+<g class="t"><text x="634" y="92">start (4, 1)</text><text x="286" y="162">minimum</text></g>
+</svg>
+<figcaption>Gradient descent on ½(x² + 4y²), using the best possible step each time. Every step crosses the contours at a right angle, so on a stretched bowl the path zigzags.</figcaption></figure>
+<p>The steepest direction <em>here</em> is not the direction <em>to the minimum</em>, unless the bowl is perfectly round. In the picture every step is as good as a steepest-descent step can be, and each still only shrinks the distance by a factor of 0.6. The more stretched the bowl, the worse it gets.</p>
+<h2 id="3-the-maths">3. The maths</h2>
+<h3 id="3-1-the-update">3.1 The update</h3>
+<div>$$\boxed{\;\mathbf{x}_{k+1}=\mathbf{x}_k-\alpha_k\,\nabla f(\mathbf{x}_k)^T\;}$$</div>
+<p>$\alpha&gt;0$ is the <strong>step size</strong> or <strong>learning rate</strong>. (Other common letters are $\eta$ and $\gamma$.) It works because, by first-order Taylor, $f(\mathbf{x}-\alpha\nabla f^T)\approx f(\mathbf{x})-\alpha\|\nabla f\|^2$, which is lower as long as $\alpha$ is small enough for the approximation to hold.</p>
+<h3 id="3-2-how-large-is-too-large">3.2 How large is too large?</h3>
+<p>Take the simplest curve, $f(x)=\tfrac12\lambda x^2$ with $\lambda&gt;0$. Then $x_{k+1}=x_k-\alpha\lambda x_k=(1-\alpha\lambda)x_k$. Every step multiplies $x$ by the same number:</p>
+<div class="scroll"><table><thead><tr><th>$\alpha\lambda$</th><th>Factor $1-\alpha\lambda$</th><th>What you see</th></tr></thead><tbody><tr><td>between 0 and 1</td><td>between 0 and 1</td><td>slides in smoothly</td></tr><tr><td>exactly 1</td><td>0</td><td>lands in one step</td></tr><tr><td>between 1 and 2</td><td>between $-1$ and 0</td><td>jumps from side to side, but gets there</td></tr><tr><td>more than 2</td><td>below $-1$</td><td><strong>diverges</strong></td></tr></tbody></table></div>
+<p>For $f=\tfrac12\mathbf{x}^TA\mathbf{x}+\mathbf{b}^T\mathbf{x}$ with $A$ symmetric positive definite, the same thing happens separately along each eigenvector of $A$. So the <strong>largest</strong> eigenvalue sets the limit:</p>
+<div>$$\text{converges exactly when}\quad0&lt;\alpha&lt;\frac2{\lambda_{\max}}$$</div>
+<p>while the <strong>smallest</strong> eigenvalue decides how slow it is. Their ratio $\kappa=\lambda_{\max}/\lambda_{\min}$ is the <strong>condition number</strong>. Large $\kappa$ means a stretched bowl and a slow zigzag.</p>
+<p><strong>Feature scaling</strong> attacks exactly this. If one feature runs from 0 to 100 and another from 0 to 1, the bowl is badly stretched. Subtract the mean and divide by the standard deviation, and it becomes rounder.</p>
+<h3 id="3-3-the-best-step-exact-line-search">3.3 The best step: exact line search</h3>
+<p>Along the downhill direction, $f$ is a function of $\alpha$ alone. Minimise it:</p>
+<div>$$H(\alpha)=f(\mathbf{x}-\alpha\mathbf{g}),\qquad\mathbf{g}=\nabla f(\mathbf{x})^T,\qquad\text{solve }H'(\alpha)=0$$</div>
+<p>For the quadratic above this gives</p>
+<div>$$\alpha=\frac{\mathbf{g}^T\mathbf{g}}{\mathbf{g}^TA\mathbf{g}}$$</div>
+<p><strong>Why.</strong> $H'(\alpha)=-\nabla f(\mathbf{x}-\alpha\mathbf{g})\,\mathbf{g}=-(\mathbf{g}-\alpha A\mathbf{g})^T\mathbf{g}$. Set it to 0. $\blacksquare$</p>
+<p>It also says that the <strong>new gradient is perpendicular to the old one</strong>. That is the right-angled zigzag in the picture.</p>
+<p>When $H'(\alpha)=0$ can't be solved by hand, search numerically on $[0,\alpha_{\max}]$, assuming $H$ goes down and then up (it is <em>unimodal</em>):</p>
+<ul><li><strong>Binary search:</strong> test whether $H$ is rising or falling at the midpoint, and keep the half that contains the minimum.</li><li><strong>Golden-section search:</strong> compare $H$ at two inside points and drop the end piece next to the worse one. With the points placed at the golden ratio, only one new value is needed per round.</li></ul>
+<h3 id="3-4-shrinking-steps">3.4 Shrinking steps</h3>
+<p>Large steps cover ground early; small steps settle down late. Two common schedules:</p>
+<div>$$\text{exponential: }\alpha_t=\alpha_0e^{-kt},\qquad\text{inverse: }\alpha_t=\frac{\alpha_0}{1+kt}$$</div>
+<h3 id="3-5-convex-sets-and-functions">3.5 Convex sets and functions</h3>
+<p>A set $C$ is <strong>convex</strong> if the segment between any two of its points stays inside it: $\theta\mathbf{x}+(1-\theta)\mathbf{y}\in C$ for $0\le\theta\le1$.</p>
+<p>A function on a convex set is <strong>convex</strong> if its graph never rises above its chords. There are three ways to say this, and you may use whichever is easiest:</p>
+<div class="scroll"><table><thead><tr><th>Test</th><th>Condition</th><th>Needs</th></tr></thead><tbody><tr><td>Chord</td><td>$f(\theta\mathbf{x}+(1-\theta)\mathbf{y})\le\theta f(\mathbf{x})+(1-\theta)f(\mathbf{y})$</td><td>nothing</td></tr><tr><td>Tangent</td><td>$f(\mathbf{y})\ge f(\mathbf{x})+\nabla f(\mathbf{x})(\mathbf{y}-\mathbf{x})$ for all $\mathbf{x},\mathbf{y}$</td><td>one derivative</td></tr><tr><td>Curvature</td><td>$f''\ge0$ everywhere, or $H$ positive semi-definite everywhere</td><td>two derivatives</td></tr></tbody></table></div>
+<p>For a formula you can differentiate twice, use the <strong>curvature</strong> test. For norms and abstract proofs, use the <strong>chord</strong> test. $f$ is <strong>concave</strong> if $-f$ is convex.</p>
+<p><strong>Why everyone wants convexity: a point with $\nabla f=\mathbf{0}$ is a global minimum.</strong> Put $\nabla f(\mathbf{x})=\mathbf{0}$ into the tangent test: $f(\mathbf{y})\ge f(\mathbf{x})$ for every $\mathbf{y}$. $\blacksquare$</p>
+<p><strong>Building blocks that keep convexity:</strong> adding convex functions; multiplying by a number $\ge0$; taking the maximum of several; and replacing $\mathbf{x}$ by $A\mathbf{x}+\mathbf{b}$.</p>
+<h3 id="3-6-what-can-go-wrong-without-it">3.6 What can go wrong without it</h3>
+<ul><li><strong>Several minima.</strong> $F(x)=x^4-4x^2+x$ has its global minimum at $-1.47$ (value $-5.44$) and another local one at $1.35$ (value $-2.62$), with a hill at $0.13$ in between. With small steps, where you start decides where you end.</li><li><strong>Flat regions.</strong> The step is proportional to the gradient, so where the gradient is nearly 0, progress nearly stops.</li><li><strong>Cliffs.</strong> A sudden steep part gives one enormous step.</li><li><strong>Saddles.</strong> The gradient is 0, but it isn't a minimum.</li></ul>
+<p>These are the reasons for the improved methods in Unit 11.</p>
+<h2 id="4-worked-example">4. Worked example</h2>
+<p>Take one step of gradient descent with the best step size on $f(x,y)=\tfrac12(x^2+4y^2)$, from $(4,1)$. This is the first arrow in the picture.</p>
+<p><strong>Step 1: gradient.</strong> $\mathbf{g}=(x,4y)=(4,4)$.</p>
+<p><strong>Step 2: $f$ along the line.</strong></p>
+<div>$$H(\alpha)=f(4-4\alpha,\,1-4\alpha)=\tfrac12\left[(4-4\alpha)^2+4(1-4\alpha)^2\right]$$</div>
+<p><strong>Step 3: minimise.</strong> $H'(\alpha)=-4(4-4\alpha)-16(1-4\alpha)=-32+80\alpha=0$, so $\alpha=0.4$.</p>
+<p><strong>Step 4: move.</strong></p>
+<div>$$\mathbf{x}_1=(4-1.6,\;1-1.6)=(2.4,\,-0.6)$$</div>
+<p>$f$ drops from 10 to $\tfrac12(5.76+1.44)=3.6$.</p>
+<p><strong>Check with the formula.</strong> $A=\operatorname{diag}(1,4)$: $\dfrac{\mathbf{g}^T\mathbf{g}}{\mathbf{g}^TA\mathbf{g}}=\dfrac{32}{16+64}=0.4$ ✓</p>
+<p><strong>Check the right angle.</strong> The new gradient is $(2.4,-2.4)$, and $4\cdot2.4-4\cdot2.4=0$ ✓</p>
+<p><strong>What a fixed step would do:</strong> $\lambda_{\max}=4$, so any fixed $\alpha\ge\tfrac12$ fails to converge.</p>
+<h3 id="the-same-thing-in-numpy">The same thing in NumPy</h3>
+<pre><code>import numpy as np
+
+A = np.diag([1., 4.])                       # f = 1/2 x^T A x
+f = lambda x: 0.5 * x @ A @ x
+
+x = np.array([4., 1.])
+for k in range(3):                          # best step each time
+    g = A @ x
+    x = x - (g @ g) / (g @ A @ g) * g
+    print(k + 1, np.round(x, 4).tolist(), round(f(x), 4))
+# 1 [2.4, -0.6] 3.6
+# 2 [1.44, 0.36] 1.296
+# 3 [0.864, -0.216] 0.4666
+
+for a in (0.1, 0.48, 0.52):                 # fixed steps, limit is 1/2
+    x = np.array([4., 1.])
+    for _ in range(50): x = x - a * A @ x
+    print(a, f"{f(x):.1e}")                 # small, small, huge</code></pre>
+<h2 id="5-scenarios">5. Scenarios</h2>
+<h3 id="physics-a-ball-in-honey">Physics: a ball in honey</h3>
+<p>Drop a ball into a bowl of honey. Friction is so strong that inertia plays no part, and the speed is simply proportional to the force: $\gamma\,\dot{\mathbf{x}}=-\nabla U$. To simulate it, take small time steps $\Delta t$:</p>
+<div>$$\mathbf{x}_{k+1}=\mathbf{x}_k-\frac{\Delta t}{\gamma}\,\nabla U(\mathbf{x}_k)$$</div>
+<p>That <em>is</em> gradient descent, with learning rate $\alpha=\Delta t/\gamma$. So everything in this unit has a physical meaning:</p>
+<ul><li><strong>Too large a learning rate</strong> is too large a time step. The ball jumps across the bowl, lands higher on the other side, and the simulation "explodes". Game programmers know this from stiff springs.</li><li><strong>The stiffest direction sets the limit.</strong> With $U=\tfrac12\lambda x^2$, the limit is $\alpha&lt;2/\lambda$.</li><li><strong>The softest direction sets the waiting time.</strong> The ball creeps along it as $e^{-\lambda t/\gamma}$, like coffee cooling (<a href="U07_Limits_Derivatives.html">Unit 7</a>).</li></ul>
+<h3 id="ai-ml-one-step-of-logistic-regression">AI/ML: one step of logistic regression</h3>
+<p>The model says $p=\sigma(\mathbf{w}^T\mathbf{x})$ for the chance of class 1. For one example the gradient is $(p-y)\,\mathbf{x}$: the error times the input.</p>
+<p>Start with $\mathbf{w}=(0,0)$, and take an example $\mathbf{x}=(1,2)$ of class $y=1$ with $\alpha=1$:</p>
+<div>$$p=\sigma(0)=0.5,\qquad\mathbf{w}\leftarrow(0,0)-1\cdot(0.5-1)(1,2)=(0.5,\,1)$$</div>
+<p>Now $\mathbf{w}^T\mathbf{x}=2.5$ and $p=0.92$. One step turned "no idea" into "quite sure". The loss is convex (problem 10), so no starting point can trap you.</p>
+<h3 id="ai-ml-why-you-must-scale-your-features">AI/ML: why you must scale your features</h3>
+<p>A house has 1 to 5 rooms and 500 to 3000 square feet. For a linear model with squared loss, the curvature in each direction grows with the <em>square</em> of the feature's size. Sizes of about 3 and 2000 give a condition number of roughly $(2000/3)^2\approx440\,000$. Gradient descent then needs hundreds of thousands of steps. Subtract the mean and divide by the standard deviation, and it needs a few dozen. <strong>Layer normalisation</strong> in transformers does something similar inside the network, at every layer.</p>
+<h3 id="where-this-comes-back">Where this comes back</h3>
+<ul><li><strong>Optimisers</strong> (<a href="U11_Optimisers.html">Unit 11</a>) repair the weaknesses listed in 3.6.</li><li><strong>Duality</strong> (<a href="U12_Constrained_Optimisation.html">Unit 12</a>) and the <strong>SVM</strong> (<a href="U14_SVM_Kernels.html">Unit 14</a>) depend on convexity.</li></ul>
+<h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2>
+<ol><li><strong>Testing convexity with the wrong derivative.</strong> The sign of the slope $f'$ says nothing about convexity. You need $f''\ge0$ on the whole interval.</li><li><strong>Solving $f''=0$ when you need $f'=0$.</strong> Critical points come from the first derivative. If you run into the logarithm of a negative number, stop and check which equation you are solving.</li><li><strong>Losing a factor in the first iteration.</strong> Every later value carries the error. Recompute $f'(x_0)$ once before you go on.</li><li>Adding the gradient instead of subtracting it.</li><li>Using the old value of one variable and the new value of another in the same step. Update all together.</li><li>Saying "convex" after checking two points. Two points can only disprove it.</li><li>Confusing a convex <em>set</em> with a convex <em>function</em>.</li></ol>
+<h2 id="7-formula-card">7. Formula card</h2>
+<div class="scroll"><table><thead class="empty"><tr><th></th><th></th></tr></thead><tbody><tr><td>Update</td><td>$\mathbf{x}\leftarrow\mathbf{x}-\alpha\nabla f^T$</td></tr><tr><td>Safe step (quadratic)</td><td>$0&lt;\alpha&lt;2/\lambda_{\max}$</td></tr><tr><td>Condition number</td><td>$\lambda_{\max}/\lambda_{\min}$; large means slow</td></tr><tr><td>Best step</td><td>minimise $f(\mathbf{x}-\alpha\mathbf{g})$ over $\alpha$; quadratic: $\mathbf{g}^T\mathbf{g}/\mathbf{g}^TA\mathbf{g}$</td></tr><tr><td>Decay</td><td>$\alpha_0e^{-kt}$ or $\alpha_0/(1+kt)$</td></tr><tr><td>Convex: chord</td><td>$f(\theta\mathbf{x}+(1-\theta)\mathbf{y})\le\theta f(\mathbf{x})+(1-\theta)f(\mathbf{y})$</td></tr><tr><td>Convex: tangent</td><td>$f(\mathbf{y})\ge f(\mathbf{x})+\nabla f(\mathbf{x})(\mathbf{y}-\mathbf{x})$</td></tr><tr><td>Convex: curvature</td><td>$f''\ge0$, or $H$ positive semi-definite, everywhere</td></tr><tr><td>Why it matters</td><td>$\nabla f=\mathbf{0}$ is then a global minimum</td></tr></tbody></table></div>
+<p><strong>Blank-page test.</strong> Without looking, write: the table of $1-\alpha\lambda$; why $\lambda_{\max}$ sets the limit; the derivation of the best step; the three convexity tests; why a stationary point of a convex function is a global minimum.</p>
+<h2 id="8-practice">8. Practice</h2>
+<p>Work on paper, then open the <a href="U10_Gradient_Descent_Convexity_Solutions.html">solutions</a>.</p>
+<h3 id="easy">Easy</h3>
+<ol><li>Which are convex? (a) $x^2$ (b) $x^3$ on $\mathbb{R}$ (c) $e^x$ (d) $-\ln x$ for $x&gt;0$ (e) $|x|$</li><li>Training starts with $\alpha_0=0.1$. Find the learning rate after 10 epochs for (i) exponential decay with $k=0.1$, (ii) inverse decay with $k=0.1$ and (iii) the <em>cosine schedule</em> $\alpha_t=\tfrac12\alpha_0\left(1+\cos\tfrac{\pi t}T\right)$ with $T=20$. Which one reaches exactly 0 at the end?</li><li>For $f=\tfrac12\mathbf{x}^TA\mathbf{x}+\mathbf{b}^T\mathbf{x}$ with $A=\begin{bmatrix}3&amp;1\\1&amp;3\end{bmatrix}$ and $\mathbf{b}=\begin{bmatrix}-5\\-7\end{bmatrix}$: (a) take one step from $(0,0)$ with $\alpha=0.2$; (b) find the exact minimum; (c) find the largest safe fixed step.</li></ol>
+<h3 id="medium">Medium</h3>
+<ol start="4"><li>$f(x)=(x^2-1)^2$ has a minimum at 1. Start at $x_0=0.5$ and find $x_1,x_2,x_3$ for (a) $\alpha=0.4$ and (b) $\alpha=0.2$. Explain the difference with $f''(1)$.</li><li><strong>The worst zigzag.</strong> Take $f=\tfrac12(x^2+\kappa y^2)$ with $\kappa&gt;1$ and start at $(\kappa,1)$. (a) Show that the best step is $\alpha=\tfrac2{1+\kappa}$. (b) Show that one step shrinks both coordinates by the factor $\tfrac{\kappa-1}{\kappa+1}$, with a change of sign in $y$. (c) About how many steps do you need to get 1000 times closer for $\kappa=4$ and for $\kappa=100$?</li></ol>
+<h3 id="challenge">Challenge</h3>
+<ol start="6"><li>$f(x)=e^x+x^2-4x$. (a) Is it convex on $\mathbb{R}$? (b) Find and classify the critical points. (c) Do five iterations from $x_0=0$ with $\alpha=0.1$, recording $x_k$ and $f(x_k)$.</li><li><strong>Basins (physics and AI).</strong> $f(x)=x^3-3x$. (a) Find and classify the critical points. (b) From which starting points does gradient descent with tiny steps reach the minimum? (c) Start at $x_0=3$. What happens in the first step with $\alpha=0.1$, and with $\alpha=0.2$?</li><li><strong>Sharp and flat (AI).</strong> At a minimum of the loss, the Hessian is $H=\begin{bmatrix}5&amp;2\\2&amp;2\end{bmatrix}$. (a) You disturb the weights by a step of length 0.1. What are the largest and the smallest possible increase of the loss, and in which directions? (b) What is the largest learning rate with which gradient descent still converges here? (c) Why might a "flat" minimum be better for new data?</li><li>(i) Prove that every norm is a convex function. (ii) $g$ is convex. Prove that $h(\mathbf{x})=g(A\mathbf{x}+\mathbf{b})$ is convex. (iii) Conclude that the lasso loss $\|X\mathbf{w}-\mathbf{y}\|^2+\lambda\|\mathbf{w}\|_1$ is convex for $\lambda\ge0$.</li><li><strong>Logistic regression has no traps (AI).</strong> For one example with label $y=\pm1$ the loss is $\ell(\mathbf{w})=\ln(1+e^{-y\,\mathbf{w}^T\mathbf{x}})$. Find its Hessian and show that the loss over any number of examples is convex.</li></ol>
+<h2 id="9-read-more">9. Read more</h2>
+<ul><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> sections 7.1 (gradient descent) and 7.3 (convex optimisation).</li><li><strong>Aggarwal, <em>Linear Algebra and Optimization for Machine Learning</em>:</strong> learning rates, line search, feature scaling and difficult loss surfaces.</li><li><strong>Kreyszig, <em>Advanced Engineering Mathematics</em>:</strong> the method of steepest descent.</li></ul>
+<nav class="pager"><a href="U09_Taylor_Hessian.html">Previous<br>Unit 9: Taylor series, the Hessian, maxima and minima</a><a href="U11_Optimisers.html">Next<br>Unit 11: SGD, momentum, AdaGrad, RMSProp and Adam</a></nav>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 1 solutions: Linear systems and elimination</title>
+<meta name="description" content="Unit 1 solutions: Linear systems and elimination"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<h1 id="unit-1-solutions-linear-systems">Unit 1 solutions: Linear systems</h1>
+<nav class="toc"><a href="#easy">Easy</a> <a href="#medium">Medium</a> <a href="#challenge">Challenge</a></nav>
+<p>Back to the <a href="U01_Linear_Systems.html">unit</a>. Try each problem on paper first. If you get stuck, read only the first line of the solution, then go back.</p>
+<h2 id="easy">Easy</h2>
+<h3 id="problem-1">Problem 1</h3>
+<p><strong>Start:</strong> $R_2-2R_1$ and $R_3-R_1$.</p>
+<div>$$\left[\begin{array}{rrr|r}1&amp;1&amp;1&amp;4\\2&amp;3&amp;1&amp;9\\1&amp;-1&amp;2&amp;1\end{array}\right]\to\left[\begin{array}{rrr|r}1&amp;1&amp;1&amp;4\\0&amp;1&amp;-1&amp;1\\0&amp;-2&amp;1&amp;-3\end{array}\right]\xrightarrow{R_3+2R_2}\left[\begin{array}{rrr|r}1&amp;1&amp;1&amp;4\\0&amp;1&amp;-1&amp;1\\0&amp;0&amp;-1&amp;-1\end{array}\right]$$</div>
+<p>Three pivots and three unknowns, so there is <strong>exactly one solution</strong>. Back-substitute: $z=1$, then $y=1+z=2$, then $x=4-2-1=1$.</p>
+<p><strong>Answer:</strong> $(1,2,1)$. Check in the second equation: $2+6+1=9$ ✓</p>
+<h3 id="problem-2">Problem 2</h3>
+<p><strong>Start:</strong> the second equation is twice the first, so it disappears.</p>
+<p>$R_3-R_1$ gives $-3y=-3$, so $y=1$. Then $x+z=2$. The rank is 2 for both $A$ and $[A\mid\mathbf{b}]$, and $n=3$, so there is one free variable and <strong>infinitely many solutions</strong>.</p>
+<p><strong>Answer:</strong> $(x,y,z)=(2,1,0)+t(-1,0,1)$, $t\in\mathbb{R}$. This is a line: two different planes meeting.</p>
+<h3 id="problem-3">Problem 3</h3>
+<p><strong>Start:</strong> all three equations are multiples of the first.</p>
+<p>The rank is 1 and $n=3$, so there are two free variables and <strong>infinitely many solutions</strong>. From $x=4+3y-2z$:</p>
+<p><strong>Answer:</strong> $(4,0,0)+s(3,1,0)+t(-2,0,1)$, $s,t\in\mathbb{R}$. This is a whole plane.</p>
+<h2 id="medium">Medium</h2>
+<h3 id="problem-4">Problem 4</h3>
+<p><strong>Start:</strong> reduce with $k$ and $c$ left as letters.</p>
+<div>$$\left[\begin{array}{rrr|r}1&amp;1&amp;1&amp;2\\1&amp;2&amp;3&amp;5\\1&amp;3&amp;k&amp;c\end{array}\right]\to\left[\begin{array}{rrr|r}1&amp;1&amp;1&amp;2\\0&amp;1&amp;2&amp;3\\0&amp;2&amp;k-1&amp;c-2\end{array}\right]\to\left[\begin{array}{rrr|r}1&amp;1&amp;1&amp;2\\0&amp;1&amp;2&amp;3\\0&amp;0&amp;k-5&amp;c-8\end{array}\right]$$</div>
+<p>Look only at the last row:</p>
+<ul><li>$k\neq5$: a third pivot, so <strong>one solution</strong>, whatever $c$ is.</li><li>$k=5,\;c\neq8$: it says $0=c-8\ne0$, so <strong>no solution</strong>.</li><li>$k=5,\;c=8$: it says $0=0$, so <strong>infinitely many</strong>.</li></ul>
+<p>For $k=5,\;c=8$, set $z=t$: $y=3-2t$ and $x=2-y-z=-1+t$.</p>
+<p><strong>Answer for the infinite case:</strong> $(-1,3,0)+t(1,-2,1)$.</p>
+<p><strong>Watch out:</strong> don't divide by $k-5$ before dealing with the case $k=5$.</p>
+<h3 id="problem-5">Problem 5</h3>
+<p><strong>(a) Start:</strong> $R_2-R_1$ gives $(0,2,-6)$, which scales to $(0,1,-3)$.</p>
+<p>Clearing above the pivot gives the RREF $\begin{bmatrix}1&amp;0&amp;5\\0&amp;1&amp;-3\end{bmatrix}$. With $x_3=t$: $x_1=-5t$ and $x_2=3t$.</p>
+<p>Null space $=\{t(-5,3,1)\}$, <strong>dimension 1</strong>. Check: $-5+3+2=0$ and $-5+9-4=0$ ✓</p>
+<p><strong>(b) Start:</strong> rows 2 and 3 are $2R_1$ and $-3R_1$, so the rank is 1.</p>
+<p>The only equation left is $x_1=2x_2-4x_3$, with $x_2,x_3$ chosen freely.</p>
+<p>Null space $=\{s(2,1,0)+t(-4,0,1)\}$, <strong>dimension 2</strong>.</p>
+<p>Both fit the rule: the dimension of the null space is $n-r$, which is $3-2=1$ and $3-1=2$.</p>
+<h3 id="problem-6">Problem 6</h3>
+<p><strong>Start:</strong> work from the last column backwards, so each pivot row has nothing left to its right when you use it.</p>
+<p>Full rank means all $n$ diagonal entries are pivots. For $j=n,n-1,\dots,1$:</p>
+<ul><li><strong>Scale</strong> row $j$ by $1/a_{jj}$. Everything to the right of the pivot is already 0, so this is 1 division.</li><li><strong>Clear</strong> the $j-1$ entries above it with $R_i-a_{ij}R_j$. Row $j$ has only its pivot 1 left, so each of these changes one entry: 1 multiplication and 1 subtraction.</li></ul>
+<div class="scroll"><table><thead><tr><th>Count</th><th>Total</th></tr></thead><tbody><tr><td>Row operations</td><td>$n$ scalings $+\;\frac{n(n-1)}2$ clearings $=\frac{n(n+1)}2$</td></tr><tr><td>Divisions</td><td>$n$</td></tr><tr><td>Multiplications</td><td>$\frac{n(n-1)}2$</td></tr><tr><td>Additions/subtractions</td><td>$\frac{n(n-1)}2$</td></tr></tbody></table></div>
+<p>This counts only entries that can change. If you carry a right-hand side $\mathbf{b}$ along, the same amounts are needed again for $\mathbf{b}$. The count depends on the order of work. For example, scaling every row first costs $\frac{n(n+1)}2$ divisions instead of $n$.</p>
+<p><strong>Compare:</strong> getting <em>to</em> REF takes $\frac{n(n-1)(2n-1)}6\approx\frac{n^3}3$ multiplications. For $n=1000$ that is about 333 million, against about half a million here. The forward part is the expensive one.</p>
+<h2 id="challenge">Challenge</h2>
+<h3 id="problem-7">Problem 7</h3>
+<p><strong>Start:</strong> turn each column relation into a vector that $A$ sends to zero.</p>
+<p><strong>(i)</strong> $C_3=2C_1-C_2$ means $2C_1-C_2-C_3=\mathbf{0}$, so $A(2,-1,-1,0)^T=\mathbf{0}$.<br>$C_4=C_1+C_2$ means $C_1+C_2-C_4=\mathbf{0}$, so $A(1,1,0,-1)^T=\mathbf{0}$.</p>
+<p>The rank is 2 and $n=4$, so the null space has dimension $4-2=2$. These two vectors are independent, so they give all of it:</p>
+<div>$$\mathbf{x}=\begin{bmatrix}3\\1\\0\\0\end{bmatrix}+\lambda_1\begin{bmatrix}2\\-1\\-1\\0\end{bmatrix}+\lambda_2\begin{bmatrix}1\\1\\0\\-1\end{bmatrix}$$</div>
+<p><strong>(ii)</strong> $C_3$ and $C_4$ depend on $C_1$ and $C_2$, so the pivot columns are 1 and 2. In RREF they are $C_1=\mathbf{e}_1$ and $C_2=\mathbf{e}_2$. The particular solution says $\mathbf{b}=3C_1+1C_2$:</p>
+<div>$$\mathbf{b}=(3,1,0,0)^T$$</div>
+<p><strong>Don't skip</strong> the reason why two null-space vectors are enough ($n-r=2$). Without it you haven't shown that the solution is complete.</p>
+<h3 id="problem-8">Problem 8</h3>
+<p><strong>Start:</strong> the rank can't be more than the number of non-zero rows, or of non-zero columns. With three entries, that is at most 3.</p>
+<ul><li><strong>Rank 3:</strong> all three entries are in different rows <em>and</em> different columns. Each non-zero row then has its only entry in a column of its own, so the rows are independent.</li><li><strong>Rank 1:</strong> all three are in the same row, or all three are in the same column. Then every non-zero row is a multiple of one row vector.</li><li><strong>Rank 2:</strong> everything else. For example, two entries share a row and the third is in another row and another column: $(1,1),(1,2),(2,3)$.</li></ul>
+<p>An L-shape such as $(1,1),(1,2),(2,1)$ also has rank 2: its $2\times2$ corner has determinant $0-a_{12}a_{21}\neq0$.</p>
+<p><strong>Answer:</strong> 1, 2 or 3. The rank is never 0, because something is left.</p>
+<p><strong>Why it matters:</strong> the size of the matrix plays no part. A pruned $10\,000\times10\,000$ layer with three weights can output at most a 3-dimensional space.</p>
+<h3 id="problem-9">Problem 9</h3>
+<p><strong>Start:</strong> "lower triangular" means the $(i,j)$ entry is 0 whenever $i&lt;j$. Work with a general entry.</p>
+<p><strong>(a) True.</strong> Let $C=AB$ and take any $i&lt;j$:</p>
+<div>$$c_{ij}=\sum_{k=1}^{n}a_{ik}\,b_{kj}$$</div>
+<p>Look at any one term:</p>
+<ul><li>if $k&gt;i$, then $a_{ik}=0$, because $A$ is lower triangular;</li><li>if $k\le i$, then $k\le i&lt;j$, so $b_{kj}=0$, because $B$ is lower triangular.</li></ul>
+<p>Every term is 0, so $c_{ij}=0$. This holds for every $n$ and every $i&lt;j$. By repeating the argument, any number of causal layers is still causal: no information leaks back from later words. $\blacksquare$</p>
+<p><strong>(b) False.</strong> One counterexample is enough:</p>
+<div>$$A=\begin{bmatrix}0&amp;0\\0&amp;0\end{bmatrix},\quad B=\begin{bmatrix}0&amp;1\\0&amp;0\end{bmatrix},\quad AB=\begin{bmatrix}0&amp;0\\0&amp;0\end{bmatrix}$$</div>
+<p>$A$ and $AB$ are lower triangular but $B$ is not.</p>
+<p><strong>The tempting wrong step</strong> is $B=A^{-1}(AB)$. If $A$ is invertible, the claim is true, because the inverse of a lower triangular matrix is lower triangular, and then part (a) applies. Nobody said that $A$ is invertible.</p>
+<p><strong>Habit to build:</strong> for "prove or disprove", try the zero matrix, the identity and a singular matrix before you start a proof.</p>
+<h3 id="problem-10">Problem 10</h3>
+<p><strong>Start:</strong> "average of its neighbours" means $T_1=\tfrac12(0+T_2)$, and so on. Multiply by 2.</p>
+<p><strong>(a)</strong></p>
+<div>$$\left[\begin{array}{rrr|r}2&amp;-1&amp;0&amp;0\\-1&amp;2&amp;-1&amp;0\\0&amp;-1&amp;2&amp;100\end{array}\right]\quad\Longrightarrow\quad T_1=25,\;T_2=50,\;T_3=75$$</div>
+<p>Check the middle one: $\tfrac12(25+75)=50$ ✓. The temperature rises in a straight line, as you would expect.</p>
+<p><strong>(b)</strong> The equations are $T_1-T_2=0$, $-T_1+2T_2-T_3=0$ and $T_3-T_2=0$. Add all three: $0=0$. So one is redundant, the rank is 2, and there are <strong>infinitely many solutions</strong>: $T_1=T_2=T_3=t$.</p>
+<p><strong>Meaning:</strong> with both ends insulated, the rod ends up at one even temperature. Which one depends on how much heat was in it at the start, and the equations never mention that. A free variable often means that <em>a piece of information is missing from the model</em>.</p>
+<p>This "average of the neighbours" matrix appears again in image smoothing and in graph neural networks.</p>
+<nav class="pager"><a href="U01_Linear_Systems.html">Back to the unit</a></nav>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>

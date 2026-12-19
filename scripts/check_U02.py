@@ -1,0 +1,20 @@
+"""Recomputes the numbers in Unit 2. Run: python check_U02.py"""
+import numpy as np
+from common import Checks, page_code, ok
+t = Checks(); D, I = np.linalg.det, np.linalg.inv; r = np.random.default_rng(2)
+cof = lambda A: np.array([[(-1)**(i+j)*D(np.delete(np.delete(A,i,0),j,1)) for j in range(len(A))] for i in range(len(A))])
+t('picture', ok(D([[3,1],[1,2]]),5) and ok(D([[2,2],[1,1]]),0))
+A = np.array([[2,1,3],[1,0,2],[4,1,5.]]); t('worked', ok(D(A),2) and ok(cof(A),[[-2,3,1],[-2,-2,2],[2,-1,-1]]) and ok(I(A),[[-1,-1,1],[1.5,-1,-.5],[.5,1,-.5]]))
+R = np.array([[0,-1],[1,0]]); M = np.diag([1,-1]); t('physics', ok(M@R@[1,0],[0,-1]) and ok(R@M@[1,0],[0,1]) and ok(1.01*1.02*1.03,1.061,5e-4))
+t('P1', np.outer([1,2,3],[1,2,3]).tolist() == [[1,2,3],[2,4,6],[3,6,9]]); A = r.normal(size=(3,3)); A[0] *= 5/D(A)
+t('P2', ok(D(A),5) and ok(D(2*A),40) and ok(D(I(A)),.2) and ok(D(A.T@A),25) and ok(D(A[[1,0,2]]),-5) and ok(D(np.diag([3,1,1])@A),15))
+A = np.array([[1,2,0],[3,1,1],[0,2,-1.]]); t('P3', ok(cof(A),[[-3,3,6],[2,-1,-2],[2,-1,-5]]) and ok(D(A),3) and ok(I(A)*3,[[-3,2,2],[3,-1,-1],[6,-2,-5]]))
+t('P4', ok(D([[1,2,0,1],[2,5,1,0],[-1,0,3,2],[0,1,2,4]]),-1))
+P5 = lambda k: np.array([[1,1,1],[1,2,k],[1,k,2]]); t('P5', all(ok(D(P5(k)),k*(2-k)) for k in (0,1,2,5)) and ok(P5(0)@[-2,1,1],0) and ok(P5(2)@[0,-1,1],0))
+t('P6', ok(np.array([[1,0],[.75,1]])@[[4,2],[0,3.5]],[[4,2],[3,5]]))
+A = np.array([[2,4,-2],[1,5,2],[3,3,-4]]); t('P7', ok(np.array([[2,0,0],[1,3,0],[3,-3,2]])@[[1,2,-1],[0,1,1],[0,0,1]],A) and ok(A@[35/3,-10/3,4],[2,3,9]))
+v = r.normal(size=5); v /= np.linalg.norm(v); P = np.eye(5)-np.outer(v,v); t('P8', ok(P@v,0) and ok(D(P),0))
+t('P9', np.linalg.matrix_rank(sum(np.outer(r.normal(size=64),r.normal(size=80)) for _ in range(32))) == 32)
+K = np.array([[1,-1,0,0],[-1,2,-1,0],[0,-1,2,-1],[0,0,-1,1.]]); G = K.copy(); G[0,0] += 1; t('P10', ok(K@np.ones(4),0) and ok(D(K),0) and abs(D(G)) > .1 and ok((K@r.normal(size=4)).sum(),0))
+out = page_code('U02_Matrices_Determinants'); t('code', '2.0' in out and '[[-1.0, -1.0, 1.0], [1.5, -1.0, -0.5], [0.5, 1.0, -0.5]]' in out and '(1, 1) (3, 3)' in out)
+t.done('U02')
