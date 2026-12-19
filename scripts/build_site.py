@@ -27,7 +27,7 @@ details{margin:0 0 16px}summary{cursor:pointer;padding:5px 0;color:var(--acc);fo
 details.sec{margin:0}details.sec>summary{display:flex;align-items:baseline;gap:10px;width:auto;color:var(--fg);font-size:1em;border-top:1px solid var(--line);margin:48px 0 12px;padding:16px 0 0;list-style:none}details.sec>summary::-webkit-details-marker{display:none}
 details.sec>summary h2{margin:0;padding:0;border:0}details.sec>summary::after{content:"Show";margin-left:auto;color:var(--acc);font-size:.9em}details.sec[open]>summary::after{content:"Hide"}
 .live{margin:20px 0 26px;padding:16px 18px 12px;background:var(--soft);border-radius:8px}.live svg{width:100%;height:auto;display:block}.live-title{font-weight:600;margin:0 0 6px}.live text{fill:var(--fg);font:14px "Segoe UI",system-ui,sans-serif}
-.live .axis{stroke:var(--mut);fill:none}.live .line-a{stroke:var(--acc);stroke-width:3;fill:none}.live .dash{stroke:var(--mut);stroke-dasharray:5 5;fill:none}.live .fill-a{fill:var(--acc)}.live .fill-b{fill:var(--two)}.live .empty{fill:none;stroke:var(--mut)}
+.live .axis{stroke:var(--mut);fill:none}.live .line-a{stroke:var(--acc);stroke-width:3;fill:none}.live .line-b{stroke:var(--two);stroke-width:3;fill:none}.live .line-ink{stroke:var(--fg);stroke-width:3;fill:none}.live .ink{fill:var(--fg)}.live .thin{stroke:var(--line);stroke-width:1.5;fill:none}.live .band{stroke:var(--acc);stroke-width:12;stroke-opacity:.35;fill:none}.live .tint{fill:var(--acc);fill-opacity:.18}.live .dots{stroke:var(--two);stroke-width:8;stroke-linecap:round;fill:none}.live .dash{stroke:var(--mut);stroke-dasharray:5 5;fill:none}.live .fill-a{fill:var(--acc)}.live .fill-b{fill:var(--two)}.live .empty{fill:none;stroke:var(--mut)}
 .control{display:grid;grid-template-columns:13em 1fr 3.4em;gap:12px;align-items:center;min-height:34px}.control input{width:100%;accent-color:var(--acc);min-height:28px}.control output{text-align:right;font-variant-numeric:tabular-nums}.presets{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.now{margin:8px 0 4px;min-height:3.3em}
 nav.toc{font-size:.95em;color:var(--mut);margin:0 0 24px}nav.toc a{margin-right:14px;white-space:nowrap}.mut{color:var(--mut)}
 @media(max-width:560px){.control{grid-template-columns:1fr 3.4em}.control label{grid-column:1/-1;margin-bottom:-8px}.live{padding:12px}.live text{font-size:21px}body{font-size:16px}p{overflow-x:auto;overflow-y:hidden}main{overflow-x:clip}main{padding-inline:16px}h1{font-size:1.6rem}nav.toc a{white-space:normal}}
@@ -124,7 +124,7 @@ def page(title, body, up='', extra='', math=True, desc=''):
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc or title)}">{head}<link rel="stylesheet" href="{up}assets/style.css">{extra}<script>try{{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script></head><body><main>
-<nav class="top"><a href="{up}index.html">Maths for AI</a><a href="{up}index.html#units">Units</a><a href="{up}tracker.html">Test and tracker</a><a href="{REPO}">GitHub</a><button type="button" id="theme">Theme</button></nav>
+<nav class="top"><a href="{up}index.html">Maths for AI</a><a href="{up}index.html#units">Units</a><a href="{up}reading.html">How to read maths</a><a href="{up}tracker.html">Test and tracker</a><a href="{REPO}">GitHub</a><button type="button" id="theme">Theme</button></nav>
 {body}
 </main>{foot}<script src="{up}assets/page.js"></script></body></html>
 '''
@@ -168,6 +168,10 @@ def unit_pages(units):
             notes = any('class="note"' in x for x in o); view = '<div class="view"><button type="button" data-notes="open">Open all notes</button><button type="button" data-notes="close">Close all notes</button></div>' if notes else ''
             tail = RENDER + ('<script src="../assets/live.js"></script>' if any('class="live"' in x for x in o) else '')
             write(f'units/{base}{suffix}.html', page(title, '\n'.join([o[0], nav, view] + sections(o[1:]) + [pager]), '../').replace('<script src="../assets/page.js">', tail + '<script src="../assets/page.js">'))
+def reading_page():
+    s = read('How_to_Read_Maths.md'); s = re.sub(r'^```math\n(.*?)\n```$', lambda m: '$$' + m[1].strip() + '$$', s, flags=re.S | re.M); o, toc = convert(re.sub(r'\$`([^`]+)`\$', lambda m: '$' + m[1] + '$', s))
+    nav = '<nav class="toc">' + ' '.join(f'<a href="#{a}">{inline(t)}</a>' for a, t in toc) + '</nav>'
+    write('reading.html', page('How to read maths', '\n'.join([o[0], nav] + sections(o[1:])), desc='How to read formulas: signs, letters, Greek, sums and proofs in plain words').replace('<script src="assets/page.js">', RENDER + '<script src="assets/page.js">'))
 def tracker_page(units):
     rnd = random.Random(7); qs = []
     text = lambda s: html.escape(s.replace("\\'", "'"), quote=False).replace('&lt;b&gt;', '<b>').replace('&lt;/b&gt;', '</b>')
@@ -182,25 +186,27 @@ def tracker_page(units):
     body = '<header><h1>Test and tracker</h1><div class="tabs"><button id="tab-today">Today</button><button id="tab-test">Diagnostic</button></div></header>\n<div id="app"></div>'
     write('tracker.html', page('Test and tracker', body, extra='<link rel="stylesheet" href="assets/tracker.css">', desc='A diagnostic test and a review tracker for Maths for AI').replace('</body>', '<script src="assets/tracker.js"></script></body>'))
 def index_page(units):
-    total = sum(u['hours'] for u in units); hrs = lambda h: str(h).replace('.0', '').replace('.5', '½') + ' h'
+    live = len(re.findall(r'<!-- live:', ''.join(read(u['file'] + '.md') for u in units))); total = sum(u['hours'] for u in units); hrs = lambda h: str(h).replace('.0', '').replace('.5', '½') + ' h'
     rows = ''.join(f'<tr><td><a href="{u["file"]}.html">{u["label"]}: {inline(u["name"])}</a><br><span class="mut">{inline(u["can"][0].upper() + u["can"][1:])}</span></td><td>{hrs(u["hours"])}</td><td><a href="{u["file"]}_Solutions.html">{u["problems"]} problems</a></td></tr>' for u in units)
     body = f'''<h1>Maths for AI, from linear systems to transformers</h1>
 <p>Seventeen units build the mathematics behind most AI and machine-learning algorithms. Each starts with a picture, proves what it uses, and works with real numbers from <strong>physics</strong> and from <strong>AI</strong>. The last unit follows a sentence through a transformer by hand.</p>
 <p>You need school algebra and a little patience. It takes about {total:.0f} hours with the practice.</p>
+<p>The important formulas come with a sentence that says what they mean, and many are taken apart piece by piece in a table. Stories, proofs and code are folded away until you want them, and {live} graphs have sliders to play with.</p>
 <h2 id="start">Where to start</h2>
-<ol><li>Take the <a href="tracker.html#test">diagnostic test</a>: {len(Q)} short questions, about 50 minutes. It shows which units you can skim.</li>
+<ol><li>If formulas look like a foreign language, read <a href="reading.html">How to read maths</a> first. It takes 15 minutes.</li>
+<li>Take the <a href="tracker.html#test">diagnostic test</a>: {len(Q)} short questions, about 50 minutes. It shows which units you can skim.</li>
 <li>Work through the units in order. Use paper. Leave the even-numbered problems for later.</li>
 <li>Mark each unit as finished in the <a href="tracker.html">tracker</a>. It brings the unit back after 1, 3, 7, 21 and 60 days, because that is how it stays in your head.</li></ol>
 <h2 id="units">The units</h2>
 <div class="scroll"><table><thead><tr><th>Unit</th><th>Time</th><th>Practice</th></tr></thead><tbody>{rows}</tbody></table></div>
 <h2>What is in every unit</h2>
-<ul><li>Why the topic exists, and one picture that carries the idea</li><li>The maths, with proofs short enough to remember</li><li>A worked example by hand, then the same in a few lines of Python</li><li>Scenarios from physics and from AI</li><li>Common mistakes, a formula card and a blank-page test</li><li>Practice problems with full solutions</li></ul>
+<ul><li>Why the topic exists, and one picture that carries the idea</li><li>A list of the symbols, how to say them, and why these letters were chosen</li><li>True stories about where the ideas came from, with sources</li><li>The maths, with proofs short enough to remember</li><li>A worked example by hand, then the same in a few lines of Python</li><li>Scenarios from physics and from AI</li><li>Common mistakes, a formula card and a blank-page test</li><li>Practice problems with full solutions</li></ul>
 <h2>Good to know</h2>
 <p>Your test answers and review dates stay in your own browser. Nothing is sent anywhere, so save a backup from time to time.</p>
 <p>The material was written by Kiran Kumar with AI assistance. The numbers are recomputed by <a href="{REPO}/tree/main/scripts">check scripts</a>. If you find a mistake, please <a href="{REPO}/issues">open an issue</a>.</p>
 <p class="mut">Text and figures: CC BY 4.0. Code: MIT. Formulas are drawn with KaTeX (MIT).</p>'''
-    write('index.html', page('Maths for AI', body, math=False, desc='Maths for AI and machine learning: 17 units with physics and AI examples, from linear systems to transformers'))
+    write('index.html', page('Maths for AI', body, desc='Maths for AI and machine learning: 17 units with physics and AI examples, from linear systems to transformers').replace('<script src="assets/page.js">', RENDER + '<script src="assets/page.js">'))
 def main():
-    units = load(); write('assets/style.css', CSS); write('assets/page.js', PAGE_JS); write('assets/live.js', read('scripts', 'live.js')); unit_pages(units); tracker_page(units); index_page(units)
+    units = load(); write('assets/style.css', CSS); write('assets/page.js', PAGE_JS); write('assets/live.js', read('scripts', 'live.js')); unit_pages(units); tracker_page(units); reading_page(); index_page(units)
     print(len(units), 'units,', sum(u['problems'] for u in units), 'problems,', len(Q), 'questions,', sum(u['hours'] for u in units), 'hours')
 if __name__ == '__main__': main()

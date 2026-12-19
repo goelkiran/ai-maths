@@ -20,6 +20,25 @@ Almost everything in this unit is that one picture. Cauchy–Schwarz says the sh
 
 ## 3. The maths
 
+<details><summary>Symbols in this unit, and why these letters</summary>
+
+| Symbol | Say | What it is | Why this letter |
+|---|---|---|---|
+| $`\Vert\mathbf{x}\Vert`$ | "the norm of x", "the length of x" | how long the vector is | two bars, like a bigger version of $`\lvert x\rvert`$ |
+| $`\ell_1,\;\ell_2`$ | "L one, L two" | two ways to measure length: along city blocks, or straight | the L is for Henri **L**ebesgue |
+| $`\langle\mathbf{x},\mathbf{y}\rangle`$ | "the inner product of x and y" | how much two vectors agree | the brackets are only packaging |
+| $`\mathbf{x}^T\mathbf{y}`$ | "x transpose y", "x dot y" | the usual inner product | a row times a column gives one number |
+| $`\omega`$ | "omega" | the angle between two vectors | Greek letters are usual for angles |
+| $`\mathop{\mathrm{proj}}_{\mathbf{v}}\mathbf{u}`$ | "the projection of u on v" | the shadow of $`\mathbf{u}`$ on the line of $`\mathbf{v}`$ | **proj**ection |
+| $`\alpha`$ | "alpha" | how many copies of $`\mathbf{v}`$ the shadow is long | only habit |
+| $`Q`$ | "Q" | a matrix whose columns are perpendicular and have length 1 | only habit |
+| $`\mathbf{q}_i`$ | "q i" | one column of $`Q`$ | the small letter of the matrix |
+| $`R`$ | "R" | the triangular partner of $`Q`$ | **r**ight triangular, another word for upper triangular |
+
+**Watch out:** in the attention formula of [Unit 15](U15_Transformer_Maths.md) $`Q`$ is a table of *queries*, and $`\mathbf{q}`$ is one query.
+
+</details>
+
 ### 3.1 Norm: what counts as a length
 
 A **norm** $`\Vert \cdot\Vert `$ gives each vector a number, and must satisfy three rules for all $`\mathbf{x},\mathbf{y}`$ and numbers $`\lambda`$:
@@ -27,6 +46,8 @@ A **norm** $`\Vert \cdot\Vert `$ gives each vector a number, and must satisfy th
 1. **Scaling:** $`\Vert \lambda\mathbf{x}\Vert =|\lambda|\,\Vert \mathbf{x}\Vert `$
 2. **Triangle inequality:** $`\Vert \mathbf{x}+\mathbf{y}\Vert \le\Vert \mathbf{x}\Vert +\Vert \mathbf{y}\Vert `$
 3. **Positive definite:** $`\Vert \mathbf{x}\Vert \ge0`$, and it is 0 only for $`\mathbf{x}=\mathbf{0}`$
+
+> **Say it:** Twice the arrow has twice the length. A detour is never shorter than the direct way. And only "no arrow" has length 0.
 
 | Name | Formula | For $`(3,-4)`$ |
 |---|---|---|
@@ -47,13 +68,32 @@ The dot product $`\mathbf{x}^T\mathbf{y}`$ is the usual one. In $`\mathbb{R}^n`$
 \boxed{\;\text{every inner product is }\langle\mathbf{x},\mathbf{y}\rangle=\mathbf{x}^TA\mathbf{y}\text{ with }A\text{ symmetric positive definite}\;}
 ```
 
+> **Say it:** Every way to say how much two vectors agree is the dot product with a table $`A`$ in between. The table decides which directions count more.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`\mathbf{x}^T\cdots\mathbf{y}`$ | compare the two vectors entry by entry | this alone is the dot product |
+| $`A`$ in the middle | how much entry $`i`$ of one counts together with entry $`j`$ of the other | $`A=I`$ gives back the dot product |
+| symmetric | $`\mathbf{x}`$ agrees with $`\mathbf{y}`$ as much as $`\mathbf{y}`$ agrees with $`\mathbf{x}`$ | otherwise "agreement" would make no sense |
+| positive definite | every vector agrees with itself | otherwise lengths could be 0 or negative |
+
+</details>
+
+<details><summary>Why (proof)</summary>
+
 **Why.** Write both vectors in the standard basis and use linearity: $`\langle\mathbf{x},\mathbf{y}\rangle=\sum_i\sum_jx_i\langle\mathbf{e}_i,\mathbf{e}_j\rangle y_j`$, so $`A_{ij}=\langle\mathbf{e}_i,\mathbf{e}_j\rangle`$. Symmetry of the inner product makes $`A`$ symmetric, and rule 3 is exactly $`\mathbf{x}^TA\mathbf{x}>0`$. $`\blacksquare`$
+
+</details>
 
 So a question like "is this formula an inner product?" becomes "write down $`A`$ and test it".
 
 ### 3.3 Positive definite matrices
 
 A symmetric $`A`$ is **positive definite** if $`\mathbf{x}^TA\mathbf{x}>0`$ for **all** $`\mathbf{x}\neq\mathbf{0}`$. With $`\ge0`$ instead it is **positive semi-definite**.
+
+> **Say it:** Positive definite means: whichever direction you walk away from the origin, $`\mathbf{x}^TA\mathbf{x}`$ goes up. It is a bowl with no flat direction.
 
 Ways to test a symmetric matrix:
 - $`2\times2`$, $`\begin{bmatrix}a&b\\b&c\end{bmatrix}`$: positive definite exactly when $`a>0`$ and $`ac-b^2>0`$.
@@ -70,6 +110,10 @@ An inner product gives a norm, $`\Vert \mathbf{x}\Vert =\sqrt{\langle\mathbf{x},
 
 **Cauchy–Schwarz:** $`\;|\langle\mathbf{u},\mathbf{v}\rangle|\le\Vert \mathbf{u}\Vert \,\Vert \mathbf{v}\Vert `$
 
+> **Say it:** Two vectors can never agree more than their lengths allow. They reach the limit only if they lie on the same line.
+
+<details><summary>Proof of Cauchy–Schwarz</summary>
+
 **Proof.** For $`\mathbf{v}=\mathbf{0}`$ both sides are 0. Otherwise a squared length can't be negative, so for any number $`\alpha`$
 
 ```math
@@ -78,6 +122,8 @@ An inner product gives a norm, $`\Vert \mathbf{x}\Vert =\sqrt{\langle\mathbf{x},
 
 Choose $`\alpha=\langle\mathbf{u},\mathbf{v}\rangle/\Vert \mathbf{v}\Vert ^2`$, which makes $`\alpha\mathbf{v}`$ the shadow. This leaves $`0\le\Vert \mathbf{u}\Vert ^2-\langle\mathbf{u},\mathbf{v}\rangle^2/\Vert \mathbf{v}\Vert ^2`$. Rearrange. $`\blacksquare`$
 
+</details>
+
 Equality holds exactly when one vector is a multiple of the other.
 
 Because of this, the ratio below always lies between $`-1`$ and $`1`$, so it can be a cosine:
@@ -85,6 +131,18 @@ Because of this, the ratio below always lies between $`-1`$ and $`1`$, so it can
 ```math
 \cos\omega=\frac{\langle\mathbf{x},\mathbf{y}\rangle}{\Vert \mathbf{x}\Vert \,\Vert \mathbf{y}\Vert }
 ```
+
+> **Say it:** Take how much the two vectors agree, and divide out their lengths. What is left is pure direction: 1 for the same way, 0 for unrelated, −1 for opposite.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`\langle\mathbf{x},\mathbf{y}\rangle`$ | the raw agreement | it grows with the lengths, so it can't be compared fairly |
+| $`\Vert\mathbf{x}\Vert\,\Vert\mathbf{y}\Vert`$ | the largest agreement these lengths allow | by Cauchy–Schwarz |
+| the fraction | which part of the possible agreement is reached | always between −1 and 1 |
+
+</details>
 
 Vectors are **orthogonal** when $`\langle\mathbf{x},\mathbf{y}\rangle=0`$. **This depends on the inner product.** $`(1,1)`$ and $`(-1,1)`$ are orthogonal under the dot product. With $`A=\begin{bmatrix}3&0\\0&1\end{bmatrix}`$ the inner product is $`-3+1=-2`$, both lengths are $`2`$, and $`\cos\omega=-\tfrac12`$.
 
@@ -96,11 +154,38 @@ The shadow of $`\mathbf{u}`$ on $`\mathbf{v}`$ is $`\alpha\mathbf{v}`$, with $`\
 (\mathbf{u}-\alpha\mathbf{v})^T\mathbf{v}=0\quad\Longrightarrow\quad\mathop{\mathrm{proj}}_{\mathbf{v}}\mathbf{u}=\frac{\mathbf{u}^T\mathbf{v}}{\mathbf{v}^T\mathbf{v}}\,\mathbf{v}
 ```
 
+> **Say it:** The projection is the shadow of u on the line of v: as long as u reaches in the direction of v, and lying along v.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`\mathbf{u}^T\mathbf{v}`$ | how much $`\mathbf{u}`$ goes along with $`\mathbf{v}`$ | negative if it goes the other way |
+| $`\mathbf{v}^T\mathbf{v}`$ | the squared length of $`\mathbf{v}`$ | divides out how long $`\mathbf{v}`$ happens to be |
+| $`\mathbf{v}`$ at the end | the direction in which the shadow lies | turns the number back into an arrow |
+| $`\mathbf{u}-\alpha\mathbf{v}`$ | what is left of $`\mathbf{u}`$ without its shadow | it must be perpendicular, like light falling straight down |
+
+</details>
+
+<!-- live:shadow -->
+
 **Onto a whole subspace.** Put a basis in the columns of $`A`$. The projection of $`\mathbf{b}`$ is $`A\mathbf{c}`$, and the leftover must be perpendicular to every column: $`A^T(\mathbf{b}-A\mathbf{c})=\mathbf{0}`$. This gives the **normal equations**
 
 ```math
 A^TA\,\mathbf{c}=A^T\mathbf{b}.
 ```
+
+> **Say it:** Choose the weights so that the leftover error is perpendicular to everything the model can do. Then no small change of the weights can reduce it.
+
+<details><summary>Story: the planet that got lost</summary>
+
+On 1 January 1801 Giuseppe Piazzi discovered a new body in the sky, Ceres. He followed it until February, when he fell ill, and soon it was too close to the Sun to be seen. Where would it come out again? There were only a few measurements, all with errors. The 24-year-old Carl Friedrich Gauss worked out an orbit, and at the end of the year Ceres was found again near the place he had predicted.
+
+This success helped to make *least squares* famous: choose the curve with the smallest total squared error. Adrien-Marie Legendre was the first to publish the method, in 1805. Gauss claimed that he had known it for years, and the two quarrelled about who was first. Every regression you run is a relative of that search for a lost dot of light.
+
+Sources: [Ceres](https://en.wikipedia.org/wiki/Ceres_%28dwarf_planet%29) and [Least squares](https://en.wikipedia.org/wiki/Least_squares), Wikipedia.
+
+</details>
 
 This is linear regression: $`A`$ holds the data, $`\mathbf{c}`$ the weights, and $`A\mathbf{c}`$ the predictions nearest to $`\mathbf{b}`$.
 
@@ -116,6 +201,8 @@ A **square** matrix $`Q`$ with orthonormal columns is called an **orthogonal mat
 Q^TQ=I=QQ^T,\qquad Q^{-1}=Q^T.
 ```
 
+> **Say it:** A matrix with perpendicular columns of length 1 only turns or mirrors. To undo it, you just flip it over.
+
 It preserves lengths and angles: $`\Vert Q\mathbf{x}\Vert ^2=\mathbf{x}^TQ^TQ\mathbf{x}=\Vert \mathbf{x}\Vert ^2`$. So it can only rotate or reflect. Also $`\det Q=\pm1`$. Example: $`\begin{bmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{bmatrix}`$.
 
 If $`Q`$ has orthonormal columns but isn't square, then $`Q^TQ=I`$ still holds but $`QQ^T`$ is not $`I`$.
@@ -128,9 +215,15 @@ Turn a basis $`\mathbf{u}_1,\mathbf{u}_2,\dots`$ into an orthogonal one by remov
 \mathbf{v}_1=\mathbf{u}_1,\qquad\mathbf{v}_2=\mathbf{u}_2-\frac{\mathbf{u}_2^T\mathbf{v}_1}{\mathbf{v}_1^T\mathbf{v}_1}\mathbf{v}_1,\qquad\mathbf{v}_3=\mathbf{u}_3-\frac{\mathbf{u}_3^T\mathbf{v}_1}{\mathbf{v}_1^T\mathbf{v}_1}\mathbf{v}_1-\frac{\mathbf{u}_3^T\mathbf{v}_2}{\mathbf{v}_2^T\mathbf{v}_2}\mathbf{v}_2,\;\dots
 ```
 
+> **Say it:** Take the vectors one at a time. From each one remove its shadows on the ones you have already finished. Whatever is left points in a new direction.
+
 Divide each by its length at the end to get $`\mathbf{q}_1,\mathbf{q}_2,\dots`$ At every stage the span is unchanged.
 
+<details><summary>A shortcut by elimination</summary>
+
 **A shortcut by elimination.** Put the basis in the columns of $`A`$ and run elimination (downwards only, no swaps, no scaling) on $`[A^TA\mid A^T]`$. The rows on the right become $`\mathbf{v}_1^T,\mathbf{v}_2^T,\dots`$ It works because elimination gives $`L^{-1}A^T=Q^T`$, and then $`Q^TQ=U(L^{-1})^T`$ is both symmetric and upper triangular, so it must be diagonal.
+
+</details>
 
 **QR decomposition.** With the $`\mathbf{q}`$'s in the columns of $`Q`$, we get $`A=QR`$, where $`R=Q^TA`$ is upper triangular.
 
@@ -160,7 +253,7 @@ Make an orthonormal basis from $`\mathbf{u}_1=(1,1,0)`$, $`\mathbf{u}_2=(1,0,1)`
 
 **Always check every pair:** $`\mathbf{q}_1\cdot\mathbf{q}_2\propto1-1+0=0`$, $`\;\mathbf{q}_1\cdot\mathbf{q}_3\propto-1+1+0=0`$, $`\;\mathbf{q}_2\cdot\mathbf{q}_3\propto-1-1+2=0`$ ✓
 
-### The same thing in NumPy
+<details><summary>The same thing in NumPy</summary>
 
 ```python
 import numpy as np
@@ -175,6 +268,8 @@ R = Q.T @ A
 print(np.allclose(Q.T @ Q, np.eye(3)), np.allclose(Q @ R, A))   # True True
 print(np.allclose(np.tril(R, -1), 0))                           # True, R is upper triangular
 ```
+
+</details>
 
 `np.linalg.qr(A)` does this more accurately. Its columns may have the opposite sign, which is just as correct.
 

@@ -26,6 +26,24 @@ That single line is the whole SVD. Eigenvectors ask for *the same direction* in 
 
 ## 3. The maths
 
+<details><summary>Symbols in this unit, and why these letters</summary>
+
+| Symbol | Say | What it is | Why this letter |
+|---|---|---|---|
+| $`U`$ | "U" | the output directions, side by side | only habit |
+| $`V`$ | "V" | the input directions, side by side | the letter after U |
+| $`\Sigma`$ | "capital sigma" | a matrix with the singular values on its diagonal | a Greek S, which fits **s**ingular |
+| $`\sigma_i`$ | "sigma i" | a singular value: how strongly direction $`i`$ is stretched | the small Greek s |
+| $`\mathbf{u}_i,\;\mathbf{v}_i`$ | "u i, v i" | output direction $`i`$ and input direction $`i`$ | the small letters of $`U`$ and $`V`$ |
+| $`r`$ | "the rank" | how many singular values aren't zero | **r**ank |
+| $`A_k`$ | "A k" | $`A`$ rebuilt from its $`k`$ strongest layers | $`k`$ is the number you choose to keep |
+| $`\Vert A\Vert_2`$ | "the spectral norm" | the largest stretch that $`A`$ can give | the 2 belongs to the ordinary length $`\ell_2`$ |
+| $`\Vert A\Vert_F`$ | "the Frobenius norm" | the size of all entries together | Georg **F**robenius |
+
+**Watch out: $`\Sigma`$ has three jobs.** Here it is the matrix of singular values. In [Unit P1](P01_Probability_Basics.md) it is a covariance matrix. And with a letter underneath, $`\sum_i`$, it means "add up". In the same way, $`\sigma`$ is a singular value here, a standard deviation in Unit P1 and the sigmoid function in [Unit 7](U07_Limits_Derivatives.md).
+
+</details>
+
 ### 3.1 The statement
 
 Every $`A\in\mathbb{R}^{m\times n}`$ of rank $`r`$ can be written
@@ -33,6 +51,30 @@ Every $`A\in\mathbb{R}^{m\times n}`$ of rank $`r`$ can be written
 ```math
 \underbrace{A}_{m\times n}=\underbrace{U}_{m\times m}\;\underbrace{\Sigma}_{m\times n}\;\underbrace{V^T}_{n\times n}
 ```
+
+> **Say it:** Every matrix, whatever its shape, does three simple things: it turns, it stretches along perpendicular axes, and it turns again.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`V^T`$ (acts first) | turn the input so that its special directions lie along the axes | a turn changes no lengths |
+| $`\Sigma`$ | stretch each axis by its $`\sigma_i`$, and drop or add axes if the shapes differ | all the "strength" of $`A`$ is here |
+| $`U`$ (acts last) | turn the result into its final position | again no change of length |
+
+"Turn" may include a mirror image.
+
+</details>
+
+<details><summary>Story: Professor SVD</summary>
+
+The idea is from the 1870s: Eugenio Beltrami and Camille Jordan found it independently. But for almost a hundred years nobody could *compute* it well. That changed with Gene Golub, who published the first effective algorithm with William Kahan in 1965, and an improved one with Christian Reinsch in 1970.
+
+Golub was so attached to his subject that the licence plate of his car said "PROF SVD". Good theory can wait a century for a good algorithm.
+
+Sources: [Professor SVD, MathWorks](https://www.mathworks.com/company/technical-articles/professor-svd.html); [Singular value decomposition, Wikipedia](https://en.wikipedia.org/wiki/Singular_value_decomposition).
+
+</details>
 
 - $`U`$ is orthogonal. Its columns $`\mathbf{u}_i`$ are the **left singular vectors**.
 - $`V`$ is orthogonal. Its columns $`\mathbf{v}_i`$ are the **right singular vectors**.
@@ -48,6 +90,8 @@ Multiply out, using $`U^TU=I`$ and $`V^TV=I`$:
 A^TA=V(\Sigma^T\Sigma)V^T\qquad\qquad AA^T=U(\Sigma\Sigma^T)U^T
 ```
 
+> **Say it:** $`A^TA`$ means "there and back again". The turn on the output side cancels, and what is left is the input directions, stretched twice. That is why its eigenvalues are the *squares* of the singular values.
+
 These are exactly the diagonalisations of two symmetric matrices. So:
 
 - the $`\mathbf{v}_i`$ are the eigenvectors of $`A^TA`$;
@@ -55,6 +99,10 @@ These are exactly the diagonalisations of two symmetric matrices. So:
 - $`\sigma_i=\sqrt{\lambda_i}`$, where the $`\lambda_i`$ are the non-zero eigenvalues of either one.
 
 ### 3.3 Why it always exists
+
+In one sentence: the best input directions are perpendicular, and $`A`$ sends them to outputs that are *still* perpendicular.
+
+<details><summary>The proof, in two steps</summary>
 
 $`A^TA`$ is symmetric, so the spectral theorem gives an orthonormal basis of eigenvectors $`\mathbf{v}_1,\dots,\mathbf{v}_n`$. Its eigenvalues are never negative, because $`\lambda_i=\mathbf{v}_i^TA^TA\mathbf{v}_i=\Vert A\mathbf{v}_i\Vert ^2`$. So $`\sigma_i=\sqrt{\lambda_i}`$ makes sense, and it is the length of $`A\mathbf{v}_i`$.
 
@@ -65,6 +113,8 @@ Now the key step: the outputs are still perpendicular. For $`i\neq j`$,
 ```
 
 So for $`\sigma_i>0`$ the vectors $`\mathbf{u}_i=A\mathbf{v}_i/\sigma_i`$ are orthonormal. If there are fewer than $`m`$ of them, fill up with any orthonormal vectors. Then $`AV=U\Sigma`$, and multiplying by $`V^T`$ gives $`A=U\Sigma V^T`$. $`\blacksquare`$
+
+</details>
 
 ### 3.4 The recipe
 
@@ -87,6 +137,18 @@ Multiplying out $`U\Sigma V^T`$ gives
 A=\sigma_1\mathbf{u}_1\mathbf{v}_1^T+\sigma_2\mathbf{u}_2\mathbf{v}_2^T+\dots+\sigma_r\mathbf{u}_r\mathbf{v}_r^T
 ```
 
+> **Say it:** A matrix is a stack of very simple layers. Each is one pattern down the columns times one pattern along the rows, and its singular value says how much it matters.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`\mathbf{u}_i\mathbf{v}_i^T`$ | a table in which every row is a multiple of the same row | the simplest table there is: rank 1 |
+| $`\sigma_i`$ in front | the strength of this layer | sorted, so the important ones come first |
+| the sum | put the layers on top of each other | after $`r`$ of them you have all of $`A`$ |
+
+</details>
+
 Each $`\mathbf{u}_i\mathbf{v}_i^T`$ is an outer product, so it is an $`m\times n`$ matrix of rank 1 (Unit 2). The layers come in order of importance.
 
 Everything from Unit 3 can be read off:
@@ -107,11 +169,17 @@ Keep only the first $`k`$ layers:
 A_k=\sum_{i=1}^k\sigma_i\mathbf{u}_i\mathbf{v}_i^T
 ```
 
+> **Say it:** Keep the $`k`$ strongest layers and throw the rest away.
+
+<!-- live:layers -->
+
 **Eckart–Young theorem:** no matrix of rank $`k`$ or less is closer to $`A`$. The error is known exactly:
 
 ```math
 \Vert A-A_k\Vert _2=\sigma_{k+1},\qquad\Vert A-A_k\Vert _F=\sqrt{\sigma_{k+1}^2+\dots+\sigma_r^2}
 ```
+
+> **Say it:** The worst error in any direction is the first layer you threw away. The total error is all thrown-away layers together, added like the sides of a right triangle: squares first, then the root.
 
 $`\Vert \cdot\Vert _F`$ is the **Frobenius norm**, the square root of the sum of all squared entries. Since $`\Vert A\Vert _F^2=\sum\sigma_i^2`$, the share of "energy" kept is $`\dfrac{\sigma_1^2+\dots+\sigma_k^2}{\sigma_1^2+\dots+\sigma_r^2}`$.
 
@@ -120,6 +188,8 @@ $`\Vert \cdot\Vert _F`$ is the **Frobenius norm**, the square root of the sum of
 ### 3.7 The spectral norm
 
 $`\Vert A\Vert _2=\max_{\mathbf{x}\neq\mathbf{0}}\dfrac{\Vert A\mathbf{x}\Vert }{\Vert \mathbf{x}\Vert }`$ is the largest stretch $`A`$ can give, and it equals $`\sigma_1`$.
+
+> **Say it:** Try every direction, see how much longer each one gets, and keep the record. The record holder is $`\mathbf{v}_1`$.
 
 **Why.** Write a unit vector as $`\mathbf{x}=\sum c_i\mathbf{v}_i`$ with $`\sum c_i^2=1`$. Then $`\Vert A\mathbf{x}\Vert ^2=\sum\sigma_i^2c_i^2\le\sigma_1^2`$, and $`\mathbf{x}=\mathbf{v}_1`$ reaches it. $`\blacksquare`$
 
@@ -172,7 +242,7 @@ A=\underbrace{\begin{bmatrix}0&6&6\\0&6&6\end{bmatrix}}_{\sigma_1\mathbf{u}_1\ma
 
 The sum is $`A`$ ✓. The first layer alone is the best rank-1 approximation. Its error is $`\sigma_2=6`$, and it keeps $`\tfrac{144}{144+36}=80\%`$ of the energy.
 
-### The same thing in NumPy
+<details><summary>The same thing in NumPy</summary>
 
 ```python
 import numpy as np
@@ -186,6 +256,8 @@ A1 = s[0] * np.outer(U[:, 0], Vt[0])
 print(np.allclose(A1, [[0, 6, 6], [0, 6, 6]])) # True
 print(round(np.linalg.norm(A - A1, 2), 6))     # 6.0
 ```
+
+</details>
 
 NumPy may return some $`\mathbf{u}_i`$ and $`\mathbf{v}_i`$ with both signs flipped. The product is the same.
 

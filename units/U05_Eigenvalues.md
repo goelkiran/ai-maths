@@ -20,9 +20,30 @@ But a **diagonal** matrix is easy: $`\mathop{\mathrm{diag}}(2,3)^{100}=\mathop{\
 \begin{bmatrix}2&1\\1&2\end{bmatrix}\begin{bmatrix}1\\1\end{bmatrix}=3\begin{bmatrix}1\\1\end{bmatrix},\qquad\begin{bmatrix}2&1\\1&2\end{bmatrix}\begin{bmatrix}1\\-1\end{bmatrix}=1\begin{bmatrix}1\\-1\end{bmatrix}
 ```
 
+<!-- live:eigen -->
+
 Along an eigenvector, the whole matrix behaves like a single number. Any other vector can be split into eigenvector pieces, and each piece just gets scaled.
 
 ## 3. The maths
+
+<details><summary>Symbols in this unit, and why these letters</summary>
+
+| Symbol | Say | What it is | Why this letter |
+|---|---|---|---|
+| $`\lambda`$ | "lambda" | an eigenvalue: the stretch factor | David Hilbert, who introduced the word, used $`\lambda`$ as the parameter in his equations |
+| $`\mathbf{x}`$ | "x" | an eigenvector: a direction that doesn't turn | the unknown you solve for |
+| $`\mathop{\mathrm{tr}}A`$ | "the trace of A" | the sum of the diagonal | **tr**ace |
+| $`I`$ | "the identity" | the matrix that changes nothing | **i**dentity |
+| $`P`$ | "P" | the eigenvectors, side by side as columns | only habit |
+| $`D`$ | "D" | the eigenvalues on a diagonal, zeros elsewhere | **d**iagonal |
+| $`\Lambda`$ | "capital lambda" | the same diagonal matrix, for symmetric $`A`$ | the capital of $`\lambda`$ |
+| $`Q`$ | "Q" | an orthogonal matrix: perpendicular columns of length 1 | only habit |
+| $`L`$ | "L" | the triangular factor of Cholesky | **l**ower |
+| $`\ddot x`$ | "x double dot" | acceleration: how fast the speed changes | Newton's dots for changes in time |
+
+**Watch out:** in [Unit 12](U12_Constrained_Optimisation.md) $`\lambda`$ is a price, and in [Unit 13](U13_PCA.md) the two meanings meet: the price *is* an eigenvalue.
+
+</details>
 
 ### 3.1 Definition
 
@@ -32,9 +53,33 @@ For a square matrix $`A`$, a number $`\lambda`$ is an **eigenvalue** with **eige
 A\mathbf{x}=\lambda\mathbf{x},\qquad\mathbf{x}\neq\mathbf{0}.
 ```
 
+> **Say it:** An eigenvector is a direction that the matrix doesn't turn. It only stretches it, and the eigenvalue says by how much.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`A\mathbf{x}`$ | what the matrix does to the arrow | in general it turns *and* stretches |
+| $`\lambda\mathbf{x}`$ | the same arrow, only longer, shorter or reversed | one number does the work of the whole matrix |
+| $`\mathbf{x}\neq\mathbf{0}`$ | a real arrow | $`\mathbf{0}`$ would satisfy the equation for every $`\lambda`$ and tell you nothing |
+
+</details>
+
+<details><summary>Story: a half-translated word</summary>
+
+*Eigen* is German for "own". An eigenvalue is a value that belongs to the matrix itself. David Hilbert introduced the word in 1904. English books said "proper value" for some time. In the end the half-German word won, because it can't be mistaken for anything else.
+
+So when you read "eigenvector of $`A`$", think: *$`A`$'s own direction*.
+
+Source: [Eigenvalues and eigenvectors, Wikipedia](https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors).
+
+</details>
+
 $`\mathbf{x}`$ must not be $`\mathbf{0}`$, but $`\lambda`$ may be 0. Any non-zero multiple of $`\mathbf{x}`$ is also an eigenvector.
 
 ### 3.2 How to find them
+
+> **Say it:** Look for a number that, subtracted along the diagonal, makes the matrix crush some direction to zero. "Crushes a direction" means determinant 0, and that gives an equation for the number.
 
 Rewrite it as $`(A-\lambda I)\mathbf{x}=\mathbf{0}`$. This has a non-zero solution exactly when $`A-\lambda I`$ is singular (Unit 2). So:
 
@@ -57,7 +102,13 @@ The **trace** is the sum of the diagonal entries.
 \boxed{\;\lambda_1+\dots+\lambda_n=\mathop{\mathrm{tr}}A\qquad\qquad\lambda_1\lambda_2\cdots\lambda_n=\det A\;}
 ```
 
+> **Say it:** Add the stretch factors and you get the sum of the diagonal. Multiply them and you get the volume factor.
+
+<details><summary>Why (proof)</summary>
+
 **Why.** Write $`p(\lambda)=\det(A-\lambda I)=(\lambda_1-\lambda)\cdots(\lambda_n-\lambda)`$. Put $`\lambda=0`$: $`\det A=\lambda_1\cdots\lambda_n`$. For the trace, compare the $`\lambda^{n-1}`$ terms. On the right the coefficient is $`(-1)^{n-1}\sum\lambda_i`$. On the left, only the product of the diagonal, $`(a_{11}-\lambda)\cdots(a_{nn}-\lambda)`$, reaches that power, which gives $`(-1)^{n-1}\sum a_{ii}`$. $`\blacksquare`$
+
+</details>
 
 Repeated roots count as many times as they occur, and complex roots count too.
 
@@ -97,6 +148,21 @@ Suppose $`A`$ has $`n`$ independent eigenvectors. Put them in the columns of $`P
 A=PDP^{-1},\qquad A^k=PD^kP^{-1}
 ```
 
+> **Say it:** Change to the matrix's own directions, stretch along each of them, and change back. Doing it $`k`$ times only means stretching $`k`$ times, because the changes of direction in between cancel.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`P^{-1}`$ (acts first) | describe the vector by its eigenvector parts | in these directions $`A`$ is simple |
+| $`D`$ | stretch each part by its own $`\lambda`$ | a diagonal matrix: no mixing |
+| $`P`$ (acts last) | translate back to ordinary coordinates | so that the answer is in the usual language |
+| $`D^k`$ | each stretch factor to the power $`k`$ | this is why $`A^{100}`$ becomes easy |
+
+Read a matrix product **from right to left**: the matrix next to the vector acts first.
+
+</details>
+
 The second holds because the inner $`P^{-1}P`$ cancel: $`PDP^{-1}PDP^{-1}=PD^2P^{-1}`$.
 
 **When does it work?** Exactly when there are $`n`$ independent eigenvectors. That is guaranteed if all $`n`$ eigenvalues are different. If some repeat, check that geometric = algebraic for each.
@@ -118,9 +184,19 @@ The second holds because the inner $`P^{-1}P`$ cancel: $`PDP^{-1}PDP^{-1}=PD^2P^
 A=Q\Lambda Q^T\qquad(Q\text{ orthogonal, so no inverse to compute}).
 ```
 
+> **Say it:** A symmetric matrix does nothing but stretch, along directions that are perpendicular to each other. Turn to these directions, stretch, turn back.
+
+<details><summary>Why the directions are perpendicular and the eigenvalues real (proofs)</summary>
+
 **Why eigenvectors for different eigenvalues are perpendicular.** Let $`A\mathbf{x}=\lambda\mathbf{x}`$ and $`A\mathbf{y}=\mu\mathbf{y}`$. Work out $`\mathbf{x}^TA\mathbf{y}`$ in two ways. It is $`\mu\,\mathbf{x}^T\mathbf{y}`$. It is also $`(A\mathbf{x})^T\mathbf{y}=\lambda\,\mathbf{x}^T\mathbf{y}`$, using $`A^T=A`$. So $`(\lambda-\mu)\,\mathbf{x}^T\mathbf{y}=0`$, and since $`\lambda\neq\mu`$, $`\mathbf{x}^T\mathbf{y}=0`$. $`\blacksquare`$
 
-**Why the eigenvalues are real.** Allow $`\mathbf{x}`$ to be complex and let $`\mathbf{x}^H`$ be its conjugate transpose. Then $`\mathbf{x}^HA\mathbf{x}`$ equals its own conjugate, so it is real. It also equals $`\lambda\,\mathbf{x}^H\mathbf{x}`$, and $`\mathbf{x}^H\mathbf{x}`$ is real and positive. So $`\lambda`$ is real. $`\blacksquare`$
+<details><summary>Why the eigenvalues are real (proof)</summary>
+
+Allow $`\mathbf{x}`$ to be complex and let $`\mathbf{x}^H`$ be its conjugate transpose. Then $`\mathbf{x}^HA\mathbf{x}`$ equals its own conjugate, so it is real. It also equals $`\lambda\,\mathbf{x}^H\mathbf{x}`$, and $`\mathbf{x}^H\mathbf{x}`$ is real and positive. So $`\lambda`$ is real. $`\blacksquare`$
+
+</details>
+
+</details>
 
 The last part, that there are always enough eigenvectors even when eigenvalues repeat, is stated here without proof. The books in section 9 prove it.
 
@@ -128,9 +204,15 @@ The last part, that there are always enough eigenvectors even when eigenvalues r
 
 For symmetric $`A`$: **positive definite $`\iff`$ all $`\lambda_i>0`$**, and positive semi-definite $`\iff`$ all $`\lambda_i\ge0`$.
 
+<details><summary>Why (proof)</summary>
+
 **Why.** If $`A`$ is positive definite and $`A\mathbf{x}=\lambda\mathbf{x}`$, then $`0<\mathbf{x}^TA\mathbf{x}=\lambda\Vert \mathbf{x}\Vert ^2`$, so $`\lambda>0`$. Conversely, let $`\mathbf{y}=Q^T\mathbf{x}`$. Then $`\mathbf{x}^TA\mathbf{x}=\mathbf{y}^T\Lambda\mathbf{y}=\sum\lambda_iy_i^2>0`$ for $`\mathbf{x}\neq\mathbf{0}`$. $`\blacksquare`$
 
+</details>
+
 ### 3.9 Cholesky
+
+> **Say it:** Cholesky finds a kind of square root of a matrix: a triangular $`L`$ which, multiplied by its own mirror image, gives $`A`$ back.
 
 A symmetric positive definite $`A`$ can be written $`A=LL^T`$, with $`L`$ lower triangular and positive diagonal. It is $`LU`$ with half the work. Compare entries, column by column:
 
@@ -143,6 +225,16 @@ A symmetric positive definite $`A`$ can be written $`A=LL^T`$, with $`L`$ lower 
 ```
 
 If a square root of a negative number or zero appears, $`A`$ was not positive definite. That makes this the quickest test on a computer.
+
+<details><summary>Story: the officer who measured the land</summary>
+
+André-Louis Cholesky was a French artillery officer who surveyed land, among other places on Crete and in North Africa. Surveyors take more measurements than they need, and fitting them together means solving large systems with a symmetric positive definite matrix. All of that was done by hand, so a method with half the work was a gift. Cholesky was killed in August 1918, a few months before the end of the First World War. A fellow officer published the method after his death.
+
+Today it runs whenever a program draws samples from a Gaussian with several variables.
+
+Source: [André-Louis Cholesky, Wikipedia](https://en.wikipedia.org/wiki/Andr%C3%A9-Louis_Cholesky).
+
+</details>
 
 ## 4. Worked example
 
@@ -177,7 +269,7 @@ A^k=PD^kP^{-1}=\frac13\begin{bmatrix}5^k+2(-1)^k&2\cdot5^k-2(-1)^k\\5^k-(-1)^k&2
 
 For $`k=1`$ this returns $`A`$ ✓, and $`k=3`$ gives $`\begin{bmatrix}41&84\\42&83\end{bmatrix}`$.
 
-### The same thing in NumPy
+<details><summary>The same thing in NumPy</summary>
 
 ```python
 import numpy as np
@@ -192,6 +284,8 @@ S = np.array([[4, 2, -2], [2, 5, 1], [-2, 1, 6]], float)          # symmetric
 print(np.all(np.linalg.eigvalsh(S) > 0))           # True, so positive definite
 print(np.round(np.linalg.cholesky(S), 6).tolist()) # [[2.0, 0.0, 0.0], [1.0, 2.0, 0.0], [-1.0, 1.0, 2.0]]
 ```
+
+</details>
 
 For symmetric matrices use `eigh` or `eigvalsh`. They are faster and always return real values.
 

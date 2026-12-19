@@ -108,7 +108,7 @@ Solve in terms of $`\lambda_3`$: $`\lambda_2=1+\lambda_3`$ and $`\lambda_1=1-2\l
 
 **(d)** $`\lambda_1,\lambda_2>0`$, so the first two rules are tight: $`x_1+x_2=4`$ and $`x_1+2x_2=5`$ give $`\mathbf{x}=(3,1)`$. The cost is $`6+3=\mathbf9`$. The two values agree ✓
 
-**(e)** They are **shadow prices**. One more unit of required protein would raise the cost by 1, and one more unit of vitamins also by 1. If a shop sold pure protein for less than 1, you should buy it. The third price is 0, because $`x_1=3>0`$: that rule isn't in the way.
+**(e)** They are **shadow prices**. One more required processor would raise the cost by 1, and one more unit of memory also by 1. If somebody offered you a single processor for less than 1, you should rent it. The third price is 0, because $`x_1=3>0`$: that rule isn't in the way.
 
 ### Problem 8
 **(a) Start:** $`1+2\nu x=0`$ and $`2+2\nu y=0`$, so $`y=2x`$.

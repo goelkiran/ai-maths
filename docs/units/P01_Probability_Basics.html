@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit P1: Random variables, mean, variance and covariance</title>
 <meta name="description" content="Unit P1: Random variables, mean, variance and covariance"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../reading.html">How to read maths</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-p1-random-variables-mean-variance-and-covariance">Unit P1: Random variables, mean, variance and covariance</h1>
 <nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-total-weight-1-spread-over-the-possible-values">The idea: total weight 1, spread over the possible values</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
-
+<div class="view"><button type="button" data-notes="open">Open all notes</button><button type="button" data-notes="close">Close all notes</button></div>
 <p><strong>You need first:</strong> derivatives from <a href="U07_Limits_Derivatives.html">Unit 7</a>, and matrix products from <a href="U02_Matrices_Determinants.html">Unit 2</a> for the covariance matrix. Integration is introduced here.<br><strong>After this unit you can:</strong> check whether a distribution is valid, find means and variances for discrete and continuous variables, and read a covariance matrix.<br><strong>Time:</strong> about 2½ hours with the practice. This is a side unit. Do it any time after Unit 7, and best before <a href="U13_PCA.html">Unit 13</a>.</p>
 <details class="sec" open><summary><h2 id="1-why-this-exists">1. Why this exists</h2></summary>
 <p>Models deal with things we don't know exactly: the label of an image, the position of a robot, the noise in a sensor. Probability puts numbers on "how likely". Two summaries do most of the work: the <strong>mean</strong> (where the values are centred) and the <strong>variance</strong> (how far they spread).</p>
@@ -24,46 +24,80 @@
 <figcaption>Left: the chance of each value is the height of its bar. Right: the chance of landing between 1 and 2 is the darker area. The mean is the point where the picture would balance.</figcaption></figure>
 </details>
 <details class="sec" open><summary><h2 id="3-the-maths">3. The maths</h2></summary>
+<details class="note"><summary>Symbols in this unit, and why these letters</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Symbol</th><th>Say</th><th>What it is</th><th>Why this letter</th></tr></thead><tbody><tr><td>$P(A)$</td><td>"the probability of A"</td><td>how likely the event $A$ is</td><td><strong>p</strong>robability</td></tr><tr><td>$\Omega$</td><td>"capital omega"</td><td>everything that can happen</td><td>the last Greek letter, for "the whole list, to the end"</td></tr><tr><td>$\cap,\;\cup$</td><td>"and", "or"</td><td>both happen; at least one happens</td><td>$\cup$ looks like a U, for <strong>u</strong>nion</td></tr><tr><td>$P(A\mid B)$</td><td>"the probability of A, given B"</td><td>how likely $A$ is once you know $B$</td><td>the bar says "given"</td></tr><tr><td>$X$</td><td>"X"</td><td>a number that depends on chance</td><td>capital for the random quantity, small $x$ for a value it can take</td></tr><tr><td>$\mu$</td><td>"mu"</td><td>the mean</td><td>a Greek m, for <strong>m</strong>ean</td></tr><tr><td>$E[X]$</td><td>"the expected value of X"</td><td>the same mean, written as an instruction</td><td><strong>e</strong>xpected value</td></tr><tr><td>$\sigma,\;\sigma^2$</td><td>"sigma", "sigma squared"</td><td>standard deviation, variance</td><td>a Greek s, for <strong>s</strong>tandard deviation</td></tr><tr><td>$\Sigma$</td><td>"capital sigma"</td><td>the covariance matrix</td><td>the capital of $\sigma$, because it holds the variances</td></tr><tr><td>$\rho$</td><td>"rho"</td><td>correlation</td><td>a Greek r</td></tr><tr><td>$\int$</td><td>"the integral of"</td><td>add up infinitely many thin strips</td><td>a stretched S, for <em>summa</em> (see the story in 3.3)</td></tr><tr><td>$\varepsilon$</td><td>"epsilon"</td><td>random noise</td><td>a Greek e, for <strong>e</strong>rror</td></tr><tr><td>$N(\mu,\sigma^2)$</td><td>"normal with mean mu and variance sigma squared"</td><td>the bell curve</td><td><strong>n</strong>ormal</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong> $\sum$ with a letter underneath means "add up", while $\Sigma$ on its own is a matrix. They are the same Greek letter. And $A$ is an event here, not a matrix.</p>
+</div></details>
 <h3 id="3-1-the-rules-of-probability">3.1 The rules of probability</h3>
 <ul><li>The <strong>sample space</strong> $\Omega$ is the set of all outcomes. An <strong>event</strong> is a part of it.</li><li>$P(E)\ge0$, $\;P(\Omega)=1$, and for events that can't happen together, the probabilities add.</li><li>From these: $P(\text{not }E)=1-P(E)$ and $P(A\cup B)=P(A)+P(B)-P(A\cap B)$.</li></ul>
 <p><strong>Conditional probability</strong> is the chance of $A$ once you know that $B$ happened:</p>
 <div>$$P(A\mid B)=\frac{P(A\cap B)}{P(B)}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Forget every case in which B didn't happen. Among those that are left, in which share does A happen?</p></blockquote>
 <p>Write $P(A\cap B)$ in both orders and you get <strong>Bayes' rule</strong>:</p>
 <div>$$\boxed{P(A\mid B)=\frac{P(B\mid A)\,P(A)}{P(B)}},\qquad P(B)=P(B\mid A)P(A)+P(B\mid\text{not }A)P(\text{not }A)$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Start with what you believed before. Multiply by how well A explains what you saw. Then compare with all the other explanations.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$P(A)$</td><td>what you believed before the evidence</td><td>called the <em>prior</em></td></tr><tr><td>$P(B\mid A)$</td><td>how likely this evidence is if $A$ is true</td><td>called the <em>likelihood</em>; a good explanation makes the evidence unsurprising</td></tr><tr><td>$P(B)$</td><td>how likely the evidence is anyway, whatever the cause</td><td>makes all the answers add up to 1</td></tr><tr><td>$P(A\mid B)$</td><td>what you should believe now</td><td>called the <em>posterior</em></td></tr></tbody></table></div>
+</div></details>
+<details class="note"><summary>Story: the rule that was found in a drawer</summary><div class="in">
+<p>Thomas Bayes was an English minister, and he never published his rule. When he died in 1761, his papers went to a friend, Richard Price. Price found the manuscript, worked on it for about two years, and sent it in. It was read at the Royal Society on 23 December 1763. Without Price we might know it only under the name of Laplace, who found it independently.</p>
+<p>The rule itself describes what happened to it: the belief of one person, updated by someone who looked at the evidence again.</p>
+<p>Source: <a href="https://en.wikipedia.org/wiki/Bayes%27_theorem">Bayes' theorem, Wikipedia</a>.</p>
+</div></details>
 <h3 id="3-2-discrete-random-variables">3.2 Discrete random variables</h3>
 <p>A <strong>random variable</strong> $X$ turns each outcome into a number, for example the number of heads in three tosses. It is discrete if you can list its values. Its <strong>probability mass function</strong> (pmf) is $p(x)=P(X=x)$, and it is valid when</p>
 <div>$$p(x)\ge0\quad\text{and}\quad\sum_xp(x)=1$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> No value has a negative chance, and together the chances account for everything that can happen.</p></blockquote>
 <h3 id="3-3-integration-in-one-page">3.3 Integration in one page</h3>
 <p>For a continuous variable, sums become areas. The <strong>integral</strong> $\int_a^bf(x)\,dx$ is the area between the curve and the axis from $a$ to $b$ (parts below the axis count as negative).</p>
 <p><strong>How to find it: reverse the derivative.</strong> If $F'(x)=f(x)$, then</p>
 <div>$$\int_a^bf(x)\,dx=F(b)-F(a),\qquad\text{written }\big[F(x)\big]_a^b$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> To find the area under a curve, find a function that grows at exactly that rate, and see how much it grew between the two ends.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$\int_a^b$</td><td>add up everything from $a$ to $b$</td><td>the stretched S is a "sum"</td></tr><tr><td>$f(x)\,dx$</td><td>one thin strip: its height times its tiny width</td><td>an area needs both</td></tr><tr><td>$F$</td><td>a function whose slope is $f$</td><td>it keeps count of the area collected so far</td></tr><tr><td>$F(b)-F(a)$</td><td>the count at the end minus the count at the start</td><td>only the growth in between matters</td></tr></tbody></table></div>
+</div></details>
+<details class="note"><summary>Story: a long S</summary><div class="in">
+<p>Gottfried Wilhelm Leibniz thought of an area as the sum of infinitely many, infinitely thin strips. In 1675 he wrote the first letter of <em>summa</em>, the Latin word for sum, in his private notes. At that time the letter s often had a long form, ſ, and that is the sign we still use.</p>
+<p>So $\int f(x)\,dx$ can be read quite literally: "the <strong>s</strong>um of all the strips with height $f(x)$ and width $dx$". The sign $\sum$ says the same with a Greek S, for things you can count.</p>
+<p>Source: <a href="https://en.wikipedia.org/wiki/Integral_symbol">Integral symbol, Wikipedia</a>.</p>
+</div></details>
+<details class="note"><summary>Why it works</summary><div class="in">
 <p><em>Why:</em> let $A(x)$ be the area up to $x$. Move $x$ by a tiny $h$ and you add a strip of width $h$ and height about $f(x)$. So $A(x+h)-A(x)\approx f(x)h$, which says $A'(x)=f(x)$.</p>
+</div></details>
 <div class="scroll"><table><thead><tr><th>$f(x)$</th><th>$F(x)$</th><th>Check</th></tr></thead><tbody><tr><td>$c$</td><td>$cx$</td><td>derivative of $cx$ is $c$</td></tr><tr><td>$x^n$ ($n\ne-1$)</td><td>$\dfrac{x^{n+1}}{n+1}$</td><td>power rule backwards</td></tr><tr><td>$e^{ax}$ ($a\neq0$)</td><td>$\tfrac1ae^{ax}$</td><td>chain rule backwards</td></tr></tbody></table></div>
 <p>Integrals are linear: $\int(af+bg)=a\int f+b\int g$.</p>
 <p><em>Example:</em> $\displaystyle\int_0^3(x+1)\,dx=\left[\tfrac{x^2}2+x\right]_0^3=4.5+3=7.5$</p>
 <h3 id="3-4-continuous-random-variables">3.4 Continuous random variables</h3>
 <p>$X$ has a <strong>probability density function</strong> (pdf) $f$ when</p>
 <div>$$f(x)\ge0,\qquad\int_{-\infty}^\infty f(x)\,dx=1,\qquad P(a\le X\le b)=\int_a^bf(x)\,dx$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> A density says how tightly the probability is packed at each place. To get a probability, you need a stretch of road and not a single point.</p></blockquote>
 <p>Two things surprise people:</p>
 <ul><li><strong>$P(X=x)=0$ for every single value.</strong> A line has no area. Only intervals have a chance.</li><li><strong>$f(x)$ is not a probability, and it can be larger than 1.</strong> On $[0,\tfrac12]$ the uniform density is 2. Only the <em>area</em> must be 1.</li></ul>
 <h3 id="3-5-mean-expected-value">3.5 Mean (expected value)</h3>
 <div>$$\mu=E[X]=\sum_xx\,p(x)\qquad\text{or}\qquad\int x\,f(x)\,dx$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> The mean is the average you would get after very many tries: every value, weighted by how often it turns up.</p></blockquote>
 <p>For a function of $X$, weight its values the same way: $E[g(X)]=\sum g(x)p(x)$ or $\int g(x)f(x)\,dx$.</p>
 <p><strong>The mean is linear:</strong></p>
 <div>$$E[aX+b]=aE[X]+b,\qquad E[X+Y]=E[X]+E[Y]$$</div>
 <p>The second rule holds always, even when $X$ and $Y$ depend on each other.</p>
 <h3 id="3-6-variance">3.6 Variance</h3>
 <div>$$\mathop{\mathrm{Var}}(X)=E[(X-\mu)^2],\qquad\text{standard deviation }\sigma=\sqrt{\mathop{\mathrm{Var}}(X)}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> The variance is the average squared distance from the mean. The standard deviation takes the root, and tells you in ordinary units how far off a typical value is.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$X-\mu$</td><td>how far this value is from the centre</td><td>can be positive or negative</td></tr><tr><td>$(\,\cdots)^2$</td><td>square it</td><td>otherwise plus and minus would cancel, and the average would be 0</td></tr><tr><td>$E[\,\cdots]$</td><td>average over everything that can happen</td><td>one number for the whole spread</td></tr><tr><td>$\sqrt{\;\;}$</td><td>undo the square at the end</td><td>brings cm² back to cm</td></tr></tbody></table></div>
+</div></details>
 <p><strong>The quick formula.</strong> Expand the square and use linearity:</p>
 <div>$$E[X^2-2\mu X+\mu^2]=E[X^2]-2\mu\cdot\mu+\mu^2\quad\Longrightarrow\quad\boxed{\mathop{\mathrm{Var}}(X)=E[X^2]-\mu^2}\qquad\blacksquare$$</div>
 <p><strong>Shifting and scaling:</strong> $\mathop{\mathrm{Var}}(aX+b)=a^2\mathop{\mathrm{Var}}(X)$. A shift moves everything and changes no spread. A scale is squared.</p>
 <h3 id="3-7-covariance">3.7 Covariance</h3>
 <div>$$\mathop{\mathrm{Cov}}(X,Y)=E[(X-\mu_X)(Y-\mu_Y)]=E[XY]-\mu_X\mu_Y$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Covariance asks: when one is above its average, does the other tend to be above its average too?</p></blockquote>
 <p>Positive: they tend to rise together. Negative: one rises as the other falls. Dividing by both standard deviations gives the <strong>correlation</strong> $\rho$, which always lies between $-1$ and $1$.</p>
 <div>$$\mathop{\mathrm{Var}}(X+Y)=\mathop{\mathrm{Var}}(X)+\mathop{\mathrm{Var}}(Y)+2\mathop{\mathrm{Cov}}(X,Y)$$</div>
 <p><strong>Independent</strong> means $P(X\in A,\,Y\in B)=P(X\in A)P(Y\in B)$ for all choices of $A$ and $B$. Independent variables have covariance 0. <strong>The reverse is false</strong> (problem 7): covariance only sees straight-line relationships.</p>
 <p><strong>The covariance matrix</strong> of a random vector $\mathbf{x}$ collects all the pairs: $\Sigma=E[(\mathbf{x}-\boldsymbol\mu)(\mathbf{x}-\boldsymbol\mu)^T]$. The diagonal holds the variances. For any fixed vector $\mathbf{b}$,</p>
 <div>$$\boxed{\mathop{\mathrm{Var}}(\mathbf{b}^T\mathbf{x})=\mathbf{b}^T\Sigma\mathbf{b}}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Mix several random quantities with weights b. The spread of the mix is found by letting the weights act on the covariance table from both sides: once for each half of the square.</p></blockquote>
 <p>This is the formula that PCA maximises. Because a variance can't be negative, it also proves that every covariance matrix is positive semidefinite.</p>
 <h3 id="3-8-from-data">3.8 From data</h3>
 <p>With $n$ observations, each gets weight $\tfrac1n$:</p>
@@ -72,6 +106,11 @@
 <h3 id="3-9-three-distributions-to-know">3.9 Three distributions to know</h3>
 <div class="scroll"><table><thead><tr><th></th><th>Formula</th><th>Mean</th><th>Variance</th></tr></thead><tbody><tr><td><strong>Bernoulli</strong> (yes/no)</td><td>$P(1)=p,\;P(0)=1-p$</td><td>$p$</td><td>$p(1-p)$</td></tr><tr><td><strong>Uniform</strong> on $[a,b]$</td><td>$f=\tfrac1{b-a}$</td><td>$\tfrac{a+b}2$</td><td>$\tfrac{(b-a)^2}{12}$</td></tr><tr><td><strong>Gaussian</strong> $N(\mu,\sigma^2)$</td><td>$\tfrac1{\sigma\sqrt{2\pi}}e^{-(x-\mu)^2/2\sigma^2}$</td><td>$\mu$</td><td>$\sigma^2$</td></tr></tbody></table></div>
 <p>For a Gaussian, about 68% of the values lie within $1\sigma$ of the mean and about 95% within $2\sigma$.</p>
+<blockquote class="say"><p><strong>Say it:</strong> The Gaussian formula: the further a value is from the mean, counted in standard deviations, the rarer it is, and it gets rare very quickly.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$x-\mu$</td><td>the distance from the centre</td><td>the curve is highest at the centre</td></tr><tr><td>divided by $\sigma$</td><td>measured in standard deviations</td><td>3 cm is far for a watchmaker and nothing for a road builder</td></tr><tr><td>squared, with a minus, in $e^{\cdots}$</td><td>falls off on both sides, and faster and faster</td><td>this makes the bell shape</td></tr><tr><td>$\tfrac1{\sigma\sqrt{2\pi}}$</td><td>a fixed factor</td><td>makes the total area 1</td></tr></tbody></table></div>
+</div></details>
+<div class="live" data-live="bell"></div>
 </details>
 <details class="sec" open><summary><h2 id="4-worked-example">4. Worked example</h2></summary>
 <p>Particles hit a round detector with a radius of 3 cm, evenly spread over its area. Let $X$ be the distance from the centre. Larger rings have more area, so larger distances are more likely: the density is $f(x)=\tfrac29x$ for $0\le x\le3$ and 0 otherwise. Check that it is a valid density. Find the mean and the variance, and say what they mean.</p>
@@ -84,7 +123,7 @@
 <p><strong>Step 4: variance.</strong> $\mathop{\mathrm{Var}}(X)=4.5-2^2=\mathbf{0.5}$, so $\sigma\approx0.71$ cm.</p>
 <p><strong>Step 5: meaning.</strong> On average a particle lands 2 cm from the centre, and a typical one is about 0.7 cm nearer or further. The mean is above the middle of the range (1.5), because there is more room near the rim.</p>
 <p><strong>Extra:</strong> the chance of landing within 2 cm is $\tfrac29\left[\tfrac{x^2}2\right]_0^2=\tfrac49$. That is the ratio of the areas, $2^2/3^2$, as it should be.</p>
-<h3 id="the-same-thing-in-python">The same thing in Python</h3>
+<details class="note"><summary>The same thing in Python</summary><div class="in">
 <pre><code>import numpy as np
 
 # Areas as sums of thin strips: no integration rules needed
@@ -100,6 +139,7 @@ print("total", round(weight.sum(), 4), " mean", round(mean, 4), " variance", rou
 u = np.random.default_rng(0).random(1_000_000)
 sample = 3 * np.sqrt(u)
 print("simulated", sample.mean().round(2), sample.var().round(2))</code></pre>
+</div></details>
 </details>
 <details class="sec" open><summary><h2 id="5-scenarios">5. Scenarios</h2></summary>
 <h3 id="physics-how-fast-is-the-air-around-you">Physics: how fast is the air around you?</h3>
@@ -139,4 +179,4 @@ print("simulated", sample.mean().round(2), sample.var().round(2))</code></pre>
 <ul><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> sections 6.1 to 6.5 (probability, Bayes' rule, mean and covariance, the Gaussian).</li><li><strong>Kreyszig, <em>Advanced Engineering Mathematics</em>:</strong> the chapters on probability and statistics.</li><li><strong>Thomas &amp; Finney, <em>Calculus and Analytic Geometry</em>:</strong> integration as area, and the fundamental theorem.</li><li><strong>Vaswani et al. (2017), "Attention Is All You Need":</strong> the original argument for dividing by $\sqrt{d_k}$.</li></ul>
 </details>
 <nav class="pager"><a href="U07_Limits_Derivatives.html">Previous<br>Unit 7: Limits, continuity and derivatives</a><a href="U08_Gradients_Backprop.html">Next<br>Unit 8: Gradients, the chain rule and backpropagation</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/page.js"></script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/live.js"></script><script src="../assets/page.js"></script></body></html>

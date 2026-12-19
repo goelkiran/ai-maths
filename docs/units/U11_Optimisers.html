@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 11: SGD, momentum, AdaGrad, RMSProp and Adam</title>
 <meta name="description" content="Unit 11: SGD, momentum, AdaGrad, RMSProp and Adam"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../reading.html">How to read maths</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-11-sgd-momentum-adagrad-rmsprop-and-adam">Unit 11: SGD, momentum, AdaGrad, RMSProp and Adam</h1>
 <nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-a-ball-with-memory">The idea: a ball with memory</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
-
+<div class="view"><button type="button" data-notes="open">Open all notes</button><button type="button" data-notes="close">Close all notes</button></div>
 <p><strong>You need first:</strong> <a href="U10_Gradient_Descent_Convexity.html">Unit 10</a>.<br><strong>After this unit you can:</strong> say what problem each optimiser solves, do a step of any of them by hand, and explain what happens in Adam's first step.<br><strong>Time:</strong> about 2 hours with the practice.</p>
 <details class="sec" open><summary><h2 id="1-why-this-exists">1. Why this exists</h2></summary>
 <p>Plain gradient descent has three weaknesses:</p>
@@ -25,36 +25,71 @@
 <p>Roll a heavy ball down the valley. Pushes to the left and right cancel out, because they keep changing sign. Pushes along the valley add up, because they always agree. That is momentum.</p>
 </details>
 <details class="sec" open><summary><h2 id="3-the-maths">3. The maths</h2></summary>
+<details class="note"><summary>Symbols in this unit, and why these letters</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Symbol</th><th>Say</th><th>What it is</th><th>Why this letter</th></tr></thead><tbody><tr><td>$\mathbf{w}$</td><td>"w"</td><td>the weights that are being trained</td><td><strong>w</strong>eights</td></tr><tr><td>$\theta$</td><td>"theta"</td><td>the same thing, for all parameters together</td><td>only habit</td></tr><tr><td>$\mathbf{g}$</td><td>"g"</td><td>the gradient</td><td><strong>g</strong>radient</td></tr><tr><td>$\hat{\mathbf{g}}$</td><td>"g hat"</td><td>an estimate of the gradient from a few examples</td><td>the hat means "estimated" or "corrected"</td></tr><tr><td>$N,\;B$</td><td>"N, B"</td><td>all examples; examples in one batch</td><td><strong>n</strong>umber, <strong>b</strong>atch</td></tr><tr><td>$\alpha$</td><td>"alpha"</td><td>the learning rate</td><td>as in <a href="U10_Gradient_Descent_Convexity.html">Unit 10</a></td></tr><tr><td>$\mathbf{v}$</td><td>"v"</td><td>the velocity: the last move</td><td><strong>v</strong>elocity</td></tr><tr><td>$\beta$</td><td>"beta"</td><td>how much of the velocity survives a step</td><td>the letter after alpha</td></tr><tr><td>$A$</td><td>"A"</td><td>memory of the <em>squared</em> gradients</td><td><strong>a</strong>ccumulated</td></tr><tr><td>$F$</td><td>"F"</td><td>memory of the gradients themselves</td><td>the <strong>f</strong>irst of the two averages (many books write $m$ and $v$)</td></tr><tr><td>$\rho,\;\rho_f$</td><td>"rho, rho f"</td><td>how slowly a memory fades</td><td>only habit (PyTorch: $\beta_2$ and $\beta_1$)</td></tr><tr><td>$\epsilon$</td><td>"epsilon"</td><td>a tiny number against dividing by 0</td><td>the usual letter for something very small</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong> $A$ is a list of numbers here, one for each weight, and not a matrix. $\mathbf{g}^2$ means: square every entry.</p>
+</div></details>
 <p>Write $\mathbf{g}$ for the gradient at the current point, as a column. Squares, roots and divisions below are done <strong>entry by entry</strong>, so each weight gets its own number.</p>
 <h3 id="3-1-stochastic-and-mini-batch-gradient-descent">3.1 Stochastic and mini-batch gradient descent</h3>
 <p>The loss is a sum over examples, $L(\theta)=\sum_{n=1}^NL_n(\theta)$. Instead of all $N$ gradients, use a random batch of $B$ and scale up:</p>
 <div>$$\hat{\mathbf{g}}=\frac NB\sum_{n\in\text{batch}}\nabla L_n$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Don't ask everybody. Ask a few at random and scale up the answer. Any single poll is off, but on average the polls are right.</p></blockquote>
 <ul><li>$B=N$: <strong>batch</strong> gradient descent. $B=1$: <strong>stochastic</strong> (SGD). In between: <strong>mini-batch</strong>.</li><li><strong>It is unbiased:</strong> averaged over all possible batches, $\hat{\mathbf{g}}$ equals the true gradient, because each example is equally likely to be chosen.</li><li><strong>It is noisy:</strong> larger batches have less noise. The variance falls roughly like $1/B$.</li></ul>
 <p>Because of the noise, SGD with a fixed $\alpha$ keeps jittering around the minimum. Letting $\alpha$ decay (Unit 10) calms it down.</p>
 <p>If the loss is written as an <em>average</em> instead of a sum, drop the $N$.</p>
 <h3 id="3-2-momentum">3.2 Momentum</h3>
 <div>$$\mathbf{v}\leftarrow\beta\mathbf{v}-\alpha\mathbf{g},\qquad\mathbf{w}\leftarrow\mathbf{w}+\mathbf{v}\qquad(\mathbf{v}=\mathbf{0}\text{ at first, }0\le\beta&lt;1)$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Keep most of your last move, and add a push downhill. Pushes that agree build up speed. Pushes that keep changing sides cancel.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$\beta\mathbf{v}$</td><td>what is left of the last move</td><td>the memory; $\beta=0$ means no memory at all</td></tr><tr><td>$-\alpha\mathbf{g}$</td><td>a push downhill</td><td>this alone is plain gradient descent</td></tr><tr><td>$\mathbf{w}+\mathbf{v}$</td><td>move by the velocity, not by the slope</td><td>a rolling ball doesn't turn on the spot</td></tr></tbody></table></div>
+</div></details>
+<div class="live" data-live="momentum"></div>
 <p>Unroll it and you see the memory:</p>
 <div>$$\mathbf{v}_t=-\alpha\left(\mathbf{g}_t+\beta\mathbf{g}_{t-1}+\beta^2\mathbf{g}_{t-2}+\dots\right)$$</div>
 <ul><li><strong>Gradient always the same:</strong> the sum tends to $\tfrac1{1-\beta}$. With $\beta=0.9$ the steps become up to <strong>10 times</strong> longer.</li><li><strong>Gradient changing sign every step:</strong> the sum tends to $\tfrac1{1+\beta}$. With $\beta=0.9$ the steps shrink to about <strong>half</strong>.</li></ul>
 <p>That is the picture in two lines. $\beta=0$ gives plain gradient descent.</p>
 <p>The same method is often written with the last move: $\mathbf{x}_{k+1}=\mathbf{x}_k-\alpha\mathbf{g}_k+\beta(\mathbf{x}_k-\mathbf{x}_{k-1})$. The velocity $\mathbf{v}$ simply <em>is</em> the last move.</p>
+<details class="note"><summary>Story: the heavy ball from Moscow</summary><div class="in">
+<p>Boris Polyak, a Soviet mathematician, proposed the method in 1964, long before deep learning. He thought of a heavy ball that rolls through a landscape: its weight carries it over small bumps and along valleys. The method is still called the <em>heavy-ball method</em>. In 1986 Rumelhart, Hinton and Williams used the same idea in their paper on backpropagation, and that is how it came into every deep-learning library.</p>
+<p>Source: <a href="https://en.wikipedia.org/wiki/Stochastic_gradient_descent">Stochastic gradient descent, Wikipedia</a>.</p>
+</div></details>
 <h3 id="3-3-adagrad">3.3 AdaGrad</h3>
 <p>Keep a running total of squared gradients for each weight, and divide by its root:</p>
 <div>$$A\leftarrow A+\mathbf{g}^2,\qquad\mathbf{w}\leftarrow\mathbf{w}-\frac\alpha{\sqrt{A}}\,\mathbf{g}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Every weight keeps a record of how much it has been shaken so far. The more it has been shaken, the more careful its next step.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$A+\mathbf{g}^2$</td><td>add the new shake to the record</td><td>squared, so that left and right count the same</td></tr><tr><td>$\sqrt A$</td><td>the typical total shake, in the units of $\mathbf{g}$</td><td>undoes the square</td></tr><tr><td>$\dfrac{\mathbf{g}}{\sqrt A}$</td><td>this gradient compared with what this weight is used to</td><td>the scale cancels: loud and quiet weights are treated alike</td></tr></tbody></table></div>
+</div></details>
 <p>A small $\epsilon$, about $10^{-8}$, is added to $A$ to avoid dividing by 0.</p>
 <ul><li><strong>The scale of the gradient cancels.</strong> The very first step is $\alpha\mathbf{g}/\sqrt{\mathbf{g}^2}=\alpha\cdot\mathop{\mathrm{sign}}(\mathbf{g})$: every weight moves by exactly $\alpha$, however large or small its gradient.</li><li><strong>The weakness:</strong> $A$ only grows. For a steady gradient the step after $t$ rounds is $\alpha/\sqrt t$, so progress fades away, perhaps before the minimum is reached.</li></ul>
 <h3 id="3-4-rmsprop">3.4 RMSProp</h3>
 <p>Replace the total by a <strong>fading average</strong>:</p>
 <div>$$A\leftarrow\rho A+(1-\rho)\mathbf{g}^2,\qquad\mathbf{w}\leftarrow\mathbf{w}-\frac\alpha{\sqrt{A}}\,\mathbf{g}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> The same, but with a memory that fades. Old shakes are forgotten, so a weight that has calmed down may take larger steps again.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$\rho A$</td><td>most of the old record</td><td>with $\rho=0.9$ it forgets a tenth at every step</td></tr><tr><td>$(1-\rho)\mathbf{g}^2$</td><td>a small part of the news</td><td>the two parts add up to 1, so $A$ stays an <em>average</em></td></tr></tbody></table></div>
+</div></details>
+<details class="note"><summary>Story: a famous method that was never published</summary><div class="in">
+<p>RMSProp is used all over the world, and there is no paper about it. Geoffrey Hinton presented it on a lecture slide in his free online course in 2012, and it is credited to him and his student Tijmen Tieleman. The slide was called "Divide the gradient by a running average of its recent magnitude". For years, researchers who wanted to give a source had to cite a lecture: "Lecture 6.5".</p>
+<p>The slide's title is also the best way to read the formula. The name says the same: divide by the <strong>r</strong>oot of the <strong>m</strong>ean of the <strong>s</strong>quares.</p>
+<p>Source: <a href="https://d2l.ai/chapter_optimization/rmsprop.html">RMSProp, <em>Dive into Deep Learning</em></a>.</p>
+</div></details>
 <p>A gradient from $t$ steps ago counts only $\rho^t$ as much, so $A$ can shrink again and the steps don't die out.</p>
 <p><strong>The weakness:</strong> $A$ starts at 0, so at first it is far too small. On step 1, $A=(1-\rho)\mathbf{g}^2$ and the step is $\dfrac\alpha{\sqrt{1-\rho}}$. With $\rho=0.9$ that is 3.2 times what you asked for.</p>
 <h3 id="3-5-adam">3.5 Adam</h3>
 <p>Use a fading average of the gradient (momentum) <strong>and</strong> of its square (RMSProp), and correct both for starting at 0:</p>
 <div>$$F\leftarrow\rho_fF+(1-\rho_f)\mathbf{g},\qquad A\leftarrow\rho A+(1-\rho)\mathbf{g}^2$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Adam keeps two fading memories for every weight: where has the slope been pointing lately, and how large has it been lately?</p></blockquote>
 <div>$$\mathbf{w}\leftarrow\mathbf{w}-\alpha_t\frac{F}{\sqrt A},\qquad\alpha_t=\alpha\,\frac{\sqrt{1-\rho^t}}{1-\rho_f^t}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Step in the usual direction, divided by the usual size. If a weight always hears the same message, it takes a full step. If the messages contradict each other, it hardly moves.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$F$</td><td>the average direction lately</td><td>cancels to almost 0 if the signs keep changing</td></tr><tr><td>$\sqrt A$</td><td>the average size lately</td><td>never cancels, because of the squares</td></tr><tr><td>$\dfrac F{\sqrt A}$</td><td>how consistent the messages are</td><td>usually between −1 and 1</td></tr><tr><td>$\alpha_t$</td><td>the learning rate, corrected for an empty memory at the start</td><td>tends to $\alpha$ after some time</td></tr></tbody></table></div>
+<p>The name is short for <em>adaptive moment estimation</em>. "Moment" is the statistician's word for averages like $E[g]$ and $E[g^2]$.</p>
+</div></details>
 <p>Usual values: $\rho_f=0.9$, $\rho=0.999$, $\alpha=0.001$. (PyTorch calls the first two $\beta_1$ and $\beta_2$.)</p>
+<details class="note"><summary>Where the correction comes from (proof)</summary><div class="in">
 <p><strong>Where the correction comes from.</strong> For a steady gradient $\mathbf{g}$, after $t$ steps $F=(1-\rho_f^t)\mathbf{g}$ and $A=(1-\rho^t)\mathbf{g}^2$. (Add up the geometric series.) Both are too small by a known factor. Dividing those factors out gives $\hat F=F/(1-\rho_f^t)$ and $\hat A=A/(1-\rho^t)$. The update $\alpha\hat F/\sqrt{\hat A}$ is the formula above. $\blacksquare$</p>
+</div></details>
 <p>As $t$ grows, $\rho^t$ and $\rho_f^t$ tend to 0 and $\alpha_t\to\alpha$: the correction switches itself off.</p>
 <p><strong>First step:</strong> $\hat F=\mathbf{g}$ and $\hat A=\mathbf{g}^2$, so again the step is $\alpha\cdot\mathop{\mathrm{sign}}(\mathbf{g})$.</p>
 </details>
@@ -70,7 +105,7 @@
 <ul><li>$F=0.2$, $A=0.004$, $\;\alpha_1=0.1\cdot\tfrac{\sqrt{0.001}}{0.1}=0.03162$, step $0.03162\cdot\tfrac{0.2}{0.06325}=0.1$, so $w_1=0.9$.</li><li>$g=1.8$, $\;F=0.36$, $A=0.007236$, $\;\alpha_2=0.02353$, step $0.0996$, so $w_2=0.8004$.</li></ul>
 <div class="scroll"><table><thead><tr><th>Method</th><th>$w_1$</th><th>$w_2$</th><th>$w_3$</th><th>What to notice</th></tr></thead><tbody><tr><td>Gradient descent</td><td>0.8000</td><td>0.6400</td><td>0.5120</td><td>step shrinks with the gradient</td></tr><tr><td>Momentum</td><td>0.8000</td><td>0.4600</td><td>0.0620</td><td>speeds up</td></tr><tr><td>AdaGrad</td><td>0.9000</td><td>0.8331</td><td>0.7805</td><td>first step exactly $\alpha$, then fading</td></tr><tr><td>RMSProp</td><td>0.6838</td><td>0.4989</td><td>0.3692</td><td>first step 3.16 times $\alpha$</td></tr><tr><td>Adam</td><td>0.9000</td><td>0.8004</td><td>0.7016</td><td>steps stay close to $\alpha$</td></tr></tbody></table></div>
 <p>This doesn't show which is best. One smooth curve is too easy a test. The differences matter in valleys, with noise, and when weights have very different scales.</p>
-<h3 id="the-same-thing-in-python">The same thing in Python</h3>
+<details class="note"><summary>The same thing in Python</summary><div class="in">
 <pre><code>from math import sqrt
 
 def run(method, w=1.0, a=0.1, steps=3):
@@ -90,21 +125,22 @@ def run(method, w=1.0, a=0.1, steps=3):
 
 for m in ("gd", "momentum", "adagrad", "rmsprop", "adam"):
     print(m, run(m))</code></pre>
+</div></details>
 </details>
 <details class="sec" open><summary><h2 id="5-scenarios">5. Scenarios</h2></summary>
 <h3 id="physics-momentum-is-really-momentum">Physics: momentum is really momentum</h3>
 <p>A ball of mass $m$ rolls on a surface with potential energy $U$, slowed down by drag $\gamma$:</p>
 <div>$$m\,\dot{\mathbf{v}}=-\nabla U-\gamma\mathbf{v}$$</div>
-<p>Take small time steps, and you get exactly the update of 3.2 (problem 10). The learning rate corresponds to $\Delta t^2/m$, and $\beta=1-\gamma\Delta t/m$ says how much speed survives each step. Heavy drag ($\beta$ near 0) is the ball in honey from <a href="U10_Gradient_Descent_Convexity.html">Unit 10</a>. Little drag ($\beta$ near 1) is a ball on ice: fast, but it overshoots.</p>
+<p>Take small time steps, and you get exactly the update of 3.2 (problem 10). The learning rate corresponds to $\Delta t^2/m$, and $\beta=1-\gamma\Delta t/m$ says how much speed survives each step. Heavy drag ($\beta$ near 0) is the ball in thick oil from <a href="U10_Gradient_Descent_Convexity.html">Unit 10</a>. Little drag ($\beta$ near 1) is a ball on ice: fast, but it overshoots.</p>
 <p><strong>Terminal speed.</strong> A falling raindrop stops accelerating when drag balances gravity, $v=mg/\gamma$. In the same way, with a steady gradient the momentum steps stop growing at $\tfrac1{1-\beta}$ times the plain step. For $\beta=0.9$ that is 10 times.</p>
-<h3 id="ai-ml-a-typical-recipe-for-training-a-transformer">AI/ML: a typical recipe for training a transformer</h3>
+<h3 id="ai-ml-typical-settings-for-training-a-transformer">AI/ML: typical settings for training a transformer</h3>
 <div class="scroll"><table><thead><tr><th>Choice</th><th>Typical value</th><th>Which part of this unit</th></tr></thead><tbody><tr><td>Optimiser</td><td>AdamW</td><td>Adam, plus weight decay done separately (problem 11)</td></tr><tr><td>$\rho_f,\;\rho$</td><td>0.9, and 0.95 to 0.999</td><td>memory of about 10 and 20 to 1000 steps</td></tr><tr><td>Warm-up</td><td>learning rate rises from 0 over the first steps</td><td>early averages of $\mathbf{g}^2$ rest on few samples and are noisy</td></tr><tr><td>Decay</td><td>cosine</td><td>large steps early, small steps late</td></tr><tr><td>Clipping</td><td>scale $\mathbf{g}$ down if $\Vert \mathbf{g}\Vert &gt;1$</td><td>protects against cliffs</td></tr></tbody></table></div>
 <p><em>Example:</em> with a peak learning rate of $3\cdot10^{-4}$ and a linear warm-up of 1000 steps, step 100 uses $3\cdot10^{-5}$.</p>
 <p><strong>What it costs.</strong> Adam stores $F$ and $A$ for every weight. A model with 7 billion weights in 32-bit format needs 28 GB for the weights, another 28 GB for the gradients and 56 GB for Adam. The optimiser is the largest item. That is one reason for half-precision training and for LoRA (<a href="U03_Vector_Spaces_Rank.html">Unit 3</a>).</p>
 <h3 id="ai-ml-how-large-should-a-batch-be">AI/ML: how large should a batch be?</h3>
 <p>The noise of the gradient falls like $1/\sqrt B$. Going from 32 to 128 examples costs 4 times as much and only halves the noise. After some point it is better to take more steps. A little noise even helps: it shakes the weights out of saddles and sharp minima.</p>
 <h3 id="where-this-comes-back">Where this comes back</h3>
-<ul><li><strong>Sparse features</strong> such as rare words suit AdaGrad: a weight that is rarely updated keeps a small $A$ and therefore a large step.</li><li><strong>Transformers</strong> (<a href="U15_Transformer_Maths.html">Unit 15</a>) are trained with exactly this recipe.</li></ul>
+<ul><li><strong>Sparse features</strong> such as rare words suit AdaGrad: a weight that is rarely updated keeps a small $A$ and therefore a large step.</li><li><strong>Transformers</strong> (<a href="U15_Transformer_Maths.html">Unit 15</a>) are trained with exactly these settings.</li></ul>
 </details>
 <details class="sec" open><summary><h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2></summary>
 <ol><li>Dividing by $A$ instead of $\sqrt A$.</li><li>Using the old $A$ in the update. Update $A$ first, then use it.</li><li>Sign confusion in momentum. With $\mathbf{v}\leftarrow\beta\mathbf{v}-\alpha\mathbf{g}$ you <strong>add</strong> $\mathbf{v}$. Some books use $\mathbf{v}\leftarrow\beta\mathbf{v}+\alpha\mathbf{g}$ and subtract it.</li><li>Adding the squared gradients of different weights together. Each weight has its own $A$.</li><li>Forgetting the factor $(1-\rho)$ in RMSProp and Adam.</li><li>Starting Adam's counter at $t=0$, which divides by zero. The first step is $t=1$.</li><li>Saying that AdaGrad takes smaller <em>steps</em> for weights with large gradients. The <em>rate</em> $\alpha/\sqrt A$ is smaller, but the step also contains the gradient, and the two cancel (problem 3).</li></ol>
@@ -126,4 +162,4 @@ for m in ("gd", "momentum", "adagrad", "rmsprop", "adam"):
 <ul><li><strong>Aggarwal, <em>Linear Algebra and Optimization for Machine Learning</em>:</strong> momentum, AdaGrad, RMSProp and Adam, with the same view of their weaknesses.</li><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> section 7.1 (momentum and stochastic gradient descent).</li><li><strong>Kingma &amp; Ba (2015), "Adam: A Method for Stochastic Optimization"</strong> and <strong>Loshchilov &amp; Hutter (2019), "Decoupled Weight Decay Regularization"</strong> (AdamW).</li></ul>
 </details>
 <nav class="pager"><a href="U10_Gradient_Descent_Convexity.html">Previous<br>Unit 10: Gradient descent and convexity</a><a href="U12_Constrained_Optimisation.html">Next<br>Unit 12: Constraints, Lagrange multipliers, duality and KKT</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/page.js"></script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/live.js"></script><script src="../assets/page.js"></script></body></html>

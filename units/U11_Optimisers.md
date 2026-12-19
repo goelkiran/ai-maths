@@ -32,6 +32,27 @@ Roll a heavy ball down the valley. Pushes to the left and right cancel out, beca
 
 ## 3. The maths
 
+<details><summary>Symbols in this unit, and why these letters</summary>
+
+| Symbol | Say | What it is | Why this letter |
+|---|---|---|---|
+| $`\mathbf{w}`$ | "w" | the weights that are being trained | **w**eights |
+| $`\theta`$ | "theta" | the same thing, for all parameters together | only habit |
+| $`\mathbf{g}`$ | "g" | the gradient | **g**radient |
+| $`\hat{\mathbf{g}}`$ | "g hat" | an estimate of the gradient from a few examples | the hat means "estimated" or "corrected" |
+| $`N,\;B`$ | "N, B" | all examples; examples in one batch | **n**umber, **b**atch |
+| $`\alpha`$ | "alpha" | the learning rate | as in [Unit 10](U10_Gradient_Descent_Convexity.md) |
+| $`\mathbf{v}`$ | "v" | the velocity: the last move | **v**elocity |
+| $`\beta`$ | "beta" | how much of the velocity survives a step | the letter after alpha |
+| $`A`$ | "A" | memory of the *squared* gradients | **a**ccumulated |
+| $`F`$ | "F" | memory of the gradients themselves | the **f**irst of the two averages (many books write $`m`$ and $`v`$) |
+| $`\rho,\;\rho_f`$ | "rho, rho f" | how slowly a memory fades | only habit (PyTorch: $`\beta_2`$ and $`\beta_1`$) |
+| $`\epsilon`$ | "epsilon" | a tiny number against dividing by 0 | the usual letter for something very small |
+
+**Watch out:** $`A`$ is a list of numbers here, one for each weight, and not a matrix. $`\mathbf{g}^2`$ means: square every entry.
+
+</details>
+
 Write $`\mathbf{g}`$ for the gradient at the current point, as a column. Squares, roots and divisions below are done **entry by entry**, so each weight gets its own number.
 
 ### 3.1 Stochastic and mini-batch gradient descent
@@ -41,6 +62,8 @@ The loss is a sum over examples, $`L(\theta)=\sum_{n=1}^NL_n(\theta)`$. Instead 
 ```math
 \hat{\mathbf{g}}=\frac NB\sum_{n\in\text{batch}}\nabla L_n
 ```
+
+> **Say it:** Don't ask everybody. Ask a few at random and scale up the answer. Any single poll is off, but on average the polls are right.
 
 - $`B=N`$: **batch** gradient descent. $`B=1`$: **stochastic** (SGD). In between: **mini-batch**.
 - **It is unbiased:** averaged over all possible batches, $`\hat{\mathbf{g}}`$ equals the true gradient, because each example is equally likely to be chosen.
@@ -56,6 +79,20 @@ If the loss is written as an *average* instead of a sum, drop the $`N`$.
 \mathbf{v}\leftarrow\beta\mathbf{v}-\alpha\mathbf{g},\qquad\mathbf{w}\leftarrow\mathbf{w}+\mathbf{v}\qquad(\mathbf{v}=\mathbf{0}\text{ at first, }0\le\beta<1)
 ```
 
+> **Say it:** Keep most of your last move, and add a push downhill. Pushes that agree build up speed. Pushes that keep changing sides cancel.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`\beta\mathbf{v}`$ | what is left of the last move | the memory; $`\beta=0`$ means no memory at all |
+| $`-\alpha\mathbf{g}`$ | a push downhill | this alone is plain gradient descent |
+| $`\mathbf{w}+\mathbf{v}`$ | move by the velocity, not by the slope | a rolling ball doesn't turn on the spot |
+
+</details>
+
+<!-- live:momentum -->
+
 Unroll it and you see the memory:
 
 ```math
@@ -69,6 +106,14 @@ That is the picture in two lines. $`\beta=0`$ gives plain gradient descent.
 
 The same method is often written with the last move: $`\mathbf{x}_{k+1}=\mathbf{x}_k-\alpha\mathbf{g}_k+\beta(\mathbf{x}_k-\mathbf{x}_{k-1})`$. The velocity $`\mathbf{v}`$ simply *is* the last move.
 
+<details><summary>Story: the heavy ball from Moscow</summary>
+
+Boris Polyak, a Soviet mathematician, proposed the method in 1964, long before deep learning. He thought of a heavy ball that rolls through a landscape: its weight carries it over small bumps and along valleys. The method is still called the *heavy-ball method*. In 1986 Rumelhart, Hinton and Williams used the same idea in their paper on backpropagation, and that is how it came into every deep-learning library.
+
+Source: [Stochastic gradient descent, Wikipedia](https://en.wikipedia.org/wiki/Stochastic_gradient_descent).
+
+</details>
+
 ### 3.3 AdaGrad
 
 Keep a running total of squared gradients for each weight, and divide by its root:
@@ -76,6 +121,18 @@ Keep a running total of squared gradients for each weight, and divide by its roo
 ```math
 A\leftarrow A+\mathbf{g}^2,\qquad\mathbf{w}\leftarrow\mathbf{w}-\frac\alpha{\sqrt{A}}\,\mathbf{g}
 ```
+
+> **Say it:** Every weight keeps a record of how much it has been shaken so far. The more it has been shaken, the more careful its next step.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`A+\mathbf{g}^2`$ | add the new shake to the record | squared, so that left and right count the same |
+| $`\sqrt A`$ | the typical total shake, in the units of $`\mathbf{g}`$ | undoes the square |
+| $`\dfrac{\mathbf{g}}{\sqrt A}`$ | this gradient compared with what this weight is used to | the scale cancels: loud and quiet weights are treated alike |
+
+</details>
 
 A small $`\epsilon`$, about $`10^{-8}`$, is added to $`A`$ to avoid dividing by 0.
 
@@ -90,6 +147,27 @@ Replace the total by a **fading average**:
 A\leftarrow\rho A+(1-\rho)\mathbf{g}^2,\qquad\mathbf{w}\leftarrow\mathbf{w}-\frac\alpha{\sqrt{A}}\,\mathbf{g}
 ```
 
+> **Say it:** The same, but with a memory that fades. Old shakes are forgotten, so a weight that has calmed down may take larger steps again.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`\rho A`$ | most of the old record | with $`\rho=0.9`$ it forgets a tenth at every step |
+| $`(1-\rho)\mathbf{g}^2`$ | a small part of the news | the two parts add up to 1, so $`A`$ stays an *average* |
+
+</details>
+
+<details><summary>Story: a famous method that was never published</summary>
+
+RMSProp is used all over the world, and there is no paper about it. Geoffrey Hinton presented it on a lecture slide in his free online course in 2012, and it is credited to him and his student Tijmen Tieleman. The slide was called "Divide the gradient by a running average of its recent magnitude". For years, researchers who wanted to give a source had to cite a lecture: "Lecture 6.5".
+
+The slide's title is also the best way to read the formula. The name says the same: divide by the **r**oot of the **m**ean of the **s**quares.
+
+Source: [RMSProp, *Dive into Deep Learning*](https://d2l.ai/chapter_optimization/rmsprop.html).
+
+</details>
+
 A gradient from $`t`$ steps ago counts only $`\rho^t`$ as much, so $`A`$ can shrink again and the steps don't die out.
 
 **The weakness:** $`A`$ starts at 0, so at first it is far too small. On step 1, $`A=(1-\rho)\mathbf{g}^2`$ and the step is $`\dfrac\alpha{\sqrt{1-\rho}}`$. With $`\rho=0.9`$ that is 3.2 times what you asked for.
@@ -102,13 +180,34 @@ Use a fading average of the gradient (momentum) **and** of its square (RMSProp),
 F\leftarrow\rho_fF+(1-\rho_f)\mathbf{g},\qquad A\leftarrow\rho A+(1-\rho)\mathbf{g}^2
 ```
 
+> **Say it:** Adam keeps two fading memories for every weight: where has the slope been pointing lately, and how large has it been lately?
+
 ```math
 \mathbf{w}\leftarrow\mathbf{w}-\alpha_t\frac{F}{\sqrt A},\qquad\alpha_t=\alpha\,\frac{\sqrt{1-\rho^t}}{1-\rho_f^t}
 ```
 
+> **Say it:** Step in the usual direction, divided by the usual size. If a weight always hears the same message, it takes a full step. If the messages contradict each other, it hardly moves.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`F`$ | the average direction lately | cancels to almost 0 if the signs keep changing |
+| $`\sqrt A`$ | the average size lately | never cancels, because of the squares |
+| $`\dfrac F{\sqrt A}`$ | how consistent the messages are | usually between −1 and 1 |
+| $`\alpha_t`$ | the learning rate, corrected for an empty memory at the start | tends to $`\alpha`$ after some time |
+
+The name is short for *adaptive moment estimation*. "Moment" is the statistician's word for averages like $`E[g]`$ and $`E[g^2]`$.
+
+</details>
+
 Usual values: $`\rho_f=0.9`$, $`\rho=0.999`$, $`\alpha=0.001`$. (PyTorch calls the first two $`\beta_1`$ and $`\beta_2`$.)
 
+<details><summary>Where the correction comes from (proof)</summary>
+
 **Where the correction comes from.** For a steady gradient $`\mathbf{g}`$, after $`t`$ steps $`F=(1-\rho_f^t)\mathbf{g}`$ and $`A=(1-\rho^t)\mathbf{g}^2`$. (Add up the geometric series.) Both are too small by a known factor. Dividing those factors out gives $`\hat F=F/(1-\rho_f^t)`$ and $`\hat A=A/(1-\rho^t)`$. The update $`\alpha\hat F/\sqrt{\hat A}`$ is the formula above. $`\blacksquare`$
+
+</details>
 
 As $`t`$ grows, $`\rho^t`$ and $`\rho_f^t`$ tend to 0 and $`\alpha_t\to\alpha`$: the correction switches itself off.
 
@@ -144,7 +243,7 @@ Minimise $`J(w)=w^2`$ from $`w_0=1`$ with $`\alpha=0.1`$. Do two steps of each m
 
 This doesn't show which is best. One smooth curve is too easy a test. The differences matter in valleys, with noise, and when weights have very different scales.
 
-### The same thing in Python
+<details><summary>The same thing in Python</summary>
 
 ```python
 from math import sqrt
@@ -168,6 +267,8 @@ for m in ("gd", "momentum", "adagrad", "rmsprop", "adam"):
     print(m, run(m))
 ```
 
+</details>
+
 ## 5. Scenarios
 
 ### Physics: momentum is really momentum
@@ -178,11 +279,11 @@ A ball of mass $`m`$ rolls on a surface with potential energy $`U`$, slowed down
 m\,\dot{\mathbf{v}}=-\nabla U-\gamma\mathbf{v}
 ```
 
-Take small time steps, and you get exactly the update of 3.2 (problem 10). The learning rate corresponds to $`\Delta t^2/m`$, and $`\beta=1-\gamma\Delta t/m`$ says how much speed survives each step. Heavy drag ($`\beta`$ near 0) is the ball in honey from [Unit 10](U10_Gradient_Descent_Convexity.md). Little drag ($`\beta`$ near 1) is a ball on ice: fast, but it overshoots.
+Take small time steps, and you get exactly the update of 3.2 (problem 10). The learning rate corresponds to $`\Delta t^2/m`$, and $`\beta=1-\gamma\Delta t/m`$ says how much speed survives each step. Heavy drag ($`\beta`$ near 0) is the ball in thick oil from [Unit 10](U10_Gradient_Descent_Convexity.md). Little drag ($`\beta`$ near 1) is a ball on ice: fast, but it overshoots.
 
 **Terminal speed.** A falling raindrop stops accelerating when drag balances gravity, $`v=mg/\gamma`$. In the same way, with a steady gradient the momentum steps stop growing at $`\tfrac1{1-\beta}`$ times the plain step. For $`\beta=0.9`$ that is 10 times.
 
-### AI/ML: a typical recipe for training a transformer
+### AI/ML: typical settings for training a transformer
 
 | Choice | Typical value | Which part of this unit |
 |---|---|---|
@@ -203,7 +304,7 @@ The noise of the gradient falls like $`1/\sqrt B`$. Going from 32 to 128 example
 ### Where this comes back
 
 - **Sparse features** such as rare words suit AdaGrad: a weight that is rarely updated keeps a small $`A`$ and therefore a large step.
-- **Transformers** ([Unit 15](U15_Transformer_Maths.md)) are trained with exactly this recipe.
+- **Transformers** ([Unit 15](U15_Transformer_Maths.md)) are trained with exactly these settings.
 
 ## 6. Mistakes to avoid
 

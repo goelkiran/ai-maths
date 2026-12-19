@@ -20,6 +20,23 @@ Stand on a hillside. One direction is steepest up, the opposite is steepest down
 
 ## 3. The maths
 
+<details><summary>Symbols in this unit, and why these letters</summary>
+
+| Symbol | Say | What it is | Why this letter |
+|---|---|---|---|
+| $`\partial`$ | "partial", or simply "d" | a derivative in which only one input moves | a rounded d, for **d**ifference |
+| $`\nabla f`$ | "the gradient of f", "nabla f", "del f" | all the slopes of $`f`$ in one list | named after a harp (see the story below) |
+| $`\boldsymbol\delta`$ | "delta" | a small step, with a direction | a Greek d, for **d**ifference |
+| $`J`$ | "the Jacobian" | a table of slopes: one row for each output, one column for each input | Carl Gustav **J**acobi |
+| $`\mathbf{f}:\mathbb{R}^n\to\mathbb{R}^m`$ | "f takes n numbers and gives back m numbers" | what goes in and what comes out | the arrow shows the way |
+| $`\theta`$ | "theta" | the weights of a model | only habit for "all the parameters" |
+| $`L`$ | "L" | the loss | **l**oss |
+| $`\mathbf{p},\;\mathbf{y}`$ | "p, y" | what the model says, and the truth | **p**rediction; $`y`$ is the usual output letter |
+
+**Watch out:** $`L`$ was a triangular matrix in [Unit 2](U02_Matrices_Determinants.md). In the physics scenario $`U`$ is an energy, and $`V`$ a voltage. And $`\mathbf{f}_i`$ is layer $`i`$ of a network, not a partial derivative.
+
+</details>
+
 ### 3.1 Partial derivatives and the gradient
 
 For $`f(x_1,\dots,x_n)`$, the **partial derivative** $`\dfrac{\partial f}{\partial x_i}`$ is the ordinary derivative in $`x_i`$ with every other variable held constant. Collect them all:
@@ -27,6 +44,28 @@ For $`f(x_1,\dots,x_n)`$, the **partial derivative** $`\dfrac{\partial f}{\parti
 ```math
 \nabla_{\mathbf{x}}f=\frac{df}{d\mathbf{x}}=\begin{bmatrix}\dfrac{\partial f}{\partial x_1}&\cdots&\dfrac{\partial f}{\partial x_n}\end{bmatrix}\in\mathbb{R}^{1\times n}
 ```
+
+> **Say it:** For each input, ask: if I nudge only this one, how fast does the output change? The gradient is the list of all the answers.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`\dfrac{\partial f}{\partial x_i}`$ | nudge $`x_i`$ and hold everything else still | the curly $`\partial`$ warns you that there are other inputs |
+| $`[\;\cdots\;]`$ | all these slopes side by side | together they form an arrow |
+| $`\in\mathbb{R}^{1\times n}`$ | one row, $`n`$ entries | one slope for each input |
+
+</details>
+
+<details><summary>Story: the harp in the formula</summary>
+
+The sign ∇ is an upside-down Greek Delta. It had no good name until 1870, when the scholar William Robertson Smith, in a letter to the physicist Peter Guthrie Tait, suggested *nabla*. That is the Greek word for an ancient harp of about this shape. Tait and James Clerk Maxwell loved the joke and used it in their letters for years. Maxwell even dedicated a comic poem to the "Chief Musician upon Nabla", meaning Tait.
+
+Maxwell was shy of using the word in serious papers, but it survived. Think of a harp: many strings side by side, one for each input, and every string with its own tension.
+
+Source: [Nabla symbol, Wikipedia](https://en.wikipedia.org/wiki/Nabla_symbol).
+
+</details>
 
 > **Row or column?** This unit writes the gradient as a **row**, because then the chain rule is plain matrix multiplication. Many books, and PyTorch, store it in the same shape as $`\mathbf{x}`$, a column. Both are correct; one is the transpose of the other. Always write down the shape, so that nobody has to guess.
 
@@ -40,6 +79,10 @@ Take a small step $`\boldsymbol\delta`$. The changes add up:
 f(\mathbf{x}+\boldsymbol\delta)\approx f(\mathbf{x})+\nabla f\,\boldsymbol\delta
 ```
 
+> **Say it:** For a small step, the change of f is the agreement between your step and the gradient. Walk along with it and you climb most. Walk against it and you fall most. Walk across it and nothing changes.
+
+<!-- live:gradient -->
+
 By Cauchy–Schwarz (Unit 4), $`\nabla f\,\boldsymbol\delta`$ is at most $`\Vert \nabla f\Vert \Vert \boldsymbol\delta\Vert `$, and it reaches that exactly when $`\boldsymbol\delta`$ points along the gradient. Along the opposite direction the decrease is largest. At a right angle to the gradient the change is 0, so you are moving along a contour. $`\blacksquare`$
 
 ### 3.3 Jacobian: many outputs
@@ -50,6 +93,8 @@ If $`\mathbf{f}:\mathbb{R}^n\to\mathbb{R}^m`$ has several outputs, give each out
 J=\frac{d\mathbf{f}}{d\mathbf{x}}=\begin{bmatrix}\dfrac{\partial f_1}{\partial x_1}&\cdots&\dfrac{\partial f_1}{\partial x_n}\\\vdots&&\vdots\\\dfrac{\partial f_m}{\partial x_1}&\cdots&\dfrac{\partial f_m}{\partial x_n}\end{bmatrix}\in\mathbb{R}^{m\times n}
 ```
 
+> **Say it:** The Jacobian answers every question of the form "if I nudge input j, what happens to output i?" in one table.
+
 **Shape rule: outputs × inputs.** A gradient is the case $`m=1`$. For $`\mathbf{f}(\mathbf{x})=A\mathbf{x}`$ the Jacobian is simply $`A`$, because $`\partial f_i/\partial x_j=A_{ij}`$.
 
 ### 3.4 The chain rule with several variables
@@ -59,6 +104,19 @@ If $`f`$ depends on $`x_1,x_2`$ and each of those depends on $`t`$, then $`t`$ r
 ```math
 \frac{df}{dt}=\frac{\partial f}{\partial x_1}\frac{dx_1}{dt}+\frac{\partial f}{\partial x_2}\frac{dx_2}{dt}
 ```
+
+> **Say it:** A change in t reaches f along two roads. Along each road the rates multiply. At the end, the roads add up.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`\dfrac{dx_1}{dt}`$ | how fast $`t`$ moves $`x_1`$ | the first part of road 1 |
+| $`\dfrac{\partial f}{\partial x_1}`$ | how fast $`x_1`$ moves $`f`$ | the second part of road 1 |
+| the product | the effect along the whole road | gears in a row: rates multiply |
+| the sum | both roads together | both effects arrive at the same time |
+
+</details>
 
 In matrix form this is a product of Jacobians:
 
@@ -89,6 +147,8 @@ In the last two, the answer has the same shape as $`X`$.
 
 If $`K`$ is $`p\times p`$ and $`B`$ is $`m\times n`$, then $`\dfrac{\partial K}{\partial B}`$ needs one number for **each entry of $`K`$ and each entry of $`B`$**. So it has four indices and shape $`(p\times p)\times(m\times n)`$. It can't be a single ordinary matrix.
 
+<details><summary>The entry-by-entry method, with an example</summary>
+
 The reliable method is to do it entry by entry. For $`K=BB^T`$:
 
 ```math
@@ -101,6 +161,8 @@ For $`K=A^TA`$ it is the same with **columns** in place of rows.
 
 **Reshaping.** Software flattens $`K`$ into a vector of $`p^2`$ numbers and $`B`$ into a vector of $`mn`$ numbers. The four-index object then becomes an ordinary $`p^2\times mn`$ Jacobian, and the chain rule is ordinary matrix multiplication again.
 
+</details>
+
 ### 3.7 Backpropagation
 
 Break a formula into small steps, each with an easy derivative. Then:
@@ -111,6 +173,28 @@ Break a formula into small steps, each with an easy derivative. Then:
 ```math
 \frac{\partial f}{\partial x_i}=\sum_{\text{every }x_j\text{ that uses }x_i}\frac{\partial f}{\partial x_j}\,\frac{\partial x_j}{\partial x_i}
 ```
+
+> **Say it:** How much am I to blame for the final error? Ask everybody who used my value how much *they* are to blame, multiply by how strongly I influenced each of them, and add it all up.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| every $`x_j`$ that uses $`x_i`$ | all the places my value went to | each of them is a road to the result |
+| $`\dfrac{\partial f}{\partial x_j}`$ | their share of the blame | already known, because we walk backwards |
+| $`\dfrac{\partial x_j}{\partial x_i}`$ | how strongly I influenced them | an easy local derivative |
+
+</details>
+
+<details><summary>Story: invented more than once</summary>
+
+The backward trick was found more than once, by people who were looking at different things. In 1970 the Finnish student Seppo Linnainmaa described it in his master's thesis, for long calculations in general. Neural networks weren't mentioned. In the 1980s David Rumelhart found the idea independently for networks, and the paper with Geoffrey Hinton and Ronald Williams in 1986 made it famous.
+
+A good way to remember what it does: it is bookkeeping for errors, run from the last line of the account to the first.
+
+Sources: [Backpropagation, Wikipedia](https://en.wikipedia.org/wiki/Backpropagation); [Seppo Linnainmaa, Wikipedia](https://en.wikipedia.org/wiki/Seppo_Linnainmaa).
+
+</details>
 
 That is 3.4 again: multiply along a route, add over the routes.
 
@@ -123,6 +207,8 @@ For a network with layers $`\mathbf{f}_i`$ and loss $`L`$, the same idea reads
 ```
 
 and everything except the last factor was already computed for the later layers.
+
+> **Say it:** To see what a weight in an early layer did to the loss, follow its effect through every later layer and multiply the effects.
 
 ## 4. Worked example
 
@@ -152,7 +238,7 @@ f(x)=\left(x^2+e^{-x^2}\right)^2+\ln\left(x^2+e^{-x^2}\right).
 
 **In symbols:** $`f'(x)=2x\,(1-e^{-x^2})\left(2c+\dfrac1c\right)`$ with $`c=x^2+e^{-x^2}`$.
 
-### The same thing in Python
+<details><summary>The same thing in Python</summary>
 
 ```python
 import math
@@ -170,6 +256,8 @@ h = 1e-6
 check = (f_and_slope(1 + h)[0] - f_and_slope(1 - h)[0]) / (2 * h)
 print(round(f, 4), round(g, 4), round(check, 4))           # 2.1844 4.3829 4.3829
 ```
+
+</details>
 
 ## 5. Scenarios
 

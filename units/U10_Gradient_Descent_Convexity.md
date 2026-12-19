@@ -20,11 +20,54 @@ The steepest direction *here* is not the direction *to the minimum*, unless the 
 
 ## 3. The maths
 
+<details><summary>Symbols in this unit, and why these letters</summary>
+
+| Symbol | Say | What it is | Why this letter |
+|---|---|---|---|
+| $`\mathbf{x}_k`$ | "x k" | where you are after $`k`$ steps | the small number counts the steps, it isn't an entry |
+| $`\alpha`$ | "alpha" | the learning rate: how far you go for a given slope | only habit; many books write $`\eta`$ ("eta") |
+| $`\mathbf{g}`$ | "g" | the gradient at the current point, as a column | **g**radient |
+| $`\lambda_{\max},\;\lambda_{\min}`$ | "the largest, the smallest eigenvalue" | the steepest and the flattest curvature of the bowl | $`\lambda`$ as in [Unit 5](U05_Eigenvalues.md) |
+| $`\kappa`$ | "kappa" | how stretched the bowl is | a Greek k; the usual letter for a **c**ondition number |
+| $`H(\alpha)`$ | "H of alpha" | the height of $`f`$ along the downhill line | only habit |
+| $`\theta`$ | "theta" | a number between 0 and 1 that slides along a segment | Greek, to keep it apart from the points |
+| $`\leftarrow`$ | "becomes" | replace the old value by the new one | as in a computer program |
+| $`\dot{\mathbf{x}}`$ | "x dot" | speed: how fast $`\mathbf{x}`$ changes in time | Newton's dot for changes in time |
+
+**Watch out:** $`H(\alpha)`$ is an ordinary function here. $`H`$ without brackets, in the table of 3.5, is the Hessian matrix of [Unit 9](U09_Taylor_Hessian.md).
+
+</details>
+
 ### 3.1 The update
 
 ```math
 \boxed{\;\mathbf{x}_{k+1}=\mathbf{x}_k-\alpha_k\,\nabla f(\mathbf{x}_k)^T\;}
 ```
+
+> **Say it:** Feel which way is uphill, take a step the other way, and repeat. Steep ground gives long steps, flat ground short ones.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`\mathbf{x}_k`$ | where you are now | every step starts from here |
+| $`\nabla f(\mathbf{x}_k)`$ | the direction that climbs fastest from here | it must be computed again after every step |
+| the minus sign | go the other way | we want to go down |
+| $`\alpha_k`$ | how far to trust this slope | it is only correct close to where you stand |
+
+</details>
+
+<!-- live:descent -->
+
+<details><summary>Story: a method for finding orbits</summary>
+
+Gradient descent is about a hundred years older than the electronic computer. Augustin-Louis Cauchy described it in October 1847, in a note of three pages. He wanted to find the orbit of a heavenly body from its equations, with six unknowns. Eliminating the unknowns one by one led to hopeless formulas. So he turned the problem around: make one quantity that is zero only at the solution, and let it decrease step by step.
+
+He didn't give a real proof that it always works, and only said that the values would get smaller and smaller. Today the same loop runs with billions of unknowns instead of six.
+
+Source: [Lemaréchal (2012), *Cauchy and the Gradient Method*](https://ems.press/content/book-chapter-files/27368?nt=1).
+
+</details>
 
 $`\alpha>0`$ is the **step size** or **learning rate**. (Other common letters are $`\eta`$ and $`\gamma`$.) It works because, by first-order Taylor, $`f(\mathbf{x}-\alpha\nabla f^T)\approx f(\mathbf{x})-\alpha\Vert \nabla f\Vert ^2`$, which is lower as long as $`\alpha`$ is small enough for the approximation to hold.
 
@@ -39,6 +82,8 @@ Take the simplest curve, $`f(x)=\tfrac12\lambda x^2`$ with $`\lambda>0`$. Then $
 | between 1 and 2 | between $`-1`$ and 0 | jumps from side to side, but gets there |
 | more than 2 | below $`-1`$ | **diverges** |
 
+> **Say it:** Each step multiplies your distance from the goal by the same number. If that number is between −1 and 1, you arrive. If it is outside, you are thrown further away every time.
+
 For $`f=\tfrac12\mathbf{x}^TA\mathbf{x}+\mathbf{b}^T\mathbf{x}`$ with $`A`$ symmetric positive definite, the same thing happens separately along each eigenvector of $`A`$. So the **largest** eigenvalue sets the limit:
 
 ```math
@@ -46,6 +91,8 @@ For $`f=\tfrac12\mathbf{x}^TA\mathbf{x}+\mathbf{b}^T\mathbf{x}`$ with $`A`$ symm
 ```
 
 while the **smallest** eigenvalue decides how slow it is. Their ratio $`\kappa=\lambda_{\max}/\lambda_{\min}`$ is the **condition number**. Large $`\kappa`$ means a stretched bowl and a slow zigzag.
+
+> **Say it:** The steepest direction decides how bold you may be. The flattest direction decides how long you have to wait.
 
 **Feature scaling** attacks exactly this. If one feature runs from 0 to 100 and another from 0 to 1, the bowl is badly stretched. Subtract the mean and divide by the standard deviation, and it becomes rounder.
 
@@ -62,6 +109,8 @@ For the quadratic above this gives
 ```math
 \alpha=\frac{\mathbf{g}^T\mathbf{g}}{\mathbf{g}^TA\mathbf{g}}
 ```
+
+> **Say it:** The best step is slope divided by curvature: go far where the ground hardly bends, and carefully where it bends sharply.
 
 **Why.** $`H'(\alpha)=-\nabla f(\mathbf{x}-\alpha\mathbf{g})\,\mathbf{g}=-(\mathbf{g}-\alpha A\mathbf{g})^T\mathbf{g}`$. Set it to 0. $`\blacksquare`$
 
@@ -90,6 +139,8 @@ A function on a convex set is **convex** if its graph never rises above its chor
 | Chord | $`f(\theta\mathbf{x}+(1-\theta)\mathbf{y})\le\theta f(\mathbf{x})+(1-\theta)f(\mathbf{y})`$ | nothing |
 | Tangent | $`f(\mathbf{y})\ge f(\mathbf{x})+\nabla f(\mathbf{x})(\mathbf{y}-\mathbf{x})`$ for all $`\mathbf{x},\mathbf{y}`$ | one derivative |
 | Curvature | $`f''\ge0`$ everywhere, or $`H`$ positive semi-definite everywhere | two derivatives |
+
+> **Say it:** A function is convex if a string pulled tight between two points of its graph never dips below the graph. Or: lay a ruler against it anywhere, and the whole graph stays above the ruler. Or: it never bends downwards.
 
 For a formula you can differentiate twice, use the **curvature** test. For norms and abstract proofs, use the **chord** test. $`f`$ is **concave** if $`-f`$ is convex.
 
@@ -134,7 +185,7 @@ $`f`$ drops from 10 to $`\tfrac12(5.76+1.44)=3.6`$.
 
 **What a fixed step would do:** $`\lambda_{\max}=4`$, so any fixed $`\alpha\ge\tfrac12`$ fails to converge.
 
-### The same thing in NumPy
+<details><summary>The same thing in NumPy</summary>
 
 ```python
 import numpy as np
@@ -157,11 +208,13 @@ for a in (0.1, 0.48, 0.52):                 # fixed steps, limit is 1/2
     print(a, f"{f(x):.1e}")                 # small, small, huge
 ```
 
+</details>
+
 ## 5. Scenarios
 
-### Physics: a ball in honey
+### Physics: a ball in thick oil
 
-Drop a ball into a bowl of honey. Friction is so strong that inertia plays no part, and the speed is simply proportional to the force: $`\gamma\,\dot{\mathbf{x}}=-\nabla U`$. To simulate it, take small time steps $`\Delta t`$:
+Drop a steel ball into a bowl filled with thick machine oil. Friction is so strong that inertia plays no part, and the speed is simply proportional to the force: $`\gamma\,\dot{\mathbf{x}}=-\nabla U`$. To simulate it, take small time steps $`\Delta t`$:
 
 ```math
 \mathbf{x}_{k+1}=\mathbf{x}_k-\frac{\Delta t}{\gamma}\,\nabla U(\mathbf{x}_k)
@@ -171,7 +224,7 @@ That *is* gradient descent, with learning rate $`\alpha=\Delta t/\gamma`$. So ev
 
 - **Too large a learning rate** is too large a time step. The ball jumps across the bowl, lands higher on the other side, and the simulation "explodes". Game programmers know this from stiff springs.
 - **The stiffest direction sets the limit.** With $`U=\tfrac12\lambda x^2`$, the limit is $`\alpha<2/\lambda`$.
-- **The softest direction sets the waiting time.** The ball creeps along it as $`e^{-\lambda t/\gamma}`$, like coffee cooling ([Unit 7](U07_Limits_Derivatives.md)).
+- **The softest direction sets the waiting time.** The ball creeps along it as $`e^{-\lambda t/\gamma}`$, like a processor cooling down ([Unit 7](U07_Limits_Derivatives.md)).
 
 ### AI/ML: one step of logistic regression
 

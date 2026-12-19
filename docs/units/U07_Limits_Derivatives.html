@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 7: Limits, continuity and derivatives</title>
 <meta name="description" content="Unit 7: Limits, continuity and derivatives"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../reading.html">How to read maths</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-7-limits-continuity-and-derivatives">Unit 7: Limits, continuity and derivatives</h1>
 <nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-zoom-in-until-the-curve-looks-straight">The idea: zoom in until the curve looks straight</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-examples">Worked examples</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
-
+<div class="view"><button type="button" data-notes="open">Open all notes</button><button type="button" data-notes="close">Close all notes</button></div>
 <p><strong>You need first:</strong> ordinary school algebra, and the graphs of $x^2$, $e^x$, $\ln x$ and $\sin x$.<br><strong>After this unit you can:</strong> evaluate limits, test continuity and differentiability at a join, and differentiate any formula built from standard pieces.<br><strong>Time:</strong> about 2 hours with the practice.</p>
 <details class="sec" open><summary><h2 id="1-why-this-exists">1. Why this exists</h2></summary>
 <p>Training a model means changing its weights to make the error smaller. To do that you must know, for each weight: <em>if I nudge this a little, does the error go up or down, and how fast?</em> The derivative is the answer to that question.</p>
@@ -22,22 +22,39 @@
 <figcaption>As Q slides towards P, the dashed chord turns into the tangent. Its slope approaches 2.</figcaption></figure>
 <p>For $f(x)=x^2$ at $x=1$, the slope of the chord over a step $h$ is</p>
 <div>$$\frac{(1+h)^2-1^2}{h}=\frac{2h+h^2}{h}=2+h.$$</div>
+<div class="live" data-live="chord"></div>
 <p>You can't put $h=0$ into the fraction, because that is $0/0$. But you can see where $2+h$ is heading: to 2. That "where is it heading" is the limit.</p>
 </details>
 <details class="sec" open><summary><h2 id="3-the-maths">3. The maths</h2></summary>
+<details class="note"><summary>Symbols in this unit, and why these letters</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Symbol</th><th>Say</th><th>What it is</th><th>Why this letter</th></tr></thead><tbody><tr><td>$\lim_{x\to c}$</td><td>"the limit as x goes to c"</td><td>where a value is heading</td><td><strong>lim</strong>it</td></tr><tr><td>$x\to c^-,\;c^+$</td><td>"from the left, from the right"</td><td>coming from smaller or from larger numbers</td><td>minus is the smaller side</td></tr><tr><td>$h$</td><td>"h"</td><td>a small step</td><td>only habit; many books write $\Delta x$</td></tr><tr><td>$f'(x)$</td><td>"f prime of x"</td><td>the slope of $f$ at $x$</td><td>the prime says "derived from $f$"</td></tr><tr><td>$\dfrac{df}{dx}$</td><td>"d f by d x"</td><td>the same slope</td><td>Leibniz: $d$ for a tiny <strong>d</strong>ifference</td></tr><tr><td>$e$</td><td>"e"</td><td>the number 2.718…</td><td>Euler's letter for it</td></tr><tr><td>$\ln$</td><td>"log"</td><td>the natural logarithm</td><td>Latin <em>logarithmus naturalis</em></td></tr><tr><td>$\sigma(x)$</td><td>"sigma of x", "the sigmoid"</td><td>an S-shaped curve from 0 to 1</td><td>a Greek s, for <strong>s</strong>igmoid, "S-shaped"</td></tr><tr><td>$\infty$</td><td>"infinity"</td><td>without end</td><td>not a number, only a direction</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong> $\sigma$ is the sigmoid function here. In <a href="U06_SVD.html">Unit 6</a> it is a singular value, and in <a href="P01_Probability_Basics.html">Unit P1</a> a standard deviation. If there are brackets behind it, $\sigma(x)$, it is usually the sigmoid.</p>
+</div></details>
 <h3 id="3-1-limit">3.1 Limit</h3>
 <p>$\lim_{x\to c}f(x)=L$ means: $f(x)$ gets as close to $L$ as you like when $x$ is close enough to $c$, <strong>but not equal to $c$</strong>.</p>
+<blockquote class="say"><p><strong>Say it:</strong> The limit is where the function is heading. Whether it ever arrives there is a different question.</p></blockquote>
 <ul><li>The value $f(c)$ plays <strong>no part</strong>. It may be different, or not exist at all.</li><li>The limit exists only if both sides agree: $\lim_{x\to c^-}f(x)=\lim_{x\to c^+}f(x)$.</li><li>$f$ must be defined at points arbitrarily close to $c$, otherwise there is nothing to approach with.</li></ul>
 <p>When you get $0/0$: simplify first (factor and cancel), then substitute.</p>
 <h3 id="3-2-continuity">3.2 Continuity</h3>
+<blockquote class="say"><p><strong>Say it:</strong> Continuous means no surprise: the function arrives exactly where it was heading.</p></blockquote>
 <p>$f$ is <strong>continuous</strong> at $c$ if $\lim_{x\to c}f(x)=f(c)$. That is three checks in one:</p>
 <ol><li>$f(c)$ is defined;</li><li>the limit exists (left = right);</li><li>the two are equal.</li></ol>
 <div class="scroll"><table><thead><tr><th>Function near 0</th><th>Limit at 0</th><th>Value at 0</th><th>Continuous?</th></tr></thead><tbody><tr><td>1 for $x\le0$, 2 for $x&gt;0$</td><td>none: 1 and 2 disagree</td><td>1</td><td>no</td></tr><tr><td>1 for $x\neq0$, 2 at $x=0$</td><td>1</td><td>2</td><td>no</td></tr><tr><td>$\lvert x\rvert$</td><td>0</td><td>0</td><td>yes</td></tr></tbody></table></div>
 <h3 id="3-3-derivative">3.3 Derivative</h3>
 <div>$$f'(x)=\lim_{h\to0}\frac{f(x+h)-f(x)}{h}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> The derivative is the slope you see when you zoom in until the curve looks straight. How much does the output move, compared with a tiny move of the input?</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$f(x+h)-f(x)$</td><td>how much the output changed</td><td>the rise</td></tr><tr><td>$h$ underneath</td><td>how much you moved the input</td><td>the run; the fraction is "rise over run"</td></tr><tr><td>$\lim_{h\to0}$</td><td>make the step smaller and smaller, and see where the fraction is heading</td><td>so that the slope belongs to one point and not to a stretch</td></tr></tbody></table></div>
+</div></details>
+<details class="note"><summary>Story: ghosts of departed quantities</summary><div class="in">
+<p>Calculus worked for about 150 years before anybody could explain properly why. Leibniz wrote $d$ for a tiny <em>differentia</em>, a difference. These differences were treated as non-zero when people divided by them, and as zero when they wanted to get rid of them. In 1734 the philosopher George Berkeley made fun of that. What are these vanishing increments? "May we not call them the ghosts of departed quantities?"</p>
+<p>He had a point. The answer was the <em>limit</em>, made precise in the 19th century: $h$ is never 0, you only ask where the fraction is heading. The words "but not equal to $c$" in 3.1 are the reply to Berkeley.</p>
+<p>Sources: <a href="https://en.wikipedia.org/wiki/The_Analyst">The Analyst</a> and <a href="https://en.wikipedia.org/wiki/Leibniz%27s_notation">Leibniz's notation</a>, Wikipedia.</p>
+</div></details>
 <p>It is the slope of the tangent, and the rate at which $f$ changes. Other ways to write it: $\dfrac{df}{dx}$, $\dfrac{d}{dx}f(x)$.</p>
 <p>For small $h$ this gives the most useful approximation in machine learning:</p>
 <div>$$f(x+h)\approx f(x)+f'(x)\,h$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> New value ≈ old value + slope × step. If you know where you are and how steep it is, you can guess what comes next.</p></blockquote>
 <p><strong>Differentiable implies continuous.</strong> $f(x+h)-f(x)=\dfrac{f(x+h)-f(x)}h\cdot h\to f'(x)\cdot0=0$. $\blacksquare$</p>
 <p><strong>The reverse is false.</strong> $|x|$ is continuous at 0, but its slope is $-1$ on the left and $+1$ on the right, so there is no derivative there. ReLU has the same kind of corner.</p>
 <h3 id="3-4-derivatives-to-know-by-heart">3.4 Derivatives to know by heart</h3>
@@ -45,9 +62,13 @@
 <p><strong>Why $(x^n)'=nx^{n-1}$.</strong> Expand: $(x+h)^n=x^n+nx^{n-1}h+(\text{terms with }h^2\text{ or higher})$. Subtract $x^n$, divide by $h$, and let $h\to0$. Only $nx^{n-1}$ is left. $\blacksquare$</p>
 <h3 id="3-5-the-rules">3.5 The rules</h3>
 <div class="scroll"><table><thead><tr><th>Rule</th><th>Formula</th></tr></thead><tbody><tr><td>Sum, constant</td><td>$(af+bg)'=af'+bg'$</td></tr><tr><td>Product</td><td>$(fg)'=f'g+fg'$</td></tr><tr><td>Quotient</td><td>$\left(\dfrac fg\right)'=\dfrac{f'g-fg'}{g^2}$</td></tr><tr><td><strong>Chain</strong></td><td>$\big(g(f(x))\big)'=g'(f(x))\cdot f'(x)$</td></tr></tbody></table></div>
+<blockquote class="say"><p><strong>Say it:</strong> Product rule: two things change at the same time. Count the change of the first while the second stands still, then the other way round, and add.</p></blockquote>
+<blockquote class="say"><p><strong>Say it:</strong> Chain rule: one gear drives the next. If the first turns the second 3 times as fast, and the second turns the third 2 times as fast, then the third turns 6 times as fast. Rates multiply.</p></blockquote>
+<details class="note"><summary>Why the product rule holds (proof)</summary><div class="in">
 <p><strong>Why the product rule.</strong> Add and subtract $f(x)g(x+h)$ in the top line:</p>
 <div>$$\frac{f(x+h)g(x+h)-f(x)g(x)}h=\frac{f(x+h)-f(x)}h\,g(x+h)+f(x)\,\frac{g(x+h)-g(x)}h$$</div>
 <p>As $h\to0$, the right side becomes $f'g+fg'$. $\blacksquare$</p>
+</div></details>
 <p><strong>Why the chain rule.</strong> A step $h$ in $x$ moves $f$ by about $f'(x)h$. That in turn moves $g$ by about $g'(f(x))\cdot f'(x)h$. The rates multiply. (This is the idea, not a full proof.)</p>
 <p>The chain rule matters most, because a neural network is functions inside functions. Work <strong>from the outside in</strong>, and keep the inside unchanged until you reach it:</p>
 <div>$$\frac{d}{dx}\sin^2(3x+2)=\underbrace{2\sin(3x+2)}_{\text{square}}\cdot\underbrace{\cos(3x+2)}_{\text{sine}}\cdot\underbrace{3}_{\text{inside}}$$</div>
@@ -64,8 +85,14 @@
 <div>$$\sigma'(x)=-(1+e^{-x})^{-2}\cdot(-e^{-x})=\frac{e^{-x}}{(1+e^{-x})^2}$$</div>
 <p>Now split it into two factors: $\dfrac1{1+e^{-x}}\cdot\dfrac{e^{-x}}{1+e^{-x}}$. The second is $1-\sigma(x)$. So</p>
 <div>$$\boxed{\;\sigma'(x)=\sigma(x)\,\big(1-\sigma(x)\big)\;}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> The sigmoid changes fastest when it is undecided, at one half. The surer it is, in either direction, the less it moves.</p></blockquote>
+<details class="note"><summary>Story: a curve for counting people</summary><div class="in">
+<p>The sigmoid is much older than neural networks. The Belgian mathematician Pierre François Verhulst found it around 1838, when he asked how a population grows if there isn't room for everybody: fast at first, then slower, and finally hardly at all. He called the curve <em>logistic</em>, without explaining the name.</p>
+<p>That is where <em>logistic regression</em> has its name from. It has nothing to do with transport. And the formula $\sigma(1-\sigma)$ is Verhulst's idea exactly: growth = (how many there are) × (how much room is left).</p>
+<p>Source: <a href="https://en.wikipedia.org/wiki/Logistic_function">Logistic function, Wikipedia</a>.</p>
+</div></details>
 <p><strong>What this tells you:</strong> the largest possible slope is $\tfrac14$, at $x=0$. Pass a gradient back through ten sigmoids and it can shrink by a factor of $4^{10}$, about a million. That is the vanishing-gradient problem in one line.</p>
-<h3 id="the-same-thing-in-python">The same thing in Python</h3>
+<details class="note"><summary>The same thing in Python</summary><div class="in">
 <p>The last line of checking in any gradient code is to compare with a tiny step:</p>
 <pre><code>import math
 
@@ -76,13 +103,14 @@ sig = lambda x: 1 / (1 + math.exp(-x))
 print(round(slope(sig, 0), 6), sig(0) * (1 - sig(0)))            # 0.25 0.25
 print(round(slope(lambda x: 1 / x, 2), 6))                       # -0.25
 print([round(((1 + h)**2 - 1) / h, 4) for h in (1.5, 0.1, 0.01)])  # [3.5, 2.1, 2.01]</code></pre>
+</div></details>
 </details>
 <details class="sec" open><summary><h2 id="5-scenarios">5. Scenarios</h2></summary>
 <h3 id="physics-position-speed-cooling">Physics: position, speed, cooling</h3>
 <p>A stone falls $s(t)=4.9t^2$ metres in $t$ seconds. How fast is it at $t=2$?</p>
 <div>$$s'(t)=9.8t,\qquad s'(2)=19.6\text{ m/s}$$</div>
 <p>The average speed from 2 s to 2.1 s is $\tfrac{4.9(2.1^2-2^2)}{0.1}=20.09$ m/s. Make the interval shorter, and it approaches 19.6. "Speed at one moment" <em>is</em> a limit. A second derivative gives the acceleration, $s''=9.8$ m/s².</p>
-<p><strong>Cooling.</strong> A cup of coffee at 90° stands in a room at 20°: $T(t)=20+70e^{-0.07t}$, with $t$ in minutes.</p>
+<p><strong>Cooling.</strong> A processor is at 90° when you switch the computer off, in a room at 20°: $T(t)=20+70e^{-0.07t}$, with $t$ in minutes.</p>
 <div>$$T'(t)=-4.9e^{-0.07t}=-0.07\,(T-20)$$</div>
 <p>It loses 4.9° per minute at first, and only about 2.4° per minute after 10 minutes. Notice the last form: <em>the rate is proportional to the temperature difference</em>. The same equation describes radioactive decay, a discharging capacitor and the fading averages in Adam (<a href="U11_Optimisers.html">Unit 11</a>).</p>
 <h3 id="ai-ml-why-activation-functions-matter">AI/ML: why activation functions matter</h3>
@@ -108,10 +136,10 @@ print([round(((1 + h)**2 - 1) / h, 4) for h in (1.5, 0.1, 0.01)])  # [3.5, 2.1, 
 <h3 id="medium">Medium</h3>
 <ol start="4"><li><strong>The Huber loss (AI).</strong> For small errors it is $\tfrac12x^2$, and for $x&gt;1$ it continues as a straight line $mx+c$. Find $m$ and $c$ so that the join at $x=1$ is differentiable. Why is this loss less sensitive to outliers than $\tfrac12x^2$?</li><li>Differentiate: (a) $x^2\ln x$ (b) $\dfrac{e^x}{x^2}$ (c) $(5x-4)^{10}$ (d) $\ln(3x+1)$ (e) $x\,e^{-x^2}$</li><li>Find the derivative of $\sqrt x$ from the definition.</li></ol>
 <h3 id="challenge">Challenge</h3>
-<ol start="7"><li>Differentiate $y=(x^2+1)^x$.</li><li>Let $r(x)=\max(0,x)$ (ReLU). (a) Is it continuous at 0? (b) Is it differentiable at 0? (c) Is $r(x)^2$ differentiable at 0?</li><li>Show that $\tanh x=\dfrac{e^x-e^{-x}}{e^x+e^{-x}}$ has derivative $1-\tanh^2x$. What is its largest slope?</li><li><strong>Cooling coffee (physics).</strong> $T(t)=20+70e^{-kt}$, and after 5 minutes the coffee is at 70°. (a) Find $k$. (b) How fast does it cool at the start? (c) Show that $T'=-k(T-20)$ at every moment, and say what that means.</li><li><strong>A modern activation (AI).</strong> SiLU is $f(x)=x\,\sigma(x)$, where $\sigma$ is the sigmoid. (a) Find $f'(x)$ and $f'(0)$. (b) What do $f$ and $f'$ approach as $x\to\infty$ and as $x\to-\infty$? (c) Name one advantage over ReLU.</li></ol>
+<ol start="7"><li>Differentiate $y=(x^2+1)^x$.</li><li>Let $r(x)=\max(0,x)$ (ReLU). (a) Is it continuous at 0? (b) Is it differentiable at 0? (c) Is $r(x)^2$ differentiable at 0?</li><li>Show that $\tanh x=\dfrac{e^x-e^{-x}}{e^x+e^{-x}}$ has derivative $1-\tanh^2x$. What is its largest slope?</li><li><strong>A cooling processor (physics).</strong> $T(t)=20+70e^{-kt}$, and after 5 minutes the processor is at 70°. (a) Find $k$. (b) How fast does it cool at the start? (c) Show that $T'=-k(T-20)$ at every moment, and say what that means.</li><li><strong>A modern activation (AI).</strong> SiLU is $f(x)=x\,\sigma(x)$, where $\sigma$ is the sigmoid. (a) Find $f'(x)$ and $f'(0)$. (b) What do $f$ and $f'$ approach as $x\to\infty$ and as $x\to-\infty$? (c) Name one advantage over ReLU.</li></ol>
 </details>
 <details class="sec" open><summary><h2 id="9-read-more">9. Read more</h2></summary>
 <ul><li><strong>Thomas &amp; Finney, <em>Calculus and Analytic Geometry</em>:</strong> limits, continuity, derivatives and the chain rule, with a huge choice of exercises.</li><li><strong>Kreyszig, <em>Advanced Engineering Mathematics</em>:</strong> cooling, decay and circuits as first-order differential equations.</li><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> section 5.1 (functions of one variable).</li></ul>
 </details>
 <nav class="pager"><a href="U06_SVD.html">Previous<br>Unit 6: Singular value decomposition</a><a href="P01_Probability_Basics.html">Next<br>Unit P1: Random variables, mean, variance and covariance</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/page.js"></script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/live.js"></script><script src="../assets/page.js"></script></body></html>

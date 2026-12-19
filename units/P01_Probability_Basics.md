@@ -18,6 +18,28 @@ You need no earlier knowledge of integration. Section 3.3 introduces as much as 
 
 ## 3. The maths
 
+<details><summary>Symbols in this unit, and why these letters</summary>
+
+| Symbol | Say | What it is | Why this letter |
+|---|---|---|---|
+| $`P(A)`$ | "the probability of A" | how likely the event $`A`$ is | **p**robability |
+| $`\Omega`$ | "capital omega" | everything that can happen | the last Greek letter, for "the whole list, to the end" |
+| $`\cap,\;\cup`$ | "and", "or" | both happen; at least one happens | $`\cup`$ looks like a U, for **u**nion |
+| $`P(A\mid B)`$ | "the probability of A, given B" | how likely $`A`$ is once you know $`B`$ | the bar says "given" |
+| $`X`$ | "X" | a number that depends on chance | capital for the random quantity, small $`x`$ for a value it can take |
+| $`\mu`$ | "mu" | the mean | a Greek m, for **m**ean |
+| $`E[X]`$ | "the expected value of X" | the same mean, written as an instruction | **e**xpected value |
+| $`\sigma,\;\sigma^2`$ | "sigma", "sigma squared" | standard deviation, variance | a Greek s, for **s**tandard deviation |
+| $`\Sigma`$ | "capital sigma" | the covariance matrix | the capital of $`\sigma`$, because it holds the variances |
+| $`\rho`$ | "rho" | correlation | a Greek r |
+| $`\int`$ | "the integral of" | add up infinitely many thin strips | a stretched S, for *summa* (see the story in 3.3) |
+| $`\varepsilon`$ | "epsilon" | random noise | a Greek e, for **e**rror |
+| $`N(\mu,\sigma^2)`$ | "normal with mean mu and variance sigma squared" | the bell curve | **n**ormal |
+
+**Watch out:** $`\sum`$ with a letter underneath means "add up", while $`\Sigma`$ on its own is a matrix. They are the same Greek letter. And $`A`$ is an event here, not a matrix.
+
+</details>
+
 ### 3.1 The rules of probability
 
 - The **sample space** $`\Omega`$ is the set of all outcomes. An **event** is a part of it.
@@ -30,11 +52,36 @@ You need no earlier knowledge of integration. Section 3.3 introduces as much as 
 P(A\mid B)=\frac{P(A\cap B)}{P(B)}
 ```
 
+> **Say it:** Forget every case in which B didn't happen. Among those that are left, in which share does A happen?
+
 Write $`P(A\cap B)`$ in both orders and you get **Bayes' rule**:
 
 ```math
 \boxed{P(A\mid B)=\frac{P(B\mid A)\,P(A)}{P(B)}},\qquad P(B)=P(B\mid A)P(A)+P(B\mid\text{not }A)P(\text{not }A)
 ```
+
+> **Say it:** Start with what you believed before. Multiply by how well A explains what you saw. Then compare with all the other explanations.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`P(A)`$ | what you believed before the evidence | called the *prior* |
+| $`P(B\mid A)`$ | how likely this evidence is if $`A`$ is true | called the *likelihood*; a good explanation makes the evidence unsurprising |
+| $`P(B)`$ | how likely the evidence is anyway, whatever the cause | makes all the answers add up to 1 |
+| $`P(A\mid B)`$ | what you should believe now | called the *posterior* |
+
+</details>
+
+<details><summary>Story: the rule that was found in a drawer</summary>
+
+Thomas Bayes was an English minister, and he never published his rule. When he died in 1761, his papers went to a friend, Richard Price. Price found the manuscript, worked on it for about two years, and sent it in. It was read at the Royal Society on 23 December 1763. Without Price we might know it only under the name of Laplace, who found it independently.
+
+The rule itself describes what happened to it: the belief of one person, updated by someone who looked at the evidence again.
+
+Source: [Bayes' theorem, Wikipedia](https://en.wikipedia.org/wiki/Bayes%27_theorem).
+
+</details>
 
 ### 3.2 Discrete random variables
 
@@ -43,6 +90,8 @@ A **random variable** $`X`$ turns each outcome into a number, for example the nu
 ```math
 p(x)\ge0\quad\text{and}\quad\sum_xp(x)=1
 ```
+
+> **Say it:** No value has a negative chance, and together the chances account for everything that can happen.
 
 ### 3.3 Integration in one page
 
@@ -54,7 +103,34 @@ For a continuous variable, sums become areas. The **integral** $`\int_a^bf(x)\,d
 \int_a^bf(x)\,dx=F(b)-F(a),\qquad\text{written }\big[F(x)\big]_a^b
 ```
 
+> **Say it:** To find the area under a curve, find a function that grows at exactly that rate, and see how much it grew between the two ends.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`\int_a^b`$ | add up everything from $`a`$ to $`b`$ | the stretched S is a "sum" |
+| $`f(x)\,dx`$ | one thin strip: its height times its tiny width | an area needs both |
+| $`F`$ | a function whose slope is $`f`$ | it keeps count of the area collected so far |
+| $`F(b)-F(a)`$ | the count at the end minus the count at the start | only the growth in between matters |
+
+</details>
+
+<details><summary>Story: a long S</summary>
+
+Gottfried Wilhelm Leibniz thought of an area as the sum of infinitely many, infinitely thin strips. In 1675 he wrote the first letter of *summa*, the Latin word for sum, in his private notes. At that time the letter s often had a long form, ſ, and that is the sign we still use.
+
+So $`\int f(x)\,dx`$ can be read quite literally: "the **s**um of all the strips with height $`f(x)`$ and width $`dx`$". The sign $`\sum`$ says the same with a Greek S, for things you can count.
+
+Source: [Integral symbol, Wikipedia](https://en.wikipedia.org/wiki/Integral_symbol).
+
+</details>
+
+<details><summary>Why it works</summary>
+
 *Why:* let $`A(x)`$ be the area up to $`x`$. Move $`x`$ by a tiny $`h`$ and you add a strip of width $`h`$ and height about $`f(x)`$. So $`A(x+h)-A(x)\approx f(x)h`$, which says $`A'(x)=f(x)`$.
+
+</details>
 
 | $`f(x)`$ | $`F(x)`$ | Check |
 |---|---|---|
@@ -74,6 +150,8 @@ $`X`$ has a **probability density function** (pdf) $`f`$ when
 f(x)\ge0,\qquad\int_{-\infty}^\infty f(x)\,dx=1,\qquad P(a\le X\le b)=\int_a^bf(x)\,dx
 ```
 
+> **Say it:** A density says how tightly the probability is packed at each place. To get a probability, you need a stretch of road and not a single point.
+
 Two things surprise people:
 
 - **$`P(X=x)=0`$ for every single value.** A line has no area. Only intervals have a chance.
@@ -84,6 +162,8 @@ Two things surprise people:
 ```math
 \mu=E[X]=\sum_xx\,p(x)\qquad\text{or}\qquad\int x\,f(x)\,dx
 ```
+
+> **Say it:** The mean is the average you would get after very many tries: every value, weighted by how often it turns up.
 
 For a function of $`X`$, weight its values the same way: $`E[g(X)]=\sum g(x)p(x)`$ or $`\int g(x)f(x)\,dx`$.
 
@@ -101,6 +181,19 @@ The second rule holds always, even when $`X`$ and $`Y`$ depend on each other.
 \mathop{\mathrm{Var}}(X)=E[(X-\mu)^2],\qquad\text{standard deviation }\sigma=\sqrt{\mathop{\mathrm{Var}}(X)}
 ```
 
+> **Say it:** The variance is the average squared distance from the mean. The standard deviation takes the root, and tells you in ordinary units how far off a typical value is.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`X-\mu`$ | how far this value is from the centre | can be positive or negative |
+| $`(\,\cdots)^2`$ | square it | otherwise plus and minus would cancel, and the average would be 0 |
+| $`E[\,\cdots]`$ | average over everything that can happen | one number for the whole spread |
+| $`\sqrt{\;\;}`$ | undo the square at the end | brings cm² back to cm |
+
+</details>
+
 **The quick formula.** Expand the square and use linearity:
 
 ```math
@@ -115,6 +208,8 @@ E[X^2-2\mu X+\mu^2]=E[X^2]-2\mu\cdot\mu+\mu^2\quad\Longrightarrow\quad\boxed{\ma
 \mathop{\mathrm{Cov}}(X,Y)=E[(X-\mu_X)(Y-\mu_Y)]=E[XY]-\mu_X\mu_Y
 ```
 
+> **Say it:** Covariance asks: when one is above its average, does the other tend to be above its average too?
+
 Positive: they tend to rise together. Negative: one rises as the other falls. Dividing by both standard deviations gives the **correlation** $`\rho`$, which always lies between $`-1`$ and $`1`$.
 
 ```math
@@ -128,6 +223,8 @@ Positive: they tend to rise together. Negative: one rises as the other falls. Di
 ```math
 \boxed{\mathop{\mathrm{Var}}(\mathbf{b}^T\mathbf{x})=\mathbf{b}^T\Sigma\mathbf{b}}
 ```
+
+> **Say it:** Mix several random quantities with weights b. The spread of the mix is found by letting the weights act on the covariance table from both sides: once for each half of the square.
 
 This is the formula that PCA maximises. Because a variance can't be negative, it also proves that every covariance matrix is positive semidefinite.
 
@@ -150,6 +247,21 @@ Many tools divide by $`n-1`$ instead. That corrects the estimate when the data i
 | **Gaussian** $`N(\mu,\sigma^2)`$ | $`\tfrac1{\sigma\sqrt{2\pi}}e^{-(x-\mu)^2/2\sigma^2}`$ | $`\mu`$ | $`\sigma^2`$ |
 
 For a Gaussian, about 68% of the values lie within $`1\sigma`$ of the mean and about 95% within $`2\sigma`$.
+
+> **Say it:** The Gaussian formula: the further a value is from the mean, counted in standard deviations, the rarer it is, and it gets rare very quickly.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`x-\mu`$ | the distance from the centre | the curve is highest at the centre |
+| divided by $`\sigma`$ | measured in standard deviations | 3 cm is far for a watchmaker and nothing for a road builder |
+| squared, with a minus, in $`e^{\cdots}`$ | falls off on both sides, and faster and faster | this makes the bell shape |
+| $`\tfrac1{\sigma\sqrt{2\pi}}`$ | a fixed factor | makes the total area 1 |
+
+</details>
+
+<!-- live:bell -->
 
 ## 4. Worked example
 
@@ -179,7 +291,7 @@ E[X^2]=\tfrac29\int_0^3x^3\,dx=\tfrac29\left[\tfrac{x^4}4\right]_0^3=\tfrac29\cd
 
 **Extra:** the chance of landing within 2 cm is $`\tfrac29\left[\tfrac{x^2}2\right]_0^2=\tfrac49`$. That is the ratio of the areas, $`2^2/3^2`$, as it should be.
 
-### The same thing in Python
+<details><summary>The same thing in Python</summary>
 
 ```python
 import numpy as np
@@ -198,6 +310,8 @@ u = np.random.default_rng(0).random(1_000_000)
 sample = 3 * np.sqrt(u)
 print("simulated", sample.mean().round(2), sample.var().round(2))
 ```
+
+</details>
 
 ## 5. Scenarios
 

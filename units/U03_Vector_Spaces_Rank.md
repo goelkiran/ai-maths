@@ -12,11 +12,11 @@ Suppose someone adds a fourth lamp, a yellow one. On a screen, yellow is just re
 
 This unit turns that into maths:
 - **Span:** everything you can make.
-- **Independent:** no ingredient can be made from the others.
+- **Independent:** no lamp can be replaced by a mix of the others.
 - **Basis:** an independent set that makes everything, so nothing is missing and nothing is wasted.
-- **Dimension:** how many ingredients a basis needs.
+- **Dimension:** how many lamps a basis needs.
 
-In machine learning the ingredients are features. A feature that is a mix of others is the yellow lamp.
+In machine learning the lamps are features. A feature that is a mix of others is the yellow lamp.
 
 ## 2. The idea, with arrows
 
@@ -28,15 +28,47 @@ With $`(1,0)`$ and $`(0,1)`$ you can reach every point of the plane. Adding $`(2
 
 ## 3. The maths
 
+<details><summary>Symbols in this unit, and why these letters</summary>
+
+| Symbol | Say | What it is | Why this letter |
+|---|---|---|---|
+| $`V,\;W`$ | "V, W" | a vector space, and a smaller one inside it | **v**ector space, and the next letter |
+| $`\mathbf{0}`$ | "the zero vector" | the arrow that goes nowhere | bold, because it is a list of zeros |
+| $`\mathbf{v}_1,\dots,\mathbf{v}_k`$ | "v one to v k" | some vectors | **v**ector |
+| $`c_1,\dots,c_k`$ | "c one to c k" | how much you take of each | **c**oefficient |
+| $`\mathbf{b}_i`$ | "b i" | the vectors of a basis | **b**asis |
+| $`\lambda,\;\mu,\;\psi`$ | "lambda, mu, psi" | ordinary numbers that multiply vectors | Greek letters keep them apart from the vectors |
+| $`\dim V`$ | "the dimension of V" | how many vectors a basis needs | **dim**ension |
+| $`r`$ | "the rank" | how many independent directions come out of a matrix | **r**ank |
+| $`\in`$ | "is in" | is a member of | a form of the Greek letter epsilon |
+
+**Watch out:** in the physics scenario $`T`$, $`L`$, $`g`$ and $`m`$ are a time, a length, gravity and a mass, not matrices.
+
+</details>
+
 ### 3.1 Vector space
 
 A **vector space** is a set where you can add any two members and multiply any member by a number, and the result always stays in the set. The usual rules of arithmetic must also hold: order and grouping don't matter in addition, there is a zero, everything has a negative, and $`\lambda(\mathbf{x}+\mathbf{y})=\lambda\mathbf{x}+\lambda\mathbf{y}`$, $`(\lambda+\mu)\mathbf{x}=\lambda\mathbf{x}+\mu\mathbf{x}`$, $`\lambda(\mu\mathbf{x})=(\lambda\mu)\mathbf{x}`$, $`1\mathbf{x}=\mathbf{x}`$.
 
 "Vector" doesn't have to mean a column of numbers. All $`m\times n`$ matrices form a vector space too.
 
+> **Say it:** A vector space is a world you can't leave by adding and stretching.
+
+<details><summary>Story: the word vector, and some graffiti on a bridge</summary>
+
+*Vector* is Latin for "carrier": it carries you from one point to another. William Rowan Hamilton gave the word its mathematical meaning. For years he had tried to multiply triples of numbers. On a walk along a canal in Dublin in 1843 he saw that it needs four numbers and not three, and he cut the formula into the stone of Brougham Bridge with his pocket knife. He called such a number a *quaternion*, and its three-dimensional part the *vector*.
+
+The carving has faded, but people still walk there every year. And quaternions are still at work: computer graphics and spacecraft use them to describe rotations.
+
+Sources: [Quaternion](https://en.wikipedia.org/wiki/Quaternion) and [Euclidean vector](https://en.wikipedia.org/wiki/Euclidean_vector), Wikipedia.
+
+</details>
+
 > **Groups, in one line.** A set with one operation is a *group* if it is closed, grouping doesn't matter, there is an identity and everything has an inverse. If order doesn't matter either, it is *Abelian*. The integers with $`+`$ are an Abelian group; $`\{0,1,2,\dots\}`$ with $`+`$ isn't, because 3 has no negative there.
 
 ### 3.2 Subspace: a two-line test
+
+> **Say it:** A subspace is a flat piece through the origin: a line, a plane, or one of their higher-dimensional relatives. Mix any two of its members, and you are still on it.
 
 A subset $`W`$ of a vector space is a **subspace** if:
 
@@ -63,6 +95,18 @@ The vectors are **linearly independent** if
 c_1\mathbf{v}_1+\dots+c_k\mathbf{v}_k=\mathbf{0}\quad\text{only when}\quad c_1=\dots=c_k=0.
 ```
 
+> **Say it:** The vectors are independent if the only way to get back to the origin is not to move at all. No vector can cancel the others.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`c_1\mathbf{v}_1+\dots+c_k\mathbf{v}_k`$ | walk some distance along each vector, one after the other | any mix of them looks like this |
+| $`=\mathbf{0}`$ | you end where you began | a round trip |
+| only when all $`c_j=0`$ | the only round trip is not to leave | otherwise one of the walks could be replaced by the others |
+
+</details>
+
 Otherwise they are **dependent**.
 
 **Dependent means one is a mix of the others.** If some $`c_j\neq0`$, divide by it: $`\mathbf{v}_j=-\sum_{i\ne j}\frac{c_i}{c_j}\mathbf{v}_i`$. Going the other way, if $`\mathbf{v}_j`$ is a mix of the others, move it across and you have a combination equal to $`\mathbf{0}`$ in which $`\mathbf{v}_j`$ has coefficient $`-1`$. $`\blacksquare`$
@@ -86,6 +130,8 @@ Put the vectors in as **columns** of $`A`$ and reduce.
 
 ### 3.5 Basis and dimension
 
+> **Say it:** A basis is a complete set of directions without a spare. Complete: you can reach everything. No spare: each place has exactly one address.
+
 A **basis** of $`V`$ is an independent set that spans $`V`$. These say the same thing:
 - it is a *smallest* spanning set: remove one vector and something can't be reached;
 - it is a *largest* independent set: add one vector and it becomes dependent;
@@ -95,7 +141,11 @@ A **basis** of $`V`$ is an independent set that spans $`V`$. These say the same 
 
 A space has many bases, but they all have the **same number** of vectors. That number is the **dimension**.
 
-**Why the same number.** Let $`\mathbf{b}_1,\dots,\mathbf{b}_k`$ be a basis and take $`m>k`$ vectors. Each is a mix of the $`\mathbf{b}`$'s, so its recipe is a column of $`k`$ numbers. That gives a $`k\times m`$ matrix with more columns than rows, so some column has no pivot and the $`m`$ vectors are dependent. So no independent set is bigger than $`k`$. Two bases can therefore never differ in size. $`\blacksquare`$
+<details><summary>Why two bases have the same size (proof)</summary>
+
+**Why the same number.** Let $`\mathbf{b}_1,\dots,\mathbf{b}_k`$ be a basis and take $`m>k`$ vectors. Each is a mix of the $`\mathbf{b}`$'s, so its coordinates form a column of $`k`$ numbers. That gives a $`k\times m`$ matrix with more columns than rows, so some column has no pivot and the $`m`$ vectors are dependent. So no independent set is bigger than $`k`$. Two bases can therefore never differ in size. $`\blacksquare`$
+
+</details>
 
 Dimension is **not** the number of entries. The span of $`(0,1)`$ consists of vectors with two entries, but its dimension is 1.
 
@@ -115,7 +165,23 @@ The fourth answer is the rank itself. Two facts follow straight away:
 \boxed{\;\mathop{\mathrm{rank}}(A)=\mathop{\mathrm{rank}}(A^T)\;}\qquad\boxed{\;\mathop{\mathrm{rank}}(A)+\dim(\text{null space})=n\;}
 ```
 
+> **Say it:** Left: a table has as many independent rows as independent columns, even if it is very wide or very tall. Right: every input direction has one of two fates. It survives, or it is crushed to zero. The two counts add up to all directions.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words |
+|---|---|
+| $`\mathop{\mathrm{rank}}(A)`$ | directions that survive |
+| $`\dim(\text{null space})`$ | directions that $`A`$ sends to zero |
+| $`n`$ | all input directions: the number of columns |
+
+</details>
+
+<details><summary>Why (proof)</summary>
+
 **Why.** Every pivot sits in one row and one column, so both counts give $`r`$. And every column is either a pivot column ($`r`$ of them) or a free one ($`n-r`$). $`\blacksquare`$
+
+</details>
 
 The second is the **rank–nullity theorem**. In words: inputs = what survives + what is lost.
 
@@ -123,7 +189,7 @@ The second is the **rank–nullity theorem**. In words: inputs = what survives +
 
 ### 3.7 Mixing independent vectors
 
-Start with independent $`\mathbf{b}_1,\dots,\mathbf{b}_k`$ and make new vectors $`\mathbf{x}_j=B\boldsymbol\lambda_j`$. Are the $`\mathbf{x}_j`$ independent? **Exactly when the recipes $`\boldsymbol\lambda_j`$ are.** The $`\mathbf{b}`$'s drop out, because $`\sum\psi_j\mathbf{x}_j=B\left(\sum\psi_j\boldsymbol\lambda_j\right)=\mathbf{0}`$ forces $`\sum\psi_j\boldsymbol\lambda_j=\mathbf{0}`$.
+Start with independent $`\mathbf{b}_1,\dots,\mathbf{b}_k`$ and make new vectors $`\mathbf{x}_j=B\boldsymbol\lambda_j`$. Are the $`\mathbf{x}_j`$ independent? **Exactly when the coordinate columns $`\boldsymbol\lambda_j`$ are.** The $`\mathbf{b}`$'s drop out, because $`\sum\psi_j\mathbf{x}_j=B\left(\sum\psi_j\boldsymbol\lambda_j\right)=\mathbf{0}`$ forces $`\sum\psi_j\boldsymbol\lambda_j=\mathbf{0}`$.
 
 Starting from independent vectors does not guarantee independent results.
 
@@ -155,7 +221,7 @@ Find a basis of the space $`U`$ spanned by
 
 **Always check** the relation on the original numbers: $`3(1)-2=1`$, $`\;3(0)-1=-1`$, $`\;3(2)-3=3`$, $`\;3(-1)-0=-3`$, $`\;3(1)-1=2`$ ✓
 
-### The same thing in NumPy
+<details><summary>The same thing in NumPy</summary>
 
 ```python
 import numpy as np
@@ -170,6 +236,8 @@ print(rank(np.column_stack([x1, x2, x4])))       # 3   so these three are a basi
 c, *_ = np.linalg.lstsq(np.column_stack([x1, x2]), np.array(x3), rcond=None)
 print(np.round(c, 6).tolist())                   # [3.0, -1.0]
 ```
+
+</details>
 
 ## 5. Scenarios
 
@@ -188,6 +256,16 @@ How can the swing time $`T`$ of a pendulum depend on its length $`L`$, on gravit
 ```
 
 The power of $`m`$ is 0. So the mass can't matter, and you found that without solving any equation of motion. Experiments or calculus give the constant: $`C=2\pi`$ for small swings.
+
+<details><summary>Story: reading a secret from a photograph</summary>
+
+After the first nuclear test in 1945, the energy of the explosion was a secret. Later, photographs of the fireball were released, with the time and the scale on them. The British physicist Geoffrey Taylor asked the question of this section: how can the radius $`R`$ depend on the energy $`E`$, the time $`t`$ and the density $`\rho`$ of the air? Only one combination has no units left over, $`\tfrac{R^5\rho}{Et^2}`$. So a photograph is enough to work out the energy. His published result was about 22 kilotonnes of TNT.
+
+Behind it is a null space with a single dimension, just as for the pendulum.
+
+Source: [Nuclear weapon yield, Wikipedia](https://en.wikipedia.org/wiki/Nuclear_weapon_yield).
+
+</details>
 
 ### AI/ML: LoRA, or fine-tuning with a thin matrix
 

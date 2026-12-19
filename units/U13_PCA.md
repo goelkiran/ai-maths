@@ -20,6 +20,26 @@ Replace each point by its shadow on a line. On the left the shadows are spread o
 
 ## 3. The maths
 
+<details><summary>Symbols in this unit, and why these letters</summary>
+
+| Symbol | Say | What it is | Why this letter |
+|---|---|---|---|
+| $`N`$ | "N" | how many data points | **n**umber |
+| $`D`$ | "D" | how many features each point has | **d**imension |
+| $`M`$ | "M" | how many directions you keep | the letter before N; always at most $`D`$ |
+| $`X`$ | "X" | all centred points in one table | capital of $`\mathbf{x}`$, one data point |
+| $`S`$ | "S" | the covariance matrix of the data | the Latin partner of $`\Sigma`$, which is kept for the true covariance |
+| $`\mathbf{b}`$ | "b" | a direction to project on, of length 1 | a **b**asis vector of the smaller space |
+| $`\mathbf{q}_i`$ | "q i" | an eigenvector of $`S`$ | as in $`Q`$, the orthogonal matrix |
+| $`\lambda`$ | "lambda" | a multiplier *and* an eigenvalue | here both are the same number, see 3.3 |
+| $`\mathbf{z}`$ | "z" | the short code of a point | a common letter for hidden or compressed values |
+| $`\tilde{\mathbf{x}}`$ | "x tilde" | the point rebuilt from its code | the wave means "nearly" |
+| $`V`$ | "V" | the variance along a direction | **v**ariance |
+
+**Watch out:** in 3.5, $`V`$ is a matrix from the SVD, not a variance. In [Unit 5](U05_Eigenvalues.md) $`D`$ was a diagonal matrix.
+
+</details>
+
 ### 3.1 Set-up
 
 The data are $`\mathbf{x}_1,\dots,\mathbf{x}_N\in\mathbb{R}^D`$. **First subtract the mean** from every point. From here on, $`\mathbf{x}_n`$ means the centred point. The covariance matrix is
@@ -27,6 +47,18 @@ The data are $`\mathbf{x}_1,\dots,\mathbf{x}_N\in\mathbb{R}^D`$. **First subtrac
 ```math
 S=\frac1N\sum_{n=1}^N\mathbf{x}_n\mathbf{x}_n^T=\frac1NXX^T\qquad(D\times D)
 ```
+
+> **Say it:** For every pair of features, how much do they vary together? The covariance matrix is the table of all the answers.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`\mathbf{x}_n\mathbf{x}_n^T`$ | one point's vote: every feature multiplied by every other | a table, not a number: column times row |
+| $`\sum_n`$ and $`\tfrac1N`$ | the average vote of all points | one odd point shouldn't decide alone |
+| $`XX^T`$ | the same sum, written as one matrix product | computers are fast at this |
+
+</details>
 
 $`S`$ is symmetric and positive semidefinite, so its eigenvalues are $`\lambda_1\ge\lambda_2\ge\dots\ge\lambda_D\ge0`$ with orthonormal eigenvectors (Unit 5).
 
@@ -42,6 +74,10 @@ Take a unit vector $`\mathbf{b}`$. The shadow of $`\mathbf{x}_n`$ has coordinate
 V=\frac1N\sum z_n^2=\frac1N\sum\mathbf{b}^T\mathbf{x}_n\mathbf{x}_n^T\mathbf{b}=\boxed{\mathbf{b}^TS\,\mathbf{b}}
 ```
 
+> **Say it:** To find the spread of the data along any direction, let the direction act on the covariance matrix from both sides. No need to look at the data again.
+
+<!-- live:pca -->
+
 We need $`\Vert \mathbf{b}\Vert =1`$. Otherwise, making $`\mathbf{b}`$ longer would make $`V`$ as large as we like.
 
 ### 3.3 The best direction is an eigenvector
@@ -52,7 +88,33 @@ Maximise $`\mathbf{b}^TS\mathbf{b}`$ subject to $`\mathbf{b}^T\mathbf{b}=1`$. Wi
 \frac{\partial\mathcal L}{\partial\mathbf{b}}=2\mathbf{b}^TS-2\lambda\mathbf{b}^T=\mathbf{0}\quad\Longrightarrow\quad S\mathbf{b}=\lambda\mathbf{b}
 ```
 
+> **Say it:** The direction with the largest spread is one that the covariance matrix doesn't turn. And its eigenvalue *is* the spread.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`\mathbf{b}^TS\mathbf{b}`$ | the spread along $`\mathbf{b}`$ | this should be as large as possible |
+| $`\lambda(1-\mathbf{b}^T\mathbf{b})`$ | a price for changing the length | otherwise a longer $`\mathbf{b}`$ would win by cheating |
+| $`S\mathbf{b}=\lambda\mathbf{b}`$ | at the best direction, pushing further only makes $`\mathbf{b}`$ longer | and that isn't allowed |
+
+</details>
+
+<details><summary>Story: lines and planes of closest fit</summary>
+
+Karl Pearson published the idea in 1901, in a paper called "On Lines and Planes of Closest Fit to Systems of Points in Space". He wasn't looking for variance at all. He asked for the line that passes as close as possible to a cloud of points. Harold Hotelling found the same method again in the 1930s, from the other side, and gave it its name: *principal components*.
+
+So the two views in this unit, "most spread" and "smallest error", are also two people, thirty years apart. Section 3.4 shows that they were looking for the same thing.
+
+Source: [Principal component analysis, Wikipedia](https://en.wikipedia.org/wiki/Principal_component_analysis).
+
+</details>
+
 So every candidate is an eigenvector, and its variance is $`V=\mathbf{b}^TS\mathbf{b}=\lambda\mathbf{b}^T\mathbf{b}=\lambda`$. The largest variance is $`\lambda_1`$, in the direction $`\mathbf{b}_1`$. That is the **first principal component**.
+
+For $`M`$ directions the answer is what you would hope for: take the eigenvectors of the $`M`$ largest eigenvalues. The variance kept is $`\lambda_1+\dots+\lambda_M`$.
+
+<details><summary>Several directions at once (proof)</summary>
 
 **Several directions at once.** Choose $`M`$ orthonormal directions $`\mathbf{b}_1,\dots,\mathbf{b}_M`$, and let $`\mathbf{q}_i`$ be the unit eigenvectors of $`S`$. Then the total variance kept is
 
@@ -64,7 +126,11 @@ It is like having $`M`$ coins to place on the eigenvalues, at most one on each. 
 
 You can also find them one at a time: remove $`\mathbf{b}_1`$ from the data, then find the best direction of what is left. Removing it leaves the other eigenvectors alone and turns $`\lambda_1`$ into 0.
 
+</details>
+
 **Share of variance kept:**
+
+> **Say it:** What you kept, divided by everything there was.
 
 ```math
 \frac{\lambda_1+\dots+\lambda_M}{\lambda_1+\dots+\lambda_D},\qquad\lambda_1+\dots+\lambda_D=\mathop{\mathrm{tr}}(S)=\text{the sum of the feature variances}
@@ -78,6 +144,8 @@ Put the chosen directions in the columns of $`B=[\mathbf{b}_1,\dots,\mathbf{b}_M
 \text{code: }\mathbf{z}=B^T\mathbf{x}\;(M\text{ numbers}),\qquad\text{rebuilt: }\tilde{\mathbf{x}}=B\mathbf{z}=BB^T\mathbf{x}
 ```
 
+> **Say it:** Describe each point by how far it reaches along the chosen directions, and throw the rest away. To rebuild it, walk these distances along the same directions.
+
 $`BB^T`$ is an orthogonal projection, so by Pythagoras $`\Vert \mathbf{x}\Vert ^2=\Vert \mathbf{z}\Vert ^2+\Vert \mathbf{x}-\tilde{\mathbf{x}}\Vert ^2`$. Average over the data:
 
 ```math
@@ -89,6 +157,8 @@ The left side never changes. So the **most variance** and the **least error** ar
 ```math
 \boxed{\text{average squared error}=\lambda_{M+1}+\dots+\lambda_D}\qquad\blacksquare
 ```
+
+> **Say it:** The price of leaving out directions is exactly the variance that lived in them.
 
 ### 3.5 PCA from the SVD
 
@@ -107,6 +177,8 @@ With 50 images of 10 000 pixels, $`S`$ is $`10\,000\times10\,000`$. Use the smal
 ```math
 \frac1NX^TX\,\mathbf{c}=\lambda\mathbf{c}\quad\xrightarrow{\;\times X\;}\quad S\,(X\mathbf{c})=\lambda\,(X\mathbf{c})
 ```
+
+> **Say it:** Solve the small problem about the points, and carry the answer over to the big problem about the features.
 
 So: find an eigenvector $`\mathbf{c}`$ of the small matrix with $`\lambda\neq0`$, compute $`X\mathbf{c}`$, and **divide by its length**.
 
@@ -164,7 +236,7 @@ z=-\tfrac4{\sqrt2},\;-\tfrac4{\sqrt2},\;\tfrac4{\sqrt2},\;\tfrac4{\sqrt2}\;\appr
 
 **Step 6: rebuild the first point.** $`-\tfrac4{\sqrt2}\mathbf{b}_1=(-2,-2)`$. Add the mean: $`(2,4)`$, against the original $`(1,5)`$. The squared error is $`1+1=2=\lambda_2`$ ✓ (Here it is the same for all four points.)
 
-### The same thing in Python
+<details><summary>The same thing in Python</summary>
 
 ```python
 import numpy as np
@@ -187,6 +259,8 @@ s = np.linalg.svd(C, compute_uv=False)
 print("from the SVD", (s**2 / len(X)).round(3))
 ```
 
+</details>
+
 ## 5. Scenarios
 
 ### Physics: why a thrown book tumbles
@@ -194,6 +268,16 @@ print("from the SVD", (s**2 / len(X)).round(3))
 Every solid body has three perpendicular **principal axes**. They are the eigenvectors of a matrix built from the positions of its parts, the same covariance matrix as in PCA. Along $`\mathbf{b}_1`$ the mass is spread out most. Turning about that axis is easiest, because all the mass stays close to it (problem 7).
 
 Hold a book closed with a rubber band and spin it. About its longest and its shortest axis it spins steadily. About the middle one it soon starts to tumble, however carefully you throw it. The eigenvectors tell you which axes exist; the order of the eigenvalues tells you which is which.
+
+<details><summary>Story: the wing nut that kept turning over</summary>
+
+In 1985 the cosmonaut Vladimir Dzhanibekov noticed something strange on board a space station. A spinning wing nut floated through the air, turned over by itself, flew on, and turned over again, at regular intervals. Nothing had touched it.
+
+It was the same effect as with the book. The French mathematician Louis Poinsot had already described it in 1834, but on Earth things fall before you can see it properly. In Russia it is called the *Dzhanibekov effect*, elsewhere the *tennis racket theorem*. Try it with a racket or a phone over a bed.
+
+Source: [Tennis racket theorem, Wikipedia](https://en.wikipedia.org/wiki/Tennis_racket_theorem).
+
+</details>
 
 ### Physics: the shape of an uncertainty
 

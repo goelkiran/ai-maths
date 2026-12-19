@@ -47,7 +47,7 @@ There is a pivot in every column, so they are **independent**. (They are a basis
 Three non-zero rows with pivots, so the **dimension is 3**. The third vector is the second minus twice the first.
 
 ### Problem 5
-**Start:** by 3.7 the $`\mathbf{b}`$'s don't matter. Test the recipes, one per **column**.
+**Start:** by 3.7 the $`\mathbf{b}`$'s don't matter. Test the coordinate columns.
 
 **(a)**
 
@@ -113,7 +113,7 @@ $`p`$, $`q`$ and $`s`$ are each the first non-zero entry of their row, and each 
 
 **(a)** Every column of $`B_1A_1+B_2A_2`$ is a mix of the 4 columns of $`B_1`$ and the 4 columns of $`B_2`$. So the column space is spanned by 8 vectors, and the rank is at most **8**. $`\blacksquare`$ (You can also write the sum as $`[B_1\;B_2]\begin{bmatrix}A_1\\A_2\end{bmatrix}`$.)
 
-**(b) Yes.** Let $`M`$ have rank 4. Choose a basis of its column space: 4 vectors. Put them in the columns of $`B`$. Every column of $`M`$ is a mix of them in exactly one way. Put those recipes in the columns of $`A`$. Then $`M=BA`$. $`\blacksquare`$
+**(b) Yes.** Let $`M`$ have rank 4. Choose a basis of its column space: 4 vectors. Put them in the columns of $`B`$. Every column of $`M`$ is a mix of them in exactly one way. Put the numbers of each mix in the columns of $`A`$. Then $`M=BA`$. $`\blacksquare`$
 
 So "rank at most $`r`$" and "product of two thin matrices of width $`r`$" are the same thing. LoRA can express every low-rank change, and nothing else.
 

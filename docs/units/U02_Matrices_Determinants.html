@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 2: Matrices, determinants and inverses</title>
 <meta name="description" content="Unit 2: Matrices, determinants and inverses"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../reading.html">How to read maths</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-2-matrices-determinants-and-inverses">Unit 2: Matrices, determinants and inverses</h1>
 <nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-a-matrix-moves-space">The idea: a matrix moves space</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
-
+<div class="view"><button type="button" data-notes="open">Open all notes</button><button type="button" data-notes="close">Close all notes</button></div>
 <p><strong>You need first:</strong> <a href="U01_Linear_Systems.html">Unit 1</a>, especially row moves and pivots.<br><strong>After this unit you can:</strong> check shapes before multiplying, find a determinant the fast way, decide whether an inverse exists, and split a matrix into $LU$.<br><strong>Time:</strong> about 2½ hours with the practice.</p>
 <details class="sec" open><summary><h2 id="1-why-this-exists">1. Why this exists</h2></summary>
 <p>Unit 1 solved $A\mathbf{x}=\mathbf{b}$ for one $\mathbf{b}$. Often the same $A$ is used again and again with different right-hand sides. Then you want to ask about $A$ itself: <em>can what it does be undone?</em></p>
@@ -22,10 +22,26 @@
 <figcaption>The determinant is the area scale factor. The last matrix squashes the whole plane onto one line, so you can't tell which point each output came from.</figcaption></figure>
 <div>$$\det\begin{bmatrix}3&amp;1\\1&amp;2\end{bmatrix}=3\cdot2-1\cdot1=5\qquad\qquad\det\begin{bmatrix}2&amp;2\\1&amp;1\end{bmatrix}=0$$</div>
 <p>In 3D it scales volume. A negative determinant means the space was also flipped over, like a mirror image.</p>
+<blockquote class="say"><p><strong>Say it:</strong> The determinant is the factor by which the matrix scales every area. If it is 0, the plane has been crushed onto a line, and nobody can undo that.</p></blockquote>
+<div class="live" data-live="matrix"></div>
+<details class="note"><summary>Story: why it is called a matrix</summary><div class="in">
+<p><em>Matrix</em> is an old word for a womb. James Joseph Sylvester chose it in 1850. For him the interesting objects were determinants, and he saw the rectangle of numbers as the thing they are born from: remove some rows and columns, and out comes a determinant. A year later he wrote that different systems of determinants may be "engendered from the womb of a common parent".</p>
+<p>It helps to remember the order of the ideas. Determinants came first, and the matrix was only their container. Today the container is the star.</p>
+<p>Source: <a href="https://en.wikipedia.org/wiki/Matrix_%28mathematics%29">Matrix (mathematics), Wikipedia</a>, which quotes Sylvester's papers.</p>
+</div></details>
 </details>
 <details class="sec" open><summary><h2 id="3-the-maths">3. The maths</h2></summary>
+<details class="note"><summary>Symbols in this unit, and why these letters</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Symbol</th><th>Say</th><th>What it is</th><th>Why this letter</th></tr></thead><tbody><tr><td>$a_{ij}$</td><td>"a i j"</td><td>the number in row $i$ and column $j$</td><td>the small letter of the matrix; row first, then column</td></tr><tr><td>$A^T$</td><td>"A transpose"</td><td>the matrix turned over: rows become columns</td><td><strong>t</strong>ranspose</td></tr><tr><td>$\det A$</td><td>"the determinant of A"</td><td>by how much $A$ scales area or volume</td><td><strong>det</strong>erminant: it <em>determines</em> whether there is exactly one solution</td></tr><tr><td>$M_{ij}$</td><td>"the minor"</td><td>a smaller determinant, with one row and one column removed</td><td><strong>m</strong>inor</td></tr><tr><td>$C_{ij}$</td><td>"the cofactor"</td><td>the minor with its chessboard sign</td><td><strong>c</strong>ofactor</td></tr><tr><td>$\mathop{\mathrm{adj}}A$</td><td>"the adjoint of A"</td><td>all cofactors, turned over</td><td><strong>adj</strong>oint</td></tr><tr><td>$E$</td><td>"E"</td><td>one row move, written as a matrix</td><td><strong>e</strong>lementary</td></tr><tr><td>$L,\;U$</td><td>"L, U"</td><td>triangular matrices</td><td><strong>l</strong>ower and <strong>u</strong>pper</td></tr><tr><td>$I$</td><td>"the identity"</td><td>ones on the diagonal, zeros elsewhere</td><td><strong>i</strong>dentity</td></tr><tr><td>$n!$</td><td>"n factorial"</td><td>$1\cdot2\cdot3\cdots n$</td><td>the exclamation mark fits: it grows shockingly fast</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong> $L$ is a triangular matrix here. From <a href="U08_Gradients_Backprop.html">Unit 8</a> on, $L$ is usually the loss. And $A^T$ has nothing to do with "$A$ to the power $T$".</p>
+</div></details>
 <h3 id="3-1-multiplying-check-shapes-first">3.1 Multiplying: check shapes first</h3>
 <div>$$\underbrace{A}_{m\times p}\;\underbrace{B}_{p\times n}=\underbrace{C}_{m\times n},\qquad c_{ij}=\sum_{k=1}^{p}a_{ik}\,b_{kj}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Every entry of the product is one row of the first matrix meeting one column of the second: multiply them partner by partner and add.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$c_{ij}$</td><td>the result in row $i$, column $j$</td><td>one number for each pair of a row and a column</td></tr><tr><td>$a_{ik}$</td><td>walks along row $i$ of $A$</td><td>$i$ stays, $k$ moves</td></tr><tr><td>$b_{kj}$</td><td>walks down column $j$ of $B$</td><td>$j$ stays, $k$ moves</td></tr><tr><td>$\sum_{k=1}^{p}$</td><td>add up over all $p$ partners</td><td>$k$ is the place where row and column meet, so it disappears from the answer</td></tr></tbody></table></div>
+<p>The inner size $p$ is the number of partners. That is the whole reason why the inner sizes must match.</p>
+</div></details>
 <p>The inner sizes must match, and the outer sizes give the answer's shape. Write the sizes underneath <strong>every time</strong>.</p>
 <p>The same two vectors can give a number or a whole matrix. For $\mathbf{r}\in\mathbb{R}^k$ as a column:</p>
 <div class="scroll"><table><thead><tr><th>Product</th><th>Shapes</th><th>Result</th></tr></thead><tbody><tr><td>$\mathbf{r}^T\mathbf{r}$ (inner)</td><td>$(1\times k)(k\times1)$</td><td>one number, $\sum r_i^2$</td></tr><tr><td>$\mathbf{r}\mathbf{r}^T$ (outer)</td><td>$(k\times1)(1\times k)$</td><td>a $k\times k$ matrix with entries $r_ir_j$</td></tr></tbody></table></div>
@@ -40,29 +56,40 @@
 <div>$$\begin{bmatrix}+&amp;-&amp;+\\-&amp;+&amp;-\\+&amp;-&amp;+\end{bmatrix}$$</div>
 <p>Expand along any row or column; the answer is the same:</p>
 <div>$$\det A=a_{i1}C_{i1}+a_{i2}C_{i2}+\dots+a_{in}C_{in}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Walk along one row. Multiply each entry by the determinant of what is left when you cross out its row and its column, give it the chessboard sign, and add.</p></blockquote>
 <p><strong>Pick the row or column with the most zeros.</strong> Only square matrices have determinants.</p>
 <h3 id="3-4-the-determinant-the-fast-way">3.4 The determinant, the fast way</h3>
 <p>Cofactors take about $n!$ steps, which is hopeless beyond small sizes. Row moves are much faster, because each changes the determinant in a simple way:</p>
 <div class="scroll"><table><thead><tr><th>Row move</th><th>Effect on $\det$</th></tr></thead><tbody><tr><td>Swap two rows</td><td>changes sign</td></tr><tr><td>Multiply one row by $k$</td><td>multiplied by $k$</td></tr><tr><td>Add a multiple of another row</td><td><strong>no change</strong></td></tr></tbody></table></div>
 <p>A triangular matrix has $\det=$ the product of its diagonal. So reduce $A$ to triangular $U$ using only swaps and "add a multiple", then</p>
 <div>$$\det A=(-1)^{s}\,u_{11}u_{22}\cdots u_{nn},\qquad s=\text{number of swaps}.$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Make the matrix triangular and multiply the diagonal. Each swap of two rows turns the sign over once.</p></blockquote>
+<details class="note"><summary>Why these rules hold (proofs)</summary><div class="in">
 <p><strong>Why two equal rows give 0.</strong> Swap them. The matrix hasn't changed, but the determinant must change sign. So $D=-D$, which forces $D=0$. $\blacksquare$</p>
 <p><strong>Why adding a multiple changes nothing.</strong> Expand along the changed row. The result splits into $\det A$ plus $c$ times the determinant of a matrix with two equal rows, and that is 0. $\blacksquare$</p>
+</div></details>
 <h3 id="3-5-what-the-determinant-tells-you">3.5 What the determinant tells you</h3>
 <p>For an $n\times n$ matrix these all say the same thing:</p>
 <ul><li>$\det A\neq0$</li><li>$A^{-1}$ exists</li><li>$\mathop{\mathrm{rank}}(A)=n$</li><li>$A\mathbf{x}=\mathbf{0}$ has only the solution $\mathbf{x}=\mathbf{0}$</li><li>$A\mathbf{x}=\mathbf{b}$ has exactly one solution for every $\mathbf{b}$</li></ul>
+<details class="note"><summary>Why they all say the same (proof)</summary><div class="in">
 <p><strong>Why.</strong> Elimination takes $A$ to $U$ and never turns a non-zero determinant into zero. $\det U$ is the product of the diagonal, so it is non-zero exactly when there are $n$ pivots. The rest is Unit 1. $\blacksquare$</p>
+</div></details>
 <p>Useful rules:</p>
 <div>$$\det(AB)=\det A\,\det B,\quad \det A^T=\det A,\quad \det A^{-1}=\frac1{\det A},\quad \det(cA)=c^{n}\det A$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> One matrix after the other: the scale factors multiply. Undoing a matrix undoes its scaling. And if all $n$ directions are stretched by $c$, the volume is multiplied by $c$ once for each direction.</p></blockquote>
 <p>The last one has $c^n$ because <strong>every one of the $n$ rows</strong> is multiplied by $c$. There is no rule for $\det(A+B)$.</p>
 <h3 id="3-6-the-inverse-by-the-adjoint">3.6 The inverse by the adjoint</h3>
 <p>Put every cofactor in place and transpose. That is the <strong>adjoint</strong>, $\mathop{\mathrm{adj}}A=C^T$, and</p>
 <div>$$A\,\mathop{\mathrm{adj}}A=(\det A)\,I\quad\Longrightarrow\quad A^{-1}=\frac{\mathop{\mathrm{adj}}A}{\det A},\quad\text{only if }\det A\neq0.$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> To undo a matrix, collect its cofactors, turn the table over, and divide by the determinant. If the determinant is 0 there is nothing to divide by, and the matrix can't be undone.</p></blockquote>
+<details class="note"><summary>Why it works (proof)</summary><div class="in">
 <p><strong>Why it works.</strong> The $(i,i)$ entry of $A\mathop{\mathrm{adj}}A$ is row $i$ times its own cofactors, which is $\det A$. The $(i,j)$ entry with $i\ne j$ is row $i$ times the cofactors of row $j$. That is the determinant of a matrix whose rows $i$ and $j$ are equal, so it is 0. $\blacksquare$</p>
+</div></details>
 <p>For $2\times2$: swap the diagonal, change the sign of the other two, divide by the determinant.</p>
 <div>$$\begin{bmatrix}a&amp;b\\c&amp;d\end{bmatrix}^{-1}=\frac1{ad-bc}\begin{bmatrix}d&amp;-b\\-c&amp;a\end{bmatrix}$$</div>
 <p>For $3\times3$ the adjoint and $[A\mid I]$ (Unit 1) take similar effort. From $4\times4$ up, use $[A\mid I]$.</p>
 <h3 id="3-7-elimination-as-multiplication-a-lu">3.7 Elimination as multiplication: $A=LU$</h3>
+<blockquote class="say"><p><strong>Say it:</strong> $A=LU$ splits a hard problem into two easy ones. $U$ is what elimination leaves behind, and $L$ is the diary of the steps that led there.</p></blockquote>
 <p>Each row move is the same as multiplying on the left by an <strong>elementary matrix</strong>: the identity with that one move done to it. For example, $R_2-2R_1$ is</p>
 <div>$$E=\begin{bmatrix}1&amp;0\\-2&amp;1\end{bmatrix}.$$</div>
 <p>If no swaps are needed, $E_k\cdots E_1A=U$, so $A=(E_1^{-1}\cdots E_k^{-1})\,U=LU$. $L$ is lower triangular, and you can write it down without any extra work: <strong>put each multiplier in the position it cleared</strong>. If you did $R_2-2R_1$, then $\ell_{21}=2$.</p>
@@ -85,7 +112,7 @@
 <p><strong>Step 4: transpose, then divide by 2.</strong></p>
 <div>$$\mathop{\mathrm{adj}}A=\begin{bmatrix}-2&amp;-2&amp;2\\3&amp;-2&amp;-1\\1&amp;2&amp;-1\end{bmatrix},\qquad A^{-1}=\begin{bmatrix}-1&amp;-1&amp;1\\1.5&amp;-1&amp;-0.5\\0.5&amp;1&amp;-0.5\end{bmatrix}$$</div>
 <p><strong>Always check</strong> one row of $AA^{-1}$. Row 1 times column 1: $2(-1)+1(1.5)+3(0.5)=1$ ✓</p>
-<h3 id="the-same-thing-in-numpy">The same thing in NumPy</h3>
+<details class="note"><summary>The same thing in NumPy</summary><div class="in">
 <pre><code>import numpy as np
 
 A = np.array([[2, 1, 3], [1, 0, 2], [4, 1, 5]], float)
@@ -94,6 +121,7 @@ print(np.round(np.linalg.inv(A), 6).tolist())  # [[-1.0, -1.0, 1.0], [1.5, -1.0,
 
 r = np.array([[1.], [2.], [3.]])               # a column, shape (3, 1)
 print((r.T @ r).shape, (r @ r.T).shape)        # (1, 1) (3, 3)</code></pre>
+</div></details>
 <p>Never test <code>det(A) == 0</code> in code. Rounding makes a singular matrix come out as something like <code>1e-17</code>, and a perfectly good matrix can have a tiny determinant. Use <code>np.linalg.matrix_rank</code> or <code>np.linalg.cond</code>.</p>
 </details>
 <details class="sec" open><summary><h2 id="5-scenarios">5. Scenarios</h2></summary>
@@ -137,4 +165,4 @@ $$A=\begin{bmatrix}2&amp;4&amp;-2\\1&amp;5&amp;2\\3&amp;3&amp;-4\end{bmatrix}$$<
 <ul><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> section 2.2 (matrices) and section 4.1 (determinant and trace).</li><li><strong>Strang, <em>Introduction to Linear Algebra</em>:</strong> the chapters on matrix multiplication, $A=LU$ and determinants.</li><li><strong>Aggarwal, <em>Linear Algebra and Optimization for Machine Learning</em>:</strong> matrix multiplication seen as a chain of simple moves, with machine-learning examples.</li><li><strong>Kreyszig, <em>Advanced Engineering Mathematics</em>:</strong> determinants, cofactors and inverses, with many drill problems.</li></ul>
 </details>
 <nav class="pager"><a href="U01_Linear_Systems.html">Previous<br>Unit 1: Linear systems and elimination</a><a href="U03_Vector_Spaces_Rank.html">Next<br>Unit 3: Vector spaces, basis and rank</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/page.js"></script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/live.js"></script><script src="../assets/page.js"></script></body></html>

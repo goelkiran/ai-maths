@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 3: Vector spaces, basis and rank</title>
 <meta name="description" content="Unit 3: Vector spaces, basis and rank"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../reading.html">How to read maths</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-3-vector-spaces-basis-and-rank">Unit 3: Vector spaces, basis and rank</h1>
 <nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-with-arrows">The idea, with arrows</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
-
+<div class="view"><button type="button" data-notes="open">Open all notes</button><button type="button" data-notes="close">Close all notes</button></div>
 <p><strong>You need first:</strong> <a href="U01_Linear_Systems.html">Unit 1</a> (RREF, pivots, null space). <a href="U02_Matrices_Determinants.html">Unit 2</a> helps, but only for one link.<br><strong>After this unit you can:</strong> test whether a set is a subspace, throw out redundant vectors, and read four facts about a matrix from one elimination.<br><strong>Time:</strong> about 2½ hours with the practice.</p>
 <details class="sec" open><summary><h2 id="1-why-this-exists">1. Why this exists</h2></summary>
 <p>A screen has only three kinds of light: red, green and blue. From those it makes every colour you see.</p>
 <p>Suppose someone adds a fourth lamp, a yellow one. On a screen, yellow is just red and green together. So the new lamp adds cost, but no new colour.</p>
 <p>This unit turns that into maths:</p>
-<ul><li><strong>Span:</strong> everything you can make.</li><li><strong>Independent:</strong> no ingredient can be made from the others.</li><li><strong>Basis:</strong> an independent set that makes everything, so nothing is missing and nothing is wasted.</li><li><strong>Dimension:</strong> how many ingredients a basis needs.</li></ul>
-<p>In machine learning the ingredients are features. A feature that is a mix of others is the yellow lamp.</p>
+<ul><li><strong>Span:</strong> everything you can make.</li><li><strong>Independent:</strong> no lamp can be replaced by a mix of the others.</li><li><strong>Basis:</strong> an independent set that makes everything, so nothing is missing and nothing is wasted.</li><li><strong>Dimension:</strong> how many lamps a basis needs.</li></ul>
+<p>In machine learning the lamps are features. A feature that is a mix of others is the yellow lamp.</p>
 </details>
 <details class="sec" open><summary><h2 id="2-the-idea-with-arrows">2. The idea, with arrows</h2></summary>
 <figure><svg xmlns="http://www.w3.org/2000/svg" width="720" height="230" viewBox="0 0 720 230" role="img" aria-label="Left: two arrows in different directions reach any point. Right: two arrows on the same line reach only that line">
@@ -27,11 +27,22 @@
 <p>With $(1,0)$ and $(0,1)$ you can reach every point of the plane. Adding $(2,3)$ as a third arrow gives you nothing new, because $(2,3)=2(1,0)+3(0,1)$. On the right, the orange arrow is just three times the blue one, so two arrows do the work of one.</p>
 </details>
 <details class="sec" open><summary><h2 id="3-the-maths">3. The maths</h2></summary>
+<details class="note"><summary>Symbols in this unit, and why these letters</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Symbol</th><th>Say</th><th>What it is</th><th>Why this letter</th></tr></thead><tbody><tr><td>$V,\;W$</td><td>"V, W"</td><td>a vector space, and a smaller one inside it</td><td><strong>v</strong>ector space, and the next letter</td></tr><tr><td>$\mathbf{0}$</td><td>"the zero vector"</td><td>the arrow that goes nowhere</td><td>bold, because it is a list of zeros</td></tr><tr><td>$\mathbf{v}_1,\dots,\mathbf{v}_k$</td><td>"v one to v k"</td><td>some vectors</td><td><strong>v</strong>ector</td></tr><tr><td>$c_1,\dots,c_k$</td><td>"c one to c k"</td><td>how much you take of each</td><td><strong>c</strong>oefficient</td></tr><tr><td>$\mathbf{b}_i$</td><td>"b i"</td><td>the vectors of a basis</td><td><strong>b</strong>asis</td></tr><tr><td>$\lambda,\;\mu,\;\psi$</td><td>"lambda, mu, psi"</td><td>ordinary numbers that multiply vectors</td><td>Greek letters keep them apart from the vectors</td></tr><tr><td>$\dim V$</td><td>"the dimension of V"</td><td>how many vectors a basis needs</td><td><strong>dim</strong>ension</td></tr><tr><td>$r$</td><td>"the rank"</td><td>how many independent directions come out of a matrix</td><td><strong>r</strong>ank</td></tr><tr><td>$\in$</td><td>"is in"</td><td>is a member of</td><td>a form of the Greek letter epsilon</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong> in the physics scenario $T$, $L$, $g$ and $m$ are a time, a length, gravity and a mass, not matrices.</p>
+</div></details>
 <h3 id="3-1-vector-space">3.1 Vector space</h3>
 <p>A <strong>vector space</strong> is a set where you can add any two members and multiply any member by a number, and the result always stays in the set. The usual rules of arithmetic must also hold: order and grouping don't matter in addition, there is a zero, everything has a negative, and $\lambda(\mathbf{x}+\mathbf{y})=\lambda\mathbf{x}+\lambda\mathbf{y}$, $(\lambda+\mu)\mathbf{x}=\lambda\mathbf{x}+\mu\mathbf{x}$, $\lambda(\mu\mathbf{x})=(\lambda\mu)\mathbf{x}$, $1\mathbf{x}=\mathbf{x}$.</p>
 <p>"Vector" doesn't have to mean a column of numbers. All $m\times n$ matrices form a vector space too.</p>
+<blockquote class="say"><p><strong>Say it:</strong> A vector space is a world you can't leave by adding and stretching.</p></blockquote>
+<details class="note"><summary>Story: the word vector, and some graffiti on a bridge</summary><div class="in">
+<p><em>Vector</em> is Latin for "carrier": it carries you from one point to another. William Rowan Hamilton gave the word its mathematical meaning. For years he had tried to multiply triples of numbers. On a walk along a canal in Dublin in 1843 he saw that it needs four numbers and not three, and he cut the formula into the stone of Brougham Bridge with his pocket knife. He called such a number a <em>quaternion</em>, and its three-dimensional part the <em>vector</em>.</p>
+<p>The carving has faded, but people still walk there every year. And quaternions are still at work: computer graphics and spacecraft use them to describe rotations.</p>
+<p>Sources: <a href="https://en.wikipedia.org/wiki/Quaternion">Quaternion</a> and <a href="https://en.wikipedia.org/wiki/Euclidean_vector">Euclidean vector</a>, Wikipedia.</p>
+</div></details>
 <blockquote><p><strong>Groups, in one line.</strong> A set with one operation is a <em>group</em> if it is closed, grouping doesn't matter, there is an identity and everything has an inverse. If order doesn't matter either, it is <em>Abelian</em>. The integers with $+$ are an Abelian group; $\{0,1,2,\dots\}$ with $+$ isn't, because 3 has no negative there.</p></blockquote>
 <h3 id="3-2-subspace-a-two-line-test">3.2 Subspace: a two-line test</h3>
+<blockquote class="say"><p><strong>Say it:</strong> A subspace is a flat piece through the origin: a line, a plane, or one of their higher-dimensional relatives. Mix any two of its members, and you are still on it.</p></blockquote>
 <p>A subset $W$ of a vector space is a <strong>subspace</strong> if:</p>
 <ol><li>$\mathbf{0}\in W$, and</li><li>for all $\mathbf{x},\mathbf{y}\in W$ and numbers $\lambda,\mu$: $\;\lambda\mathbf{x}+\mu\mathbf{y}\in W$.</li></ol>
 <p>Check line 1 first. It takes five seconds and settles many questions.</p>
@@ -40,6 +51,10 @@
 <p>A <strong>linear combination</strong> of $\mathbf{v}_1,\dots,\mathbf{v}_k$ is $c_1\mathbf{v}_1+\dots+c_k\mathbf{v}_k$. The set of all of them is the <strong>span</strong>, and it is always a subspace.</p>
 <p>The vectors are <strong>linearly independent</strong> if</p>
 <div>$$c_1\mathbf{v}_1+\dots+c_k\mathbf{v}_k=\mathbf{0}\quad\text{only when}\quad c_1=\dots=c_k=0.$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> The vectors are independent if the only way to get back to the origin is not to move at all. No vector can cancel the others.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$c_1\mathbf{v}_1+\dots+c_k\mathbf{v}_k$</td><td>walk some distance along each vector, one after the other</td><td>any mix of them looks like this</td></tr><tr><td>$=\mathbf{0}$</td><td>you end where you began</td><td>a round trip</td></tr><tr><td>only when all $c_j=0$</td><td>the only round trip is not to leave</td><td>otherwise one of the walks could be replaced by the others</td></tr></tbody></table></div>
+</div></details>
 <p>Otherwise they are <strong>dependent</strong>.</p>
 <p><strong>Dependent means one is a mix of the others.</strong> If some $c_j\neq0$, divide by it: $\mathbf{v}_j=-\sum_{i\ne j}\frac{c_i}{c_j}\mathbf{v}_i$. Going the other way, if $\mathbf{v}_j$ is a mix of the others, move it across and you have a combination equal to $\mathbf{0}$ in which $\mathbf{v}_j$ has coefficient $-1$. $\blacksquare$</p>
 <p>It says <em>some</em> vector is redundant, not <em>every</em> vector. In $\{(1,0),(2,0),(0,1)\}$, the vector $(0,1)$ is not a mix of the other two, yet the set is dependent.</p>
@@ -51,22 +66,31 @@
 <p><strong>Why.</strong> $c_1\mathbf{v}_1+\dots+c_k\mathbf{v}_k$ is exactly $A\mathbf{c}$. So independence says $A\mathbf{c}=\mathbf{0}$ has only $\mathbf{c}=\mathbf{0}$, which by Unit 1 means no free variables. $\blacksquare$</p>
 <p><strong>Why the mix can be read off.</strong> Row moves never change the solutions of $A\mathbf{c}=\mathbf{0}$. So any relation between the columns of the RREF also holds between the original columns. For a square matrix you can use $\det A\neq0$ instead.</p>
 <h3 id="3-5-basis-and-dimension">3.5 Basis and dimension</h3>
+<blockquote class="say"><p><strong>Say it:</strong> A basis is a complete set of directions without a spare. Complete: you can reach everything. No spare: each place has exactly one address.</p></blockquote>
 <p>A <strong>basis</strong> of $V$ is an independent set that spans $V$. These say the same thing:</p>
 <ul><li>it is a <em>smallest</em> spanning set: remove one vector and something can't be reached;</li><li>it is a <em>largest</em> independent set: add one vector and it becomes dependent;</li><li>every $\mathbf{v}\in V$ is a mix of the basis vectors <strong>in exactly one way</strong>.</li></ul>
 <p><strong>Why only one way.</strong> If $\mathbf{v}=\sum\lambda_i\mathbf{b}_i=\sum\psi_i\mathbf{b}_i$, subtract: $\sum(\lambda_i-\psi_i)\mathbf{b}_i=\mathbf{0}$. Independence forces $\lambda_i=\psi_i$ for every $i$. $\blacksquare$</p>
 <p>A space has many bases, but they all have the <strong>same number</strong> of vectors. That number is the <strong>dimension</strong>.</p>
-<p><strong>Why the same number.</strong> Let $\mathbf{b}_1,\dots,\mathbf{b}_k$ be a basis and take $m&gt;k$ vectors. Each is a mix of the $\mathbf{b}$'s, so its recipe is a column of $k$ numbers. That gives a $k\times m$ matrix with more columns than rows, so some column has no pivot and the $m$ vectors are dependent. So no independent set is bigger than $k$. Two bases can therefore never differ in size. $\blacksquare$</p>
+<details class="note"><summary>Why two bases have the same size (proof)</summary><div class="in">
+<p><strong>Why the same number.</strong> Let $\mathbf{b}_1,\dots,\mathbf{b}_k$ be a basis and take $m&gt;k$ vectors. Each is a mix of the $\mathbf{b}$'s, so its coordinates form a column of $k$ numbers. That gives a $k\times m$ matrix with more columns than rows, so some column has no pivot and the $m$ vectors are dependent. So no independent set is bigger than $k$. Two bases can therefore never differ in size. $\blacksquare$</p>
+</div></details>
 <p>Dimension is <strong>not</strong> the number of entries. The span of $(0,1)$ consists of vectors with two entries, but its dimension is 1.</p>
 <h3 id="3-6-one-elimination-four-answers">3.6 One elimination, four answers</h3>
 <p>Let $A$ be $m\times n$ with rank $r$. Reduce it once:</p>
 <div class="scroll"><table><thead><tr><th>Space</th><th>What it is</th><th>Basis</th><th>Dimension</th></tr></thead><tbody><tr><td>Column space</td><td>all $A\mathbf{x}$</td><td>pivot columns <strong>of the original $A$</strong></td><td>$r$</td></tr><tr><td>Row space</td><td>span of the rows</td><td>non-zero rows of the RREF</td><td>$r$</td></tr><tr><td>Null space</td><td>all $\mathbf{x}$ with $A\mathbf{x}=\mathbf{0}$</td><td>one vector per free variable</td><td>$n-r$</td></tr></tbody></table></div>
 <p>The fourth answer is the rank itself. Two facts follow straight away:</p>
 <div>$$\boxed{\;\mathop{\mathrm{rank}}(A)=\mathop{\mathrm{rank}}(A^T)\;}\qquad\boxed{\;\mathop{\mathrm{rank}}(A)+\dim(\text{null space})=n\;}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Left: a table has as many independent rows as independent columns, even if it is very wide or very tall. Right: every input direction has one of two fates. It survives, or it is crushed to zero. The two counts add up to all directions.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th></tr></thead><tbody><tr><td>$\mathop{\mathrm{rank}}(A)$</td><td>directions that survive</td></tr><tr><td>$\dim(\text{null space})$</td><td>directions that $A$ sends to zero</td></tr><tr><td>$n$</td><td>all input directions: the number of columns</td></tr></tbody></table></div>
+</div></details>
+<details class="note"><summary>Why (proof)</summary><div class="in">
 <p><strong>Why.</strong> Every pivot sits in one row and one column, so both counts give $r$. And every column is either a pivot column ($r$ of them) or a free one ($n-r$). $\blacksquare$</p>
+</div></details>
 <p>The second is the <strong>rank–nullity theorem</strong>. In words: inputs = what survives + what is lost.</p>
 <p><strong>Why original columns?</strong> Row moves change the column space. They keep the <em>relations</em> between columns, so the RREF tells you <em>which</em> columns to take, but you must take them from $A$. The row space is different: row moves only mix rows, so it doesn't change, and you can use the RREF rows directly.</p>
 <h3 id="3-7-mixing-independent-vectors">3.7 Mixing independent vectors</h3>
-<p>Start with independent $\mathbf{b}_1,\dots,\mathbf{b}_k$ and make new vectors $\mathbf{x}_j=B\boldsymbol\lambda_j$. Are the $\mathbf{x}_j$ independent? <strong>Exactly when the recipes $\boldsymbol\lambda_j$ are.</strong> The $\mathbf{b}$'s drop out, because $\sum\psi_j\mathbf{x}_j=B\left(\sum\psi_j\boldsymbol\lambda_j\right)=\mathbf{0}$ forces $\sum\psi_j\boldsymbol\lambda_j=\mathbf{0}$.</p>
+<p>Start with independent $\mathbf{b}_1,\dots,\mathbf{b}_k$ and make new vectors $\mathbf{x}_j=B\boldsymbol\lambda_j$. Are the $\mathbf{x}_j$ independent? <strong>Exactly when the coordinate columns $\boldsymbol\lambda_j$ are.</strong> The $\mathbf{b}$'s drop out, because $\sum\psi_j\mathbf{x}_j=B\left(\sum\psi_j\boldsymbol\lambda_j\right)=\mathbf{0}$ forces $\sum\psi_j\boldsymbol\lambda_j=\mathbf{0}$.</p>
 <p>Starting from independent vectors does not guarantee independent results.</p>
 </details>
 <details class="sec" open><summary><h2 id="4-worked-example">4. Worked example</h2></summary>
@@ -79,7 +103,7 @@
 <p><strong>Step 3: read off everything.</strong></p>
 <ul><li>Pivots are in columns 1, 2, 4. The four vectors are <strong>dependent</strong>.</li><li><strong>Basis of $U$:</strong> $\{\mathbf{x}_1,\mathbf{x}_2,\mathbf{x}_4\}$, the original vectors. $\dim U=3$.</li><li><strong>The redundant one:</strong> column 3 of the RREF is 3 times column 1 minus column 2, so $\mathbf{x}_3=3\mathbf{x}_1-\mathbf{x}_2$.</li><li><strong>Null space:</strong> $\{t(-3,1,1,0)\}$, dimension $4-3=1$ ✓</li></ul>
 <p><strong>Always check</strong> the relation on the original numbers: $3(1)-2=1$, $\;3(0)-1=-1$, $\;3(2)-3=3$, $\;3(-1)-0=-3$, $\;3(1)-1=2$ ✓</p>
-<h3 id="the-same-thing-in-numpy">The same thing in NumPy</h3>
+<details class="note"><summary>The same thing in NumPy</summary><div class="in">
 <pre><code>import numpy as np
 
 x1, x2 = [1, 0, 2, -1, 1], [2, 1, 3, 0, 1]
@@ -91,6 +115,7 @@ print(rank(A), rank(A.T))                        # 3 3
 print(rank(np.column_stack([x1, x2, x4])))       # 3   so these three are a basis
 c, *_ = np.linalg.lstsq(np.column_stack([x1, x2]), np.array(x3), rcond=None)
 print(np.round(c, 6).tolist())                   # [3.0, -1.0]</code></pre>
+</div></details>
 </details>
 <details class="sec" open><summary><h2 id="5-scenarios">5. Scenarios</h2></summary>
 <h3 id="physics-which-formulas-are-even-possible">Physics: which formulas are even possible?</h3>
@@ -99,6 +124,11 @@ print(np.round(c, 6).tolist())                   # [3.0, -1.0]</code></pre>
 <p>"Without units" means that this matrix times $(a,b,c,d)$ is $\mathbf{0}$. So you want its <strong>null space</strong>. The rank is 3 and there are 4 columns, so the dimension is $4-3=1$: there is only <em>one</em> such combination, up to powers.</p>
 <div>$$(a,b,c,d)=(2,-1,1,0)\quad\Longrightarrow\quad\frac{T^2g}{L}=\text{constant}\quad\Longrightarrow\quad T=C\sqrt{\frac Lg}$$</div>
 <p>The power of $m$ is 0. So the mass can't matter, and you found that without solving any equation of motion. Experiments or calculus give the constant: $C=2\pi$ for small swings.</p>
+<details class="note"><summary>Story: reading a secret from a photograph</summary><div class="in">
+<p>After the first nuclear test in 1945, the energy of the explosion was a secret. Later, photographs of the fireball were released, with the time and the scale on them. The British physicist Geoffrey Taylor asked the question of this section: how can the radius $R$ depend on the energy $E$, the time $t$ and the density $\rho$ of the air? Only one combination has no units left over, $\tfrac{R^5\rho}{Et^2}$. So a photograph is enough to work out the energy. His published result was about 22 kilotonnes of TNT.</p>
+<p>Behind it is a null space with a single dimension, just as for the pendulum.</p>
+<p>Source: <a href="https://en.wikipedia.org/wiki/Nuclear_weapon_yield">Nuclear weapon yield, Wikipedia</a>.</p>
+</div></details>
 <h3 id="ai-ml-lora-or-fine-tuning-with-a-thin-matrix">AI/ML: LoRA, or fine-tuning with a thin matrix</h3>
 <p>A layer of a language model has a weight matrix $W$ of size $4096\times4096$, almost 16.8 million numbers. To fine-tune it, you would have to store a change $\Delta W$ of the same size. LoRA (<em>low-rank adaptation</em>) stores a product instead:</p>
 <div>$$\underbrace{\Delta W}_{4096\times4096}=\underbrace{B}_{4096\times8}\;\underbrace{A}_{8\times4096}$$</div>

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 4: Norms, inner products and orthogonality</title>
 <meta name="description" content="Unit 4: Norms, inner products and orthogonality"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../reading.html">How to read maths</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-4-norms-inner-products-and-orthogonality">Unit 4: Norms, inner products and orthogonality</h1>
 <nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-drop-a-perpendicular">The idea: drop a perpendicular</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
-
+<div class="view"><button type="button" data-notes="open">Open all notes</button><button type="button" data-notes="close">Close all notes</button></div>
 <p><strong>You need first:</strong> <a href="U03_Vector_Spaces_Rank.html">Unit 3</a> (basis, null space) and matrix shapes from <a href="U02_Matrices_Determinants.html">Unit 2</a>.<br><strong>After this unit you can:</strong> measure length and angle, test whether a formula is an inner product, project one vector on another, and turn any basis into perpendicular unit vectors.<br><strong>Time:</strong> about 2½ hours with the practice.</p>
 <details class="sec" open><summary><h2 id="1-why-this-exists">1. Why this exists</h2></summary>
 <p>Unit 3 told you which vectors are redundant. It said nothing about <strong>how long</strong> a vector is or <strong>how close</strong> two vectors are. Machine learning needs both all the time: How big is the error? Are these two documents similar? Which point of a subspace is nearest to my data?</p>
@@ -25,19 +25,31 @@
 <p>Almost everything in this unit is that one picture. Cauchy–Schwarz says the shadow is never longer than $\mathbf{u}$. Gram–Schmidt keeps the leftover and throws away the shadow. Least squares keeps the shadow.</p>
 </details>
 <details class="sec" open><summary><h2 id="3-the-maths">3. The maths</h2></summary>
+<details class="note"><summary>Symbols in this unit, and why these letters</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Symbol</th><th>Say</th><th>What it is</th><th>Why this letter</th></tr></thead><tbody><tr><td>$\Vert\mathbf{x}\Vert$</td><td>"the norm of x", "the length of x"</td><td>how long the vector is</td><td>two bars, like a bigger version of $\lvert x\rvert$</td></tr><tr><td>$\ell_1,\;\ell_2$</td><td>"L one, L two"</td><td>two ways to measure length: along city blocks, or straight</td><td>the L is for Henri <strong>L</strong>ebesgue</td></tr><tr><td>$\langle\mathbf{x},\mathbf{y}\rangle$</td><td>"the inner product of x and y"</td><td>how much two vectors agree</td><td>the brackets are only packaging</td></tr><tr><td>$\mathbf{x}^T\mathbf{y}$</td><td>"x transpose y", "x dot y"</td><td>the usual inner product</td><td>a row times a column gives one number</td></tr><tr><td>$\omega$</td><td>"omega"</td><td>the angle between two vectors</td><td>Greek letters are usual for angles</td></tr><tr><td>$\mathop{\mathrm{proj}}_{\mathbf{v}}\mathbf{u}$</td><td>"the projection of u on v"</td><td>the shadow of $\mathbf{u}$ on the line of $\mathbf{v}$</td><td><strong>proj</strong>ection</td></tr><tr><td>$\alpha$</td><td>"alpha"</td><td>how many copies of $\mathbf{v}$ the shadow is long</td><td>only habit</td></tr><tr><td>$Q$</td><td>"Q"</td><td>a matrix whose columns are perpendicular and have length 1</td><td>only habit</td></tr><tr><td>$\mathbf{q}_i$</td><td>"q i"</td><td>one column of $Q$</td><td>the small letter of the matrix</td></tr><tr><td>$R$</td><td>"R"</td><td>the triangular partner of $Q$</td><td><strong>r</strong>ight triangular, another word for upper triangular</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong> in the attention formula of <a href="U15_Transformer_Maths.html">Unit 15</a> $Q$ is a table of <em>queries</em>, and $\mathbf{q}$ is one query.</p>
+</div></details>
 <h3 id="3-1-norm-what-counts-as-a-length">3.1 Norm: what counts as a length</h3>
 <p>A <strong>norm</strong> $\Vert \cdot\Vert $ gives each vector a number, and must satisfy three rules for all $\mathbf{x},\mathbf{y}$ and numbers $\lambda$:</p>
 <ol><li><strong>Scaling:</strong> $\Vert \lambda\mathbf{x}\Vert =|\lambda|\,\Vert \mathbf{x}\Vert $</li><li><strong>Triangle inequality:</strong> $\Vert \mathbf{x}+\mathbf{y}\Vert \le\Vert \mathbf{x}\Vert +\Vert \mathbf{y}\Vert $</li><li><strong>Positive definite:</strong> $\Vert \mathbf{x}\Vert \ge0$, and it is 0 only for $\mathbf{x}=\mathbf{0}$</li></ol>
+<blockquote class="say"><p><strong>Say it:</strong> Twice the arrow has twice the length. A detour is never shorter than the direct way. And only "no arrow" has length 0.</p></blockquote>
 <div class="scroll"><table><thead><tr><th>Name</th><th>Formula</th><th>For $(3,-4)$</th></tr></thead><tbody><tr><td>Manhattan, $\ell_1$</td><td>$\sum\lvert x_i\rvert$</td><td>7</td></tr><tr><td>Euclidean, $\ell_2$</td><td>$\sqrt{\sum x_i^2}$</td><td>5</td></tr></tbody></table></div>
 <h3 id="3-2-inner-product-the-general-dot-product">3.2 Inner product: the general dot product</h3>
 <p>An <strong>inner product</strong> $\langle\mathbf{x},\mathbf{y}\rangle$ must be:</p>
 <ol><li><strong>Linear</strong> in each argument: $\langle\lambda\mathbf{x}+\mu\mathbf{y},\mathbf{z}\rangle=\lambda\langle\mathbf{x},\mathbf{z}\rangle+\mu\langle\mathbf{y},\mathbf{z}\rangle$, and the same on the right</li><li><strong>Symmetric:</strong> $\langle\mathbf{x},\mathbf{y}\rangle=\langle\mathbf{y},\mathbf{x}\rangle$</li><li><strong>Positive definite:</strong> $\langle\mathbf{x},\mathbf{x}\rangle&gt;0$ for every $\mathbf{x}\neq\mathbf{0}$</li></ol>
 <p>The dot product $\mathbf{x}^T\mathbf{y}$ is the usual one. In $\mathbb{R}^n$ there are no surprises beyond it:</p>
 <div>$$\boxed{\;\text{every inner product is }\langle\mathbf{x},\mathbf{y}\rangle=\mathbf{x}^TA\mathbf{y}\text{ with }A\text{ symmetric positive definite}\;}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Every way to say how much two vectors agree is the dot product with a table $A$ in between. The table decides which directions count more.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$\mathbf{x}^T\cdots\mathbf{y}$</td><td>compare the two vectors entry by entry</td><td>this alone is the dot product</td></tr><tr><td>$A$ in the middle</td><td>how much entry $i$ of one counts together with entry $j$ of the other</td><td>$A=I$ gives back the dot product</td></tr><tr><td>symmetric</td><td>$\mathbf{x}$ agrees with $\mathbf{y}$ as much as $\mathbf{y}$ agrees with $\mathbf{x}$</td><td>otherwise "agreement" would make no sense</td></tr><tr><td>positive definite</td><td>every vector agrees with itself</td><td>otherwise lengths could be 0 or negative</td></tr></tbody></table></div>
+</div></details>
+<details class="note"><summary>Why (proof)</summary><div class="in">
 <p><strong>Why.</strong> Write both vectors in the standard basis and use linearity: $\langle\mathbf{x},\mathbf{y}\rangle=\sum_i\sum_jx_i\langle\mathbf{e}_i,\mathbf{e}_j\rangle y_j$, so $A_{ij}=\langle\mathbf{e}_i,\mathbf{e}_j\rangle$. Symmetry of the inner product makes $A$ symmetric, and rule 3 is exactly $\mathbf{x}^TA\mathbf{x}&gt;0$. $\blacksquare$</p>
+</div></details>
 <p>So a question like "is this formula an inner product?" becomes "write down $A$ and test it".</p>
 <h3 id="3-3-positive-definite-matrices">3.3 Positive definite matrices</h3>
 <p>A symmetric $A$ is <strong>positive definite</strong> if $\mathbf{x}^TA\mathbf{x}&gt;0$ for <strong>all</strong> $\mathbf{x}\neq\mathbf{0}$. With $\ge0$ instead it is <strong>positive semi-definite</strong>.</p>
+<blockquote class="say"><p><strong>Say it:</strong> Positive definite means: whichever direction you walk away from the origin, $\mathbf{x}^TA\mathbf{x}$ goes up. It is a bowl with no flat direction.</p></blockquote>
 <p>Ways to test a symmetric matrix:</p>
 <ul><li>$2\times2$, $\begin{bmatrix}a&amp;b\\b&amp;c\end{bmatrix}$: positive definite exactly when $a&gt;0$ and $ac-b^2&gt;0$.</li><li>Any size: all pivots are positive when you eliminate without swaps or scaling. The same thing in determinants: every top-left corner determinant is positive.</li><li>Any size: all eigenvalues are positive (Unit 5).</li></ul>
 <p>Quick rejections: a diagonal entry that isn't positive rules it out, because $\mathbf{e}_i^TA\mathbf{e}_i=a_{ii}$. A singular matrix is also ruled out.</p>
@@ -45,31 +57,53 @@
 <h3 id="3-4-length-distance-and-angle">3.4 Length, distance and angle</h3>
 <p>An inner product gives a norm, $\Vert \mathbf{x}\Vert =\sqrt{\langle\mathbf{x},\mathbf{x}\rangle}$, and a distance, $d(\mathbf{x},\mathbf{y})=\Vert \mathbf{x}-\mathbf{y}\Vert $. Not every norm comes from an inner product; $\ell_1$ doesn't.</p>
 <p><strong>Cauchy–Schwarz:</strong> $\;|\langle\mathbf{u},\mathbf{v}\rangle|\le\Vert \mathbf{u}\Vert \,\Vert \mathbf{v}\Vert $</p>
+<blockquote class="say"><p><strong>Say it:</strong> Two vectors can never agree more than their lengths allow. They reach the limit only if they lie on the same line.</p></blockquote>
+<details class="note"><summary>Proof of Cauchy–Schwarz</summary><div class="in">
 <p><strong>Proof.</strong> For $\mathbf{v}=\mathbf{0}$ both sides are 0. Otherwise a squared length can't be negative, so for any number $\alpha$</p>
 <div>$$0\le\Vert \mathbf{u}-\alpha\mathbf{v}\Vert ^2=\Vert \mathbf{u}\Vert ^2-2\alpha\langle\mathbf{u},\mathbf{v}\rangle+\alpha^2\Vert \mathbf{v}\Vert ^2.$$</div>
 <p>Choose $\alpha=\langle\mathbf{u},\mathbf{v}\rangle/\Vert \mathbf{v}\Vert ^2$, which makes $\alpha\mathbf{v}$ the shadow. This leaves $0\le\Vert \mathbf{u}\Vert ^2-\langle\mathbf{u},\mathbf{v}\rangle^2/\Vert \mathbf{v}\Vert ^2$. Rearrange. $\blacksquare$</p>
+</div></details>
 <p>Equality holds exactly when one vector is a multiple of the other.</p>
 <p>Because of this, the ratio below always lies between $-1$ and $1$, so it can be a cosine:</p>
 <div>$$\cos\omega=\frac{\langle\mathbf{x},\mathbf{y}\rangle}{\Vert \mathbf{x}\Vert \,\Vert \mathbf{y}\Vert }$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Take how much the two vectors agree, and divide out their lengths. What is left is pure direction: 1 for the same way, 0 for unrelated, −1 for opposite.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$\langle\mathbf{x},\mathbf{y}\rangle$</td><td>the raw agreement</td><td>it grows with the lengths, so it can't be compared fairly</td></tr><tr><td>$\Vert\mathbf{x}\Vert\,\Vert\mathbf{y}\Vert$</td><td>the largest agreement these lengths allow</td><td>by Cauchy–Schwarz</td></tr><tr><td>the fraction</td><td>which part of the possible agreement is reached</td><td>always between −1 and 1</td></tr></tbody></table></div>
+</div></details>
 <p>Vectors are <strong>orthogonal</strong> when $\langle\mathbf{x},\mathbf{y}\rangle=0$. <strong>This depends on the inner product.</strong> $(1,1)$ and $(-1,1)$ are orthogonal under the dot product. With $A=\begin{bmatrix}3&amp;0\\0&amp;1\end{bmatrix}$ the inner product is $-3+1=-2$, both lengths are $2$, and $\cos\omega=-\tfrac12$.</p>
 <h3 id="3-5-projection">3.5 Projection</h3>
 <p>The shadow of $\mathbf{u}$ on $\mathbf{v}$ is $\alpha\mathbf{v}$, with $\alpha$ chosen so that the leftover is perpendicular to $\mathbf{v}$:</p>
 <div>$$(\mathbf{u}-\alpha\mathbf{v})^T\mathbf{v}=0\quad\Longrightarrow\quad\mathop{\mathrm{proj}}_{\mathbf{v}}\mathbf{u}=\frac{\mathbf{u}^T\mathbf{v}}{\mathbf{v}^T\mathbf{v}}\,\mathbf{v}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> The projection is the shadow of u on the line of v: as long as u reaches in the direction of v, and lying along v.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$\mathbf{u}^T\mathbf{v}$</td><td>how much $\mathbf{u}$ goes along with $\mathbf{v}$</td><td>negative if it goes the other way</td></tr><tr><td>$\mathbf{v}^T\mathbf{v}$</td><td>the squared length of $\mathbf{v}$</td><td>divides out how long $\mathbf{v}$ happens to be</td></tr><tr><td>$\mathbf{v}$ at the end</td><td>the direction in which the shadow lies</td><td>turns the number back into an arrow</td></tr><tr><td>$\mathbf{u}-\alpha\mathbf{v}$</td><td>what is left of $\mathbf{u}$ without its shadow</td><td>it must be perpendicular, like light falling straight down</td></tr></tbody></table></div>
+</div></details>
+<div class="live" data-live="shadow"></div>
 <p><strong>Onto a whole subspace.</strong> Put a basis in the columns of $A$. The projection of $\mathbf{b}$ is $A\mathbf{c}$, and the leftover must be perpendicular to every column: $A^T(\mathbf{b}-A\mathbf{c})=\mathbf{0}$. This gives the <strong>normal equations</strong></p>
 <div>$$A^TA\,\mathbf{c}=A^T\mathbf{b}.$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Choose the weights so that the leftover error is perpendicular to everything the model can do. Then no small change of the weights can reduce it.</p></blockquote>
+<details class="note"><summary>Story: the planet that got lost</summary><div class="in">
+<p>On 1 January 1801 Giuseppe Piazzi discovered a new body in the sky, Ceres. He followed it until February, when he fell ill, and soon it was too close to the Sun to be seen. Where would it come out again? There were only a few measurements, all with errors. The 24-year-old Carl Friedrich Gauss worked out an orbit, and at the end of the year Ceres was found again near the place he had predicted.</p>
+<p>This success helped to make <em>least squares</em> famous: choose the curve with the smallest total squared error. Adrien-Marie Legendre was the first to publish the method, in 1805. Gauss claimed that he had known it for years, and the two quarrelled about who was first. Every regression you run is a relative of that search for a lost dot of light.</p>
+<p>Sources: <a href="https://en.wikipedia.org/wiki/Ceres_%28dwarf_planet%29">Ceres</a> and <a href="https://en.wikipedia.org/wiki/Least_squares">Least squares</a>, Wikipedia.</p>
+</div></details>
 <p>This is linear regression: $A$ holds the data, $\mathbf{c}$ the weights, and $A\mathbf{c}$ the predictions nearest to $\mathbf{b}$.</p>
 <p><strong>Can it always be solved uniquely?</strong> Only if $A^TA$ is invertible, and that holds exactly when the columns of $A$ are independent, because <strong>$A^TA$ and $A$ have the same null space.</strong> If $A\mathbf{x}=\mathbf{0}$ then $A^TA\mathbf{x}=\mathbf{0}$. Conversely, if $A^TA\mathbf{x}=\mathbf{0}$ then $0=\mathbf{x}^TA^TA\mathbf{x}=\Vert A\mathbf{x}\Vert ^2$, so $A\mathbf{x}=\mathbf{0}$. $\blacksquare$</p>
 <h3 id="3-6-orthonormal-vectors-and-orthogonal-matrices">3.6 Orthonormal vectors and orthogonal matrices</h3>
 <p>Vectors are <strong>orthonormal</strong> if they are orthogonal to each other and each has length 1. Coordinates in an orthonormal basis need no equation solving: the coefficient of $\mathbf{q}_i$ in $\mathbf{x}$ is just $\mathbf{q}_i^T\mathbf{x}$.</p>
 <p>A <strong>square</strong> matrix $Q$ with orthonormal columns is called an <strong>orthogonal matrix</strong> (the name really ought to be "orthonormal"). Entry $(i,j)$ of $Q^TQ$ is $\mathbf{q}_i^T\mathbf{q}_j$, so</p>
 <div>$$Q^TQ=I=QQ^T,\qquad Q^{-1}=Q^T.$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> A matrix with perpendicular columns of length 1 only turns or mirrors. To undo it, you just flip it over.</p></blockquote>
 <p>It preserves lengths and angles: $\Vert Q\mathbf{x}\Vert ^2=\mathbf{x}^TQ^TQ\mathbf{x}=\Vert \mathbf{x}\Vert ^2$. So it can only rotate or reflect. Also $\det Q=\pm1$. Example: $\begin{bmatrix}\cos\theta&amp;-\sin\theta\\\sin\theta&amp;\cos\theta\end{bmatrix}$.</p>
 <p>If $Q$ has orthonormal columns but isn't square, then $Q^TQ=I$ still holds but $QQ^T$ is not $I$.</p>
 <h3 id="3-7-gram-schmidt">3.7 Gram–Schmidt</h3>
 <p>Turn a basis $\mathbf{u}_1,\mathbf{u}_2,\dots$ into an orthogonal one by removing the shadows on everything already done:</p>
 <div>$$\mathbf{v}_1=\mathbf{u}_1,\qquad\mathbf{v}_2=\mathbf{u}_2-\frac{\mathbf{u}_2^T\mathbf{v}_1}{\mathbf{v}_1^T\mathbf{v}_1}\mathbf{v}_1,\qquad\mathbf{v}_3=\mathbf{u}_3-\frac{\mathbf{u}_3^T\mathbf{v}_1}{\mathbf{v}_1^T\mathbf{v}_1}\mathbf{v}_1-\frac{\mathbf{u}_3^T\mathbf{v}_2}{\mathbf{v}_2^T\mathbf{v}_2}\mathbf{v}_2,\;\dots$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Take the vectors one at a time. From each one remove its shadows on the ones you have already finished. Whatever is left points in a new direction.</p></blockquote>
 <p>Divide each by its length at the end to get $\mathbf{q}_1,\mathbf{q}_2,\dots$ At every stage the span is unchanged.</p>
+<details class="note"><summary>A shortcut by elimination</summary><div class="in">
 <p><strong>A shortcut by elimination.</strong> Put the basis in the columns of $A$ and run elimination (downwards only, no swaps, no scaling) on $[A^TA\mid A^T]$. The rows on the right become $\mathbf{v}_1^T,\mathbf{v}_2^T,\dots$ It works because elimination gives $L^{-1}A^T=Q^T$, and then $Q^TQ=U(L^{-1})^T$ is both symmetric and upper triangular, so it must be diagonal.</p>
+</div></details>
 <p><strong>QR decomposition.</strong> With the $\mathbf{q}$'s in the columns of $Q$, we get $A=QR$, where $R=Q^TA$ is upper triangular.</p>
 </details>
 <details class="sec" open><summary><h2 id="4-worked-example">4. Worked example</h2></summary>
@@ -82,7 +116,7 @@
 <p><strong>Step 4: normalise.</strong> Multiplying a vector by a positive number doesn't change its direction, so clear the fractions first:</p>
 <div>$$\mathbf{q}_1=\tfrac1{\sqrt2}(1,1,0),\qquad\mathbf{q}_2=\tfrac1{\sqrt6}(1,-1,2),\qquad\mathbf{q}_3=\tfrac1{\sqrt3}(-1,1,1)$$</div>
 <p><strong>Always check every pair:</strong> $\mathbf{q}_1\cdot\mathbf{q}_2\propto1-1+0=0$, $\;\mathbf{q}_1\cdot\mathbf{q}_3\propto-1+1+0=0$, $\;\mathbf{q}_2\cdot\mathbf{q}_3\propto-1-1+2=0$ ✓</p>
-<h3 id="the-same-thing-in-numpy">The same thing in NumPy</h3>
+<details class="note"><summary>The same thing in NumPy</summary><div class="in">
 <pre><code>import numpy as np
 
 A = np.array([[1, 1, 0], [1, 0, 1], [0, 1, 1]], float)   # u1, u2, u3 as columns
@@ -94,6 +128,7 @@ Q = np.column_stack(Q)
 R = Q.T @ A
 print(np.allclose(Q.T @ Q, np.eye(3)), np.allclose(Q @ R, A))   # True True
 print(np.allclose(np.tril(R, -1), 0))                           # True, R is upper triangular</code></pre>
+</div></details>
 <p><code>np.linalg.qr(A)</code> does this more accurately. Its columns may have the opposite sign, which is just as correct.</p>
 </details>
 <details class="sec" open><summary><h2 id="5-scenarios">5. Scenarios</h2></summary>
@@ -138,4 +173,4 @@ print(np.allclose(np.tril(R, -1), 0))                           # True, R is upp
 <ul><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> sections 3.1 to 3.5 (norms, inner products, angles, orthonormal bases) and 3.8 (projections).</li><li><strong>Strang, <em>Introduction to Linear Algebra</em>:</strong> the chapter on orthogonality: projections, least squares and Gram–Schmidt.</li><li><strong>Aggarwal, <em>Linear Algebra and Optimization for Machine Learning</em>:</strong> least squares seen as a projection.</li></ul>
 </details>
 <nav class="pager"><a href="U03_Vector_Spaces_Rank.html">Previous<br>Unit 3: Vector spaces, basis and rank</a><a href="U05_Eigenvalues.html">Next<br>Unit 5: Eigenvalues, diagonalisation and Cholesky</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/page.js"></script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/live.js"></script><script src="../assets/page.js"></script></body></html>

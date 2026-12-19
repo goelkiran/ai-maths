@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 3 solutions: Vector spaces, basis and rank</title>
 <meta name="description" content="Unit 3 solutions: Vector spaces, basis and rank"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../reading.html">How to read maths</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-3-solutions-vector-spaces-basis-and-rank">Unit 3 solutions: Vector spaces, basis and rank</h1>
 <nav class="toc"><a href="#easy">Easy</a> <a href="#medium">Medium</a> <a href="#challenge">Challenge</a></nav>
 
@@ -29,7 +29,7 @@
 <div>$$\begin{bmatrix}1&amp;0&amp;1&amp;2&amp;1\\2&amp;1&amp;0&amp;3&amp;1\\0&amp;1&amp;-2&amp;-1&amp;-1\\1&amp;1&amp;1&amp;1&amp;0\end{bmatrix}\to\begin{bmatrix}1&amp;0&amp;1&amp;2&amp;1\\0&amp;1&amp;-2&amp;-1&amp;-1\\0&amp;1&amp;-2&amp;-1&amp;-1\\0&amp;1&amp;0&amp;-1&amp;-1\end{bmatrix}\to\begin{bmatrix}1&amp;0&amp;1&amp;2&amp;1\\0&amp;1&amp;-2&amp;-1&amp;-1\\0&amp;0&amp;0&amp;0&amp;0\\0&amp;0&amp;2&amp;0&amp;0\end{bmatrix}$$</div>
 <p>Three non-zero rows with pivots, so the <strong>dimension is 3</strong>. The third vector is the second minus twice the first.</p>
 <h3 id="problem-5">Problem 5</h3>
-<p><strong>Start:</strong> by 3.7 the $\mathbf{b}$'s don't matter. Test the recipes, one per <strong>column</strong>.</p>
+<p><strong>Start:</strong> by 3.7 the $\mathbf{b}$'s don't matter. Test the coordinate columns.</p>
 <p><strong>(a)</strong></p>
 <div>$$\det\begin{bmatrix}1&amp;0&amp;1\\1&amp;1&amp;0\\0&amp;1&amp;1\end{bmatrix}=1(1)-0+1(1)=2\neq0\quad\Longrightarrow\quad\textbf{independent}$$</div>
 <p><strong>(b)</strong> Add all three: $(\mathbf{b}_1-\mathbf{b}_2)+(\mathbf{b}_2-\mathbf{b}_3)+(\mathbf{b}_3-\mathbf{b}_1)=\mathbf{0}$. A combination with coefficients $1,1,1$ gives $\mathbf{0}$, so they are <strong>dependent</strong>.</p>
@@ -60,7 +60,7 @@
 <h3 id="problem-9">Problem 9</h3>
 <p><strong>Start:</strong> think of columns. Every column of $BA$ is a mix of the columns of $B$.</p>
 <p><strong>(a)</strong> Every column of $B_1A_1+B_2A_2$ is a mix of the 4 columns of $B_1$ and the 4 columns of $B_2$. So the column space is spanned by 8 vectors, and the rank is at most <strong>8</strong>. $\blacksquare$ (You can also write the sum as $[B_1\;B_2]\begin{bmatrix}A_1\\A_2\end{bmatrix}$.)</p>
-<p><strong>(b) Yes.</strong> Let $M$ have rank 4. Choose a basis of its column space: 4 vectors. Put them in the columns of $B$. Every column of $M$ is a mix of them in exactly one way. Put those recipes in the columns of $A$. Then $M=BA$. $\blacksquare$</p>
+<p><strong>(b) Yes.</strong> Let $M$ have rank 4. Choose a basis of its column space: 4 vectors. Put them in the columns of $B$. Every column of $M$ is a mix of them in exactly one way. Put the numbers of each mix in the columns of $A$. Then $M=BA$. $\blacksquare$</p>
 <p>So "rank at most $r$" and "product of two thin matrices of width $r$" are the same thing. LoRA can express every low-rank change, and nothing else.</p>
 <h3 id="problem-10">Problem 10</h3>
 <p><strong>Start:</strong> one column for each quantity, one row for each unit. A newton is kg·m/s².</p>

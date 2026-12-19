@@ -24,13 +24,61 @@ Feed the unit square into a $`2\times2`$ matrix. The corner $`(1,0)`$ goes to th
 
 In 3D it scales volume. A negative determinant means the space was also flipped over, like a mirror image.
 
+> **Say it:** The determinant is the factor by which the matrix scales every area. If it is 0, the plane has been crushed onto a line, and nobody can undo that.
+
+<!-- live:matrix -->
+
+<details><summary>Story: why it is called a matrix</summary>
+
+*Matrix* is an old word for a womb. James Joseph Sylvester chose it in 1850. For him the interesting objects were determinants, and he saw the rectangle of numbers as the thing they are born from: remove some rows and columns, and out comes a determinant. A year later he wrote that different systems of determinants may be "engendered from the womb of a common parent".
+
+It helps to remember the order of the ideas. Determinants came first, and the matrix was only their container. Today the container is the star.
+
+Source: [Matrix (mathematics), Wikipedia](https://en.wikipedia.org/wiki/Matrix_%28mathematics%29), which quotes Sylvester's papers.
+
+</details>
+
 ## 3. The maths
+
+<details><summary>Symbols in this unit, and why these letters</summary>
+
+| Symbol | Say | What it is | Why this letter |
+|---|---|---|---|
+| $`a_{ij}`$ | "a i j" | the number in row $`i`$ and column $`j`$ | the small letter of the matrix; row first, then column |
+| $`A^T`$ | "A transpose" | the matrix turned over: rows become columns | **t**ranspose |
+| $`\det A`$ | "the determinant of A" | by how much $`A`$ scales area or volume | **det**erminant: it *determines* whether there is exactly one solution |
+| $`M_{ij}`$ | "the minor" | a smaller determinant, with one row and one column removed | **m**inor |
+| $`C_{ij}`$ | "the cofactor" | the minor with its chessboard sign | **c**ofactor |
+| $`\mathop{\mathrm{adj}}A`$ | "the adjoint of A" | all cofactors, turned over | **adj**oint |
+| $`E`$ | "E" | one row move, written as a matrix | **e**lementary |
+| $`L,\;U`$ | "L, U" | triangular matrices | **l**ower and **u**pper |
+| $`I`$ | "the identity" | ones on the diagonal, zeros elsewhere | **i**dentity |
+| $`n!`$ | "n factorial" | $`1\cdot2\cdot3\cdots n`$ | the exclamation mark fits: it grows shockingly fast |
+
+**Watch out:** $`L`$ is a triangular matrix here. From [Unit 8](U08_Gradients_Backprop.md) on, $`L`$ is usually the loss. And $`A^T`$ has nothing to do with "$`A`$ to the power $`T`$".
+
+</details>
 
 ### 3.1 Multiplying: check shapes first
 
 ```math
 \underbrace{A}_{m\times p}\;\underbrace{B}_{p\times n}=\underbrace{C}_{m\times n},\qquad c_{ij}=\sum_{k=1}^{p}a_{ik}\,b_{kj}
 ```
+
+> **Say it:** Every entry of the product is one row of the first matrix meeting one column of the second: multiply them partner by partner and add.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`c_{ij}`$ | the result in row $`i`$, column $`j`$ | one number for each pair of a row and a column |
+| $`a_{ik}`$ | walks along row $`i`$ of $`A`$ | $`i`$ stays, $`k`$ moves |
+| $`b_{kj}`$ | walks down column $`j`$ of $`B`$ | $`j`$ stays, $`k`$ moves |
+| $`\sum_{k=1}^{p}`$ | add up over all $`p`$ partners | $`k`$ is the place where row and column meet, so it disappears from the answer |
+
+The inner size $`p`$ is the number of partners. That is the whole reason why the inner sizes must match.
+
+</details>
 
 The inner sizes must match, and the outer sizes give the answer's shape. Write the sizes underneath **every time**.
 
@@ -76,6 +124,8 @@ Expand along any row or column; the answer is the same:
 \det A=a_{i1}C_{i1}+a_{i2}C_{i2}+\dots+a_{in}C_{in}
 ```
 
+> **Say it:** Walk along one row. Multiply each entry by the determinant of what is left when you cross out its row and its column, give it the chessboard sign, and add.
+
 **Pick the row or column with the most zeros.** Only square matrices have determinants.
 
 ### 3.4 The determinant, the fast way
@@ -94,9 +144,15 @@ A triangular matrix has $`\det=`$ the product of its diagonal. So reduce $`A`$ t
 \det A=(-1)^{s}\,u_{11}u_{22}\cdots u_{nn},\qquad s=\text{number of swaps}.
 ```
 
+> **Say it:** Make the matrix triangular and multiply the diagonal. Each swap of two rows turns the sign over once.
+
+<details><summary>Why these rules hold (proofs)</summary>
+
 **Why two equal rows give 0.** Swap them. The matrix hasn't changed, but the determinant must change sign. So $`D=-D`$, which forces $`D=0`$. $`\blacksquare`$
 
 **Why adding a multiple changes nothing.** Expand along the changed row. The result splits into $`\det A`$ plus $`c`$ times the determinant of a matrix with two equal rows, and that is 0. $`\blacksquare`$
+
+</details>
 
 ### 3.5 What the determinant tells you
 
@@ -108,13 +164,19 @@ For an $`n\times n`$ matrix these all say the same thing:
 - $`A\mathbf{x}=\mathbf{0}`$ has only the solution $`\mathbf{x}=\mathbf{0}`$
 - $`A\mathbf{x}=\mathbf{b}`$ has exactly one solution for every $`\mathbf{b}`$
 
+<details><summary>Why they all say the same (proof)</summary>
+
 **Why.** Elimination takes $`A`$ to $`U`$ and never turns a non-zero determinant into zero. $`\det U`$ is the product of the diagonal, so it is non-zero exactly when there are $`n`$ pivots. The rest is Unit 1. $`\blacksquare`$
+
+</details>
 
 Useful rules:
 
 ```math
 \det(AB)=\det A\,\det B,\quad \det A^T=\det A,\quad \det A^{-1}=\frac1{\det A},\quad \det(cA)=c^{n}\det A
 ```
+
+> **Say it:** One matrix after the other: the scale factors multiply. Undoing a matrix undoes its scaling. And if all $`n`$ directions are stretched by $`c`$, the volume is multiplied by $`c`$ once for each direction.
 
 The last one has $`c^n`$ because **every one of the $`n`$ rows** is multiplied by $`c`$. There is no rule for $`\det(A+B)`$.
 
@@ -126,7 +188,13 @@ Put every cofactor in place and transpose. That is the **adjoint**, $`\mathop{\m
 A\,\mathop{\mathrm{adj}}A=(\det A)\,I\quad\Longrightarrow\quad A^{-1}=\frac{\mathop{\mathrm{adj}}A}{\det A},\quad\text{only if }\det A\neq0.
 ```
 
+> **Say it:** To undo a matrix, collect its cofactors, turn the table over, and divide by the determinant. If the determinant is 0 there is nothing to divide by, and the matrix can't be undone.
+
+<details><summary>Why it works (proof)</summary>
+
 **Why it works.** The $`(i,i)`$ entry of $`A\mathop{\mathrm{adj}}A`$ is row $`i`$ times its own cofactors, which is $`\det A`$. The $`(i,j)`$ entry with $`i\ne j`$ is row $`i`$ times the cofactors of row $`j`$. That is the determinant of a matrix whose rows $`i`$ and $`j`$ are equal, so it is 0. $`\blacksquare`$
+
+</details>
 
 For $`2\times2`$: swap the diagonal, change the sign of the other two, divide by the determinant.
 
@@ -137,6 +205,8 @@ For $`2\times2`$: swap the diagonal, change the sign of the other two, divide by
 For $`3\times3`$ the adjoint and $`[A\mid I]`$ (Unit 1) take similar effort. From $`4\times4`$ up, use $`[A\mid I]`$.
 
 ### 3.7 Elimination as multiplication: $`A=LU`$
+
+> **Say it:** $`A=LU`$ splits a hard problem into two easy ones. $`U`$ is what elimination leaves behind, and $`L`$ is the diary of the steps that led there.
 
 Each row move is the same as multiplying on the left by an **elementary matrix**: the identity with that one move done to it. For example, $`R_2-2R_1`$ is
 
@@ -197,7 +267,7 @@ For example, $`C_{12}=-(1\cdot5-2\cdot4)=3`$.
 
 **Always check** one row of $`AA^{-1}`$. Row 1 times column 1: $`2(-1)+1(1.5)+3(0.5)=1`$ ✓
 
-### The same thing in NumPy
+<details><summary>The same thing in NumPy</summary>
 
 ```python
 import numpy as np
@@ -209,6 +279,8 @@ print(np.round(np.linalg.inv(A), 6).tolist())  # [[-1.0, -1.0, 1.0], [1.5, -1.0,
 r = np.array([[1.], [2.], [3.]])               # a column, shape (3, 1)
 print((r.T @ r).shape, (r @ r.T).shape)        # (1, 1) (3, 3)
 ```
+
+</details>
 
 Never test `det(A) == 0` in code. Rounding makes a singular matrix come out as something like `1e-17`, and a perfectly good matrix can have a tiny determinant. Use `np.linalg.matrix_rank` or `np.linalg.cond`.
 

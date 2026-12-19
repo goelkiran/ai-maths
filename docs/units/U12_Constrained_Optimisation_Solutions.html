@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 12 solutions: Constraints, Lagrange multipliers, duality and KKT</title>
 <meta name="description" content="Unit 12 solutions: Constraints, Lagrange multipliers, duality and KKT"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../reading.html">How to read maths</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-12-solutions-constraints-lagrange-multipliers-duality-and-kkt">Unit 12 solutions: Constraints, Lagrange multipliers, duality and KKT</h1>
 <nav class="toc"><a href="#easy">Easy</a> <a href="#medium">Medium</a> <a href="#challenge">Challenge</a></nav>
 
@@ -55,7 +55,7 @@
 <div>$$\max\;4\lambda_1+5\lambda_2\quad\text{s.t.}\quad\lambda_1+\lambda_2+\lambda_3=2,\quad\lambda_1+2\lambda_2=3,\quad\boldsymbol\lambda\ge0$$</div>
 <p>Solve in terms of $\lambda_3$: $\lambda_2=1+\lambda_3$ and $\lambda_1=1-2\lambda_3$. The objective is $9-3\lambda_3$, which is largest at $\lambda_3=0$: $\boldsymbol\lambda=(1,1,0)$ with the value <strong>9</strong>.</p>
 <p><strong>(d)</strong> $\lambda_1,\lambda_2&gt;0$, so the first two rules are tight: $x_1+x_2=4$ and $x_1+2x_2=5$ give $\mathbf{x}=(3,1)$. The cost is $6+3=\mathbf9$. The two values agree ✓</p>
-<p><strong>(e)</strong> They are <strong>shadow prices</strong>. One more unit of required protein would raise the cost by 1, and one more unit of vitamins also by 1. If a shop sold pure protein for less than 1, you should buy it. The third price is 0, because $x_1=3&gt;0$: that rule isn't in the way.</p>
+<p><strong>(e)</strong> They are <strong>shadow prices</strong>. One more required processor would raise the cost by 1, and one more unit of memory also by 1. If somebody offered you a single processor for less than 1, you should rent it. The third price is 0, because $x_1=3&gt;0$: that rule isn't in the way.</p>
 <h3 id="problem-8">Problem 8</h3>
 <p><strong>(a) Start:</strong> $1+2\nu x=0$ and $2+2\nu y=0$, so $y=2x$.</p>
 <p>With $x^2+y^2=5$: $5x^2=5$, so the candidates are $(1,2)$ with $f=5$ and $(-1,-2)$ with $f=-5$. The circle is closed and bounded, so a maximum and a minimum exist, and they must be among the candidates. <strong>Settled:</strong> maximum 5, minimum $-5$.</p>

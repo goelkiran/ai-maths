@@ -20,6 +20,25 @@ At the best point you can't go lower without crossing the wall. So the downhill 
 
 ## 3. The maths
 
+<details><summary>Symbols in this unit, and why these letters</summary>
+
+| Symbol | Say | What it is | Why this letter |
+|---|---|---|---|
+| $`\min,\;\max`$ | "minimise, maximise" | find the smallest or the largest value | **min**imum, **max**imum |
+| s.t. | "subject to" | here come the rules | short for **s**ubject **t**o |
+| $`g_i,\;h_j`$ | "g i, h j" | the rules: "at most 0" and "exactly 0" | the letters after $`f`$ |
+| $`\mathcal L`$ | "the Lagrangian" | the goal plus the priced rules | Joseph-Louis **L**agrange; the curly letter keeps it apart from a loss $`L`$ |
+| $`\lambda_i`$ | "lambda i" | the price of an inequality, never negative | the usual letter for a multiplier |
+| $`\nu_j`$ | "nu j" | the price of an equality, any sign | only habit; it looks like a v, but it is a Greek n |
+| $`\mathbf{x}^*`$ | "x star" | the best point | the star marks the winner |
+| $`D(\boldsymbol\lambda,\boldsymbol\nu)`$ | "the dual function" | the best you can do at fixed prices | **d**ual |
+| $`\tilde{\mathbf{x}}`$ | "x tilde" | some allowed point, not necessarily the best | the wave means "another one" |
+| $`\Longrightarrow`$ | "therefore" | the right side follows from the left | an arrow of reasoning |
+
+**Watch out:** $`\lambda`$ was an eigenvalue in [Unit 5](U05_Eigenvalues.md). In PCA ([Unit 13](U13_PCA.md)) it is both at once.
+
+</details>
+
 ### 3.1 Equality constraints: Lagrange multipliers
 
 To minimise or maximise $`f(\mathbf{x})`$ subject to $`h(\mathbf{x})=0`$, form the **Lagrangian** and find where all its slopes vanish:
@@ -27,6 +46,19 @@ To minimise or maximise $`f(\mathbf{x})`$ subject to $`h(\mathbf{x})=0`$, form t
 ```math
 \mathcal L(\mathbf{x},\nu)=f(\mathbf{x})+\nu\,h(\mathbf{x}),\qquad\nabla_{\mathbf{x}}\mathcal L=\mathbf{0},\qquad h(\mathbf{x})=0
 ```
+
+> **Say it:** Put a price on breaking the rule, and add it to what you want to minimise. With the right price, nobody wants to break the rule any more, and you can forget that it was a rule.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`f(\mathbf{x})`$ | what you really want | the goal hasn't changed |
+| $`h(\mathbf{x})`$ | by how much the rule is broken | 0 when you keep it |
+| $`\nu`$ | the price for each unit of breaking it | an unknown, found together with $`\mathbf{x}`$ |
+| $`\nabla_{\mathbf{x}}\mathcal L=\mathbf{0}`$ | at the right price there is nothing left to gain in any direction | the pull of the goal and the push of the rule cancel |
+
+</details>
 
 The first condition says $`\nabla f=-\nu\nabla h`$: the two gradients are parallel. $`\nu`$ may have **any sign**. (Some books write $`f-\nu h`$. Only the sign of $`\nu`$ changes.) This needs $`\nabla h\neq\mathbf{0}`$ at the point.
 
@@ -47,11 +79,15 @@ Always rewrite the problem like this first:
 \mathcal L(\mathbf{x},\boldsymbol\lambda,\boldsymbol\nu)=f(\mathbf{x})+\sum\lambda_ig_i(\mathbf{x})+\sum\nu_jh_j(\mathbf{x}),\qquad\lambda_i\ge0
 ```
 
+> **Say it:** The goal, plus a fine for every rule that is broken.
+
 **Why $`\lambda\ge0`$.** It is a price for breaking a rule. A violation ($`g>0`$) must make things worse, so the price can't be negative.
 
 ### 3.3 The KKT conditions
 
 At the best point $`\mathbf{x}^*`$ there are multipliers with
+
+> **Say it:** At the best point all forces balance, all rules are kept, no price is negative, and you only pay for the rules that really stop you.
 
 | Condition | Formula | In words |
 |---|---|---|
@@ -59,6 +95,18 @@ At the best point $`\mathbf{x}^*`$ there are multipliers with
 | Primal feasibility | $`g_i\le0`$, $`\;h_j=0`$ | the rules are kept |
 | Dual feasibility | $`\lambda_i\ge0`$ | no negative prices |
 | Complementary slackness | $`\lambda_ig_i=0`$ | a rule that isn't tight costs nothing |
+
+<!-- live:wall -->
+
+<details><summary>Story: the student who was first</summary>
+
+These conditions became famous in 1951, when Harold Kuhn and Albert Tucker published them. For years they were called the *Kuhn–Tucker* conditions. Later it turned out that a student in Chicago had already stated them in his master's thesis in 1939. William Karush never published the work in a journal, and hardly anybody noticed. Since then a K has been added in front: KKT.
+
+Karush worked on the Manhattan Project during the war, signed the petition against using the bomb without warning, and later was active for peace. Keep his name in mind when you think that nobody will ever read your thesis.
+
+Sources: [Karush–Kuhn–Tucker conditions](https://en.wikipedia.org/wiki/Karush%E2%80%93Kuhn%E2%80%93Tucker_conditions) and [William Karush](https://en.wikipedia.org/wiki/William_Karush), Wikipedia.
+
+</details>
 
 **When they are enough.** If $`f`$ and all $`g_i`$ are convex and the $`h_j`$ are linear, then any point that satisfies KKT is a global minimum. They are also *necessary* when Slater's condition (3.5) holds.
 
@@ -72,6 +120,10 @@ Fix the prices $`\boldsymbol\lambda,\boldsymbol\nu`$ and let $`\mathbf{x}`$ move
 D(\boldsymbol\lambda,\boldsymbol\nu)=\min_{\mathbf{x}}\mathcal L(\mathbf{x},\boldsymbol\lambda,\boldsymbol\nu)\qquad\qquad\text{dual problem: }\max_{\boldsymbol\lambda\ge0,\;\boldsymbol\nu}D(\boldsymbol\lambda,\boldsymbol\nu)
 ```
 
+> **Say it:** Two players. You choose x to make the total small, and your opponent sets the prices to make it large. The dual problem asks for the opponent's best prices.
+
+<details><summary>Weak duality: every dual value is a lower bound (proof)</summary>
+
 **Weak duality: every dual value is a lower bound.** Let $`\tilde{\mathbf{x}}`$ be any allowed point. Then
 
 ```math
@@ -80,9 +132,13 @@ D(\boldsymbol\lambda,\boldsymbol\nu)\le\mathcal L(\tilde{\mathbf{x}},\boldsymbol
 
 This holds for **every** problem, convex or not. It gives a quick check: if a dual value and an allowed $`f`$ value are equal, both are optimal.
 
+</details>
+
 **$`D`$ is always concave,** because for each fixed $`\mathbf{x}`$ the Lagrangian is a straight-line function of $`(\boldsymbol\lambda,\boldsymbol\nu)`$, and the minimum of straight lines is concave. So the dual is a well-behaved problem even when the original isn't.
 
 ### 3.5 Strong duality
+
+> **Say it:** Pushing down from above and up from below, the two players meet at the same number. That happens if the problem is a proper bowl and the rules leave some room.
 
 The two best values are **equal** if
 
@@ -118,6 +174,8 @@ D(\boldsymbol\lambda)=-\tfrac12(\mathbf{c}+A^T\boldsymbol\lambda)^TQ^{-1}(\mathb
 For a linear objective in two variables, draw the allowed region. If there is a best value, it occurs at a **corner**. So list the corners and compare. If the region is unbounded, also check that the objective can't keep improving in the open direction.
 
 ### 3.8 What $`\lambda`$ means
+
+> **Say it:** The multiplier tells you what one more unit of room would be worth.
 
 $`\lambda_i`$ is the **shadow price**: relax the rule from $`g_i\le0`$ to $`g_i\le\epsilon`$, and the best value of $`f`$ drops by about $`\lambda_i\epsilon`$. If $`\lambda_i=0`$, loosening that rule slightly gains nothing.
 
@@ -166,7 +224,7 @@ At $`(2,0)`$: $`20-\tfrac14(36+4)=10`$. Equal to the cost, so both are optimal �
 
 **What $`\lambda_1=2`$ tells you:** if the first rule were loosened by 0.1 (to $`3x+y\ge9.9`$), the cost would fall by about 0.2.
 
-### The same thing in Python
+<details><summary>The same thing in Python</summary>
 
 ```python
 from itertools import product
@@ -186,6 +244,8 @@ for tight in product([False, True], repeat=2):
 ```
 
 Exactly one of the four cases prints `KKT`: the point `[3.0, 1.0]` with the price `[2.0]`.
+
+</details>
 
 ## 5. Scenarios
 
@@ -267,7 +327,7 @@ Work on paper, then open the [solutions](U12_Constrained_Optimisation_Solutions.
 6. For $`\min\tfrac12\Vert \mathbf{x}\Vert ^2`$ subject to $`A\mathbf{x}\le\mathbf{b}`$, derive the dual function. Then use it to confirm that the closest point to the origin with $`x_1+x_2\ge2`$ has $`\tfrac12\Vert \mathbf{x}\Vert ^2=1`$.
 
 ### Challenge
-7. **The cheapest diet.** Food 1 costs 2 per portion and food 2 costs 3. You need $`x_1+x_2\ge4`$ (protein), $`x_1+2x_2\ge5`$ (vitamins) and $`x_1\ge0`$. (a) Write it as $`\min\mathbf{c}^T\mathbf{x}`$, $`A\mathbf{x}\le\mathbf{b}`$. (b) Write the Lagrangian and its minimum over $`\mathbf{x}`$. (c) Write the dual problem and solve it. (d) Find the optimal diet and check strong duality. (e) What do $`\lambda_1`$ and $`\lambda_2`$ mean?
+7. **The cheapest servers.** You rent $`x_1`$ servers of type 1 at 2 per hour and $`x_2`$ of type 2 at 3 per hour. You need $`x_1+x_2\ge4`$ (processors), $`x_1+2x_2\ge5`$ (memory) and $`x_1\ge0`$. (a) Write it as $`\min\mathbf{c}^T\mathbf{x}`$, $`A\mathbf{x}\le\mathbf{b}`$. (b) Write the Lagrangian and its minimum over $`\mathbf{x}`$. (c) Write the dual problem and solve it. (d) Find the cheapest plan and check strong duality. (e) What do $`\lambda_1`$ and $`\lambda_2`$ mean?
 8. Use Lagrange multipliers for $`f=x+2y`$ on (a) the circle $`x^2+y^2=5`$ and (b) the hyperbola $`xy=1`$. Does the method settle the maximum and the minimum in each case?
 9. **Water-filling (physics and communication).** You split a power of 3 among three radio channels with noise levels $`n=(1,2,5)`$ to maximise $`\sum\ln\left(1+\tfrac{p_i}{n_i}\right)`$, with $`p_i\ge0`$ and $`\sum p_i=3`$. Use the KKT conditions. Where does the name come from?
 10. **Weight budgets (AI).** Without a budget, the best weights would be $`\mathbf{a}`$. With one, you minimise $`\Vert \mathbf{w}-\mathbf{a}\Vert ^2`$. (a) $`\mathbf{a}=(3,4)`$ with the budget $`\Vert \mathbf{w}\Vert ^2\le1`$. Find $`\mathbf{w}`$ and $`\lambda`$, and compare with ridge regression. (b) $`\mathbf{a}=(3,1)`$ with the budget $`|w_1|+|w_2|\le1`$. Show that $`\mathbf{w}=(1,0)`$. What is remarkable about that?

@@ -20,6 +20,26 @@ Think of a library. Your **query** is what you want to know. Every book has a **
 
 ## 3. The maths
 
+<details><summary>Symbols in this unit, and why these letters</summary>
+
+| Symbol | Say | What it is | Why this letter |
+|---|---|---|---|
+| $`n`$ | "n" | how many words are in the text | **n**umber |
+| $`d`$ | "d" | how many numbers describe one word | **d**imension |
+| $`h,\;d_k`$ | "h", "d k" | how many heads; the length of a query or key | **h**eads, **k**ey |
+| $`E`$ | "E" | the embedding table: one row for each word of the vocabulary | **e**mbedding |
+| $`Q,\;K,\;V`$ | "queries, keys, values" | what each word asks; what it offers as a label; what it passes on | **q**uery, **k**ey, **v**alue, words from databases |
+| $`W_Q,\;W_K,\;W_V,\;W_O`$ | "the weight matrices" | the learned tables that make queries, keys, values and the output | **w**eights, **o**utput |
+| $`\phi`$ | "phi" | the bend in the feed-forward network | as a name for a function |
+| $`\odot`$ | "entry by entry" | multiply partner by partner, without adding | looks like a multiplication dot in a ring |
+| $`\boldsymbol\gamma,\;\boldsymbol\beta`$ | "gamma, beta" | learned stretch and shift after the normalisation | only habit |
+| $`\mathbf{h}`$ | "h" | the hidden vector of a word | **h**idden |
+| $`\mathbf{o}`$ | "o" | the output of attention for one word | **o**utput |
+
+**Watch out:** $`V`$ is also the size of the vocabulary in the tables of 3.1 and 3.9. $`h`$ is a number of heads, and bold $`\mathbf{h}`$ is a vector. And $`Q`$ isn't an orthogonal matrix here, as it was in [Unit 4](U04_Norms_Orthogonality.md).
+
+</details>
+
 Notation: $`n`$ words (more exactly *tokens*, pieces of words), vectors of length $`d`$, $`h`$ heads, $`V`$ words in the vocabulary. This unit puts **each word in a row**, as most code does. So $`X`$ is $`n\times d`$.
 
 ### 3.1 The whole path
@@ -51,6 +71,8 @@ Without help, attention can't tell "dog bites man" from "man bites dog" (problem
 
 because $`R(\alpha)^T=R(-\alpha)`$, and rotations add their angles. So the score depends only on the **distance** $`n-m`$, not on where in the text the pair stands. $`\blacksquare`$
 
+> **Say it:** Turn the query by its own position, and the key by its own. When they meet, only the *difference* of the two turns is left.
+
 ### 3.3 Attention
 
 Three learned matrices make queries, keys and values from the same input:
@@ -59,18 +81,36 @@ Three learned matrices make queries, keys and values from the same input:
 Q=XW_Q,\qquad K=XW_K,\qquad V=XW_V
 ```
 
+> **Say it:** Every word is translated three times: into a question, into a label and into a message.
+
 ```math
 \boxed{\mathop{\mathrm{Attention}}(Q,K,V)=\mathop{\mathrm{softmax}}\!\left(\frac{QK^T}{\sqrt{d_k}}\right)V}
 ```
 
-Read it from the inside out:
+> **Say it:** Every word asks a question, compares it with the label of every word, and takes home a blend of their messages. The better the match, the larger the share.
+
+**Piece by piece**, from the inside out:
 
 1. **$`QK^T`$** holds the dot product of every query with every key: an $`n\times n`$ table of matches ([Unit 4](U04_Norms_Orthogonality.md)).
 2. **$`\div\sqrt{d_k}`$** ($`d_k`$ is the length of a query) brings the variance back to about 1, so that the softmax doesn't freeze ([Unit P1](P01_Probability_Basics.md)).
 3. **softmax, row by row,** turns each row into weights that are positive and add up to 1.
 4. **$`\times V`$** gives each word a weighted average of the values.
 
+<!-- live:attention -->
+
+<details><summary>Story: a title from the Beatles</summary>
+
+The paper of 2017 that introduced the transformer is called "Attention Is All You Need". The title plays on a Beatles song, "All You Need Is Love". It was also a provocation. Until then, attention was an extra part for networks that read a text word by word. Jakob Uszkoreit, one of the eight authors, suspected that you could leave out the rest. Even his father, a well-known computational linguist, didn't believe it.
+
+Why *Transformer*? Because Uszkoreit liked the sound of the word. So don't look for a deep meaning in it. The title is the better memory hook, since it states the idea: no reading in sequence, only attention.
+
+Source: [Attention Is All You Need, Wikipedia](https://en.wikipedia.org/wiki/Attention_Is_All_You_Need); the paper is [arXiv 1706.03762](https://arxiv.org/abs/1706.03762).
+
+</details>
+
 ### 3.4 The mask
+
+> **Say it:** No peeking: each word may look at itself and at what came before.
 
 A model that predicts the next word must not see it. So before the softmax, set the scores of all later words to $`-\infty`$. Since $`e^{-\infty}=0`$, they get a weight of exactly 0, and the remaining weights still add up to 1. The weight matrix becomes **lower triangular**, and products of such matrices stay lower triangular ([Unit 1](U01_Linear_Systems.md), problem 9). So nothing leaks through, however many layers you stack.
 
@@ -90,9 +130,13 @@ After the words have exchanged information, each is processed on its own, with t
 \mathop{\mathrm{FFN}}(\mathbf{x})=W_2\,\phi(W_1\mathbf{x}),\qquad d\to4d\to d
 ```
 
+> **Say it:** After listening to the others, every word thinks for itself: spread out into many features, switch some of them off, and pull the result together.
+
 $`\phi`$ is a smooth relative of ReLU. That is **$`8d^2`$** weights, twice as many as in attention. Without $`\phi`$, the two matrices would collapse into one.
 
 ### 3.7 Residuals and normalisation
+
+> **Say it:** Each layer doesn't replace what the word knows. It only adds a correction.
 
 **Residual connection:** each block *adds* to its input, $`\mathbf{x}\leftarrow\mathbf{x}+F(\mathbf{x})`$. Its Jacobian is $`I+J_F`$. Going back through $`N`$ layers, the gradient is multiplied by
 
@@ -108,6 +152,18 @@ The lone $`I`$ is a direct route from the loss to every layer. Without it, the p
 \mathop{\mathrm{LN}}(\mathbf{x})=\boldsymbol\gamma\odot\frac{\mathbf{x}-\mu}{\sigma}+\boldsymbol\beta,\qquad\mu,\sigma^2=\text{mean and variance of the }d\text{ entries}
 ```
 
+> **Say it:** Bring every word's vector to the same centre and the same size, and then let the network choose how much to stretch and shift it.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`\mathbf{x}-\mu`$ | centre the entries around 0 | only the pattern matters, not the overall level |
+| $`\div\,\sigma`$ | give them a spread of 1 | no vector can shout louder than the others |
+| $`\boldsymbol\gamma\odot\cdots+\boldsymbol\beta`$ | a learned stretch and shift | so that nothing useful is lost for good |
+
+</details>
+
 $`\odot`$ means entry by entry, and $`\boldsymbol\gamma,\boldsymbol\beta`$ are learned. Before $`\boldsymbol\gamma`$ and $`\boldsymbol\beta`$ act, the result always has length $`\sqrt d`$. So no vector can grow out of control. (Many newer models use *RMSNorm*, which skips the mean. Most also normalise *before* each block instead of after it.)
 
 ### 3.8 From vectors to words, and back to gradients
@@ -119,6 +175,8 @@ Backwards, the gradient starts as $`\mathbf{p}-\mathbf{y}`$ and passes through e
 ```math
 \frac{\partial\mathbf{o}}{\partial s_j}=w_j\,(\mathbf{v}_j-\mathbf{o})
 ```
+
+> **Say it:** Listen a little more to word j, and the output moves from where it is towards what word j says.
 
 Raising the score of word $`j`$ pulls the output towards its value, and by more if the word already gets attention.
 
@@ -182,7 +240,7 @@ The untrained model bets on "sat" again.
 
 The loss falls from 2.077 to 0.023. A real model does the same for billions of weights, with much smaller steps, on trillions of words.
 
-### The same thing in Python
+<details><summary>The same thing in Python</summary>
 
 ```python
 import numpy as np
@@ -210,6 +268,8 @@ E_out = E - 1.0 * np.outer(p - y, h)                   # one learning step
 p = softmax(E_out @ h)
 print("after a step ", p.round(3), " loss", round(-np.log(p[0]), 3))
 ```
+
+</details>
 
 ## 5. Scenarios
 

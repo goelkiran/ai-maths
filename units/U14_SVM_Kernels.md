@@ -20,6 +20,26 @@ The points touching the edge of the street are the **support vectors**. Move any
 
 ## 3. The maths
 
+<details><summary>Symbols in this unit, and why these letters</summary>
+
+| Symbol | Say | What it is | Why this letter |
+|---|---|---|---|
+| $`y_i`$ | "y i" | the label of point $`i`$, $`+1`$ or $`-1`$ | the usual letter for what you want to predict |
+| $`\mathbf{w}`$ | "w" | an arrow that points straight across the street | **w**eights |
+| $`b`$ | "b" | moves the boundary away from the origin | **b**ias |
+| $`f(\mathbf{x})`$ | "f of x" | the score of a point: its sign is the prediction | **f**unction |
+| $`r`$ | "r" | the distance to the boundary | only habit |
+| $`\alpha_i`$ | "alpha i" | how hard point $`i`$ pushes on the street; 0 for most points | only habit; it is a multiplier like $`\lambda`$ in [Unit 12](U12_Constrained_Optimisation.md) |
+| $`\xi_i`$ | "xi" (say "ksee" or "zai") | by how much point $`i`$ breaks the rule | only habit |
+| $`C`$ | "C" | the price of breaking the rule | **c**ost |
+| $`\boldsymbol\phi`$ | "phi" | a map into a space with more dimensions | a Greek ph, as in **f**eature map |
+| $`K`$ | "K" | the kernel: a similarity of two points | **k**ernel |
+| $`\gamma`$ | "gamma" | how quickly similarity fades with distance | only habit |
+
+**Watch out:** $`\alpha`$ was the learning rate in [Unit 10](U10_Gradient_Descent_Convexity.md). In the attention formula, $`K`$ is a table of *keys*, not a kernel.
+
+</details>
+
 Labels are $`y_i=+1`$ or $`-1`$. The classifier is $`f(\mathbf{x})=\mathbf{w}^T\mathbf{x}+b`$, and it predicts the sign of $`f`$.
 
 ### 3.1 Distance to the boundary
@@ -31,6 +51,17 @@ To reach the boundary from $`\mathbf{x}`$, walk a distance $`r`$ along the unit 
 ```math
 \boxed{r=\frac{\mathbf{w}^T\mathbf{x}+b}{\Vert \mathbf{w}\Vert }}
 ```
+
+> **Say it:** Your distance from the boundary is your score, measured in units of how fast the score changes when you walk.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`\mathbf{w}^T\mathbf{x}+b`$ | the score at your place | 0 on the boundary, positive on one side, negative on the other |
+| $`\Vert\mathbf{w}\Vert`$ | how much the score changes for each step straight across | turns a score into a distance |
+
+</details>
 
 The sign says which side you are on. $`y_if(\mathbf{x}_i)>0`$ means that the point is classified correctly.
 
@@ -48,6 +79,28 @@ Making this large is the same as making $`\tfrac12\Vert \mathbf{w}\Vert ^2`$ sma
 \boxed{\min_{\mathbf{w},b}\tfrac12\Vert \mathbf{w}\Vert ^2\quad\text{subject to}\quad1-y_i(\mathbf{w}^T\mathbf{x}_i+b)\le0\;\text{ for every }i}
 ```
 
+> **Say it:** Make the street as wide as you can, while every point stays on its own side and off the road.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`\tfrac12\Vert\mathbf{w}\Vert^2`$ | small $`\mathbf{w}`$ means a wide street | the width is $`2/\Vert\mathbf{w}\Vert`$; square and half only make the calculus neat |
+| $`y_i(\mathbf{w}^T\mathbf{x}_i+b)`$ | the score, counted as positive if the point is on its correct side | one formula for both classes, thanks to the labels ±1 |
+| $`1-\cdots\le0`$ | this must be at least 1 | "correct" isn't enough: the point has to be clear of the street |
+
+</details>
+
+<details><summary>Story: thirty years until it worked</summary>
+
+Vladimir Vapnik published the widest-street idea in the Soviet Union in 1963. But it could only draw straight lines, and it stayed a speciality. In the early 1990s he shared an office at AT&T Bell Laboratories with Isabelle Guyon, and the two worked on competing methods. Out of their heated discussions, and with their colleague Bernhard Boser, came the missing step: replace every dot product by a kernel. The result was published in 1992 and soon did very well at reading handwritten digits.
+
+Two good ideas, the street and the kernel, had been known separately since the 1960s. It took an argument across a desk to put them together.
+
+Sources: [Guyon's own account, KDnuggets](https://www.kdnuggets.com/?p=51814); [Support vector machine, Wikipedia](https://en.wikipedia.org/wiki/Support_vector_machine).
+
+</details>
+
 The objective is convex and the rules are linear. So if the data can be separated, strong duality holds (Unit 12).
 
 ### 3.3 The dual problem
@@ -62,6 +115,8 @@ One multiplier $`\alpha_i\ge0`$ for each point:
 \frac{\partial\mathcal L}{\partial\mathbf{w}}=\mathbf{0}\;\Rightarrow\;\boxed{\mathbf{w}=\sum_i\alpha_iy_i\mathbf{x}_i}\qquad\qquad\frac{\partial\mathcal L}{\partial b}=0\;\Rightarrow\;\boxed{\sum_i\alpha_iy_i=0}
 ```
 
+> **Say it:** Left: the direction of the street is a weighted mix of the data points themselves. Right: the two sides push equally hard.
+
 Put these back. The $`b`$ term disappears, and $`\sum_i\alpha_iy_i\mathbf{w}^T\mathbf{x}_i=\mathbf{w}^T\mathbf{w}`$:
 
 ```math
@@ -72,7 +127,23 @@ Put these back. The $`b`$ term disappears, and $`\sum_i\alpha_iy_i\mathbf{w}^T\m
 \boxed{\max_{\boldsymbol\alpha}\;\sum_i\alpha_i-\tfrac12\sum_i\sum_j\alpha_i\alpha_jy_iy_j\,\mathbf{x}_i^T\mathbf{x}_j\quad\text{s.t.}\quad\alpha_i\ge0,\;\;\sum_i\alpha_iy_i=0}
 ```
 
+> **Say it:** Give every point a weight. Points earn something for having weight, but pairs that are similar and on the same side cost something, because they say the same thing twice.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`\sum_i\alpha_i`$ | reward for using points | without it, all weights would be 0 |
+| $`\mathbf{x}_i^T\mathbf{x}_j`$ | how similar two points are | the data appears *only* here: the door for kernels |
+| $`y_iy_j`$ | $`+1`$ for the same class, $`-1`$ for different classes | similar points of *different* classes are the interesting ones |
+| $`\alpha_i\ge0`$ | points can push, but never pull | a price is never negative |
+| $`\sum_i\alpha_iy_i=0`$ | both sides push equally | otherwise the street would move away |
+
+</details>
+
 ### 3.4 Support vectors
+
+> **Say it:** A point has influence only if the street touches it.
 
 Complementary slackness says $`\alpha_i\left[1-y_if(\mathbf{x}_i)\right]=0`$. So for every point:
 
@@ -109,6 +180,20 @@ The cheapest allowed slack is $`\xi_i=\max(0,\,1-y_if(\mathbf{x}_i))`$. This is 
 \min_{\mathbf{w},b}\;\tfrac12\Vert \mathbf{w}\Vert ^2+C\sum_i\max\left(0,\,1-y_if(\mathbf{x}_i)\right)
 ```
 
+> **Say it:** Balance two wishes: a wide street, and few points on the road. C says how much the second wish counts.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`1-y_if(\mathbf{x}_i)`$ | how far the point is past the edge of its side | negative means that it is safely clear |
+| $`\max(0,\,\cdots)`$ | safe points cost nothing | being *extra* right earns no bonus |
+| $`C`$ | how much each bit of trespassing costs | you choose it, usually by testing several values |
+
+</details>
+
+<!-- live:margin -->
+
 - **Large $`C`$:** mistakes are expensive, so the street is narrow and follows the training data (risk of overfitting).
 - **Small $`C`$:** mistakes are cheap, so the street is wide and noise is tolerated (risk of underfitting).
 
@@ -128,6 +213,8 @@ If no straight line works, map the points to a space with more dimensions, $`\bo
 K(\mathbf{x},\mathbf{z})=\boldsymbol\phi(\mathbf{x})^T\boldsymbol\phi(\mathbf{z})
 ```
 
+> **Say it:** A kernel tells you how similar two points would be in a richer space, without ever going there.
+
 Replace every $`\mathbf{x}_i^T\mathbf{x}_j`$ by $`K(\mathbf{x}_i,\mathbf{x}_j)`$ and never compute $`\boldsymbol\phi`$. That is the **kernel trick**.
 
 **Example.** In two dimensions, multiply out:
@@ -142,11 +229,15 @@ Replace every $`\mathbf{x}_i^T\mathbf{x}_j`$ by $`K(\mathbf{x}_i,\mathbf{x}_j)`$
 
 One short formula in the original two dimensions replaces a dot product with six parts.
 
+<details><summary>When is a function a valid kernel? (with proof)</summary>
+
 **When is $`K`$ a valid kernel?** When it is symmetric and, for every set of points, the **Gram matrix** $`K_{ij}=K(\mathbf{x}_i,\mathbf{x}_j)`$ is positive semidefinite (Mercer). One direction is easy to prove:
 
 ```math
 \mathbf{c}^TK\mathbf{c}=\sum_{i,j}c_ic_j\boldsymbol\phi(\mathbf{x}_i)^T\boldsymbol\phi(\mathbf{x}_j)=\Big\Vert \sum_ic_i\boldsymbol\phi(\mathbf{x}_i)\Big\Vert ^2\ge0\qquad\blacksquare
 ```
+
+</details>
 
 **Building new kernels.** If $`K_1,K_2`$ are kernels and $`c\ge0`$, then these are kernels too:
 
@@ -197,7 +288,7 @@ All are positive, so all three points are support vectors.
 - $`\sum\alpha_i=0.5=\Vert \mathbf{w}\Vert ^2`$ ✓
 - Margin $`\tfrac2{0.5\sqrt2}=2\sqrt2\approx2.83`$. That is the distance from $`(3,3)`$ to the midpoint $`(1,1)`$ of the other two ✓
 
-### The same thing in Python
+<details><summary>The same thing in Python</summary>
 
 ```python
 from itertools import combinations
@@ -232,6 +323,8 @@ print("XOR, kernel alpha:", svm(xor, t, lambda a, b: (1 + a @ b) ** 2)[0].round(
 ```
 
 The second line prints `None`: no straight line separates XOR. The kernel does (problem 11).
+
+</details>
 
 ## 5. Scenarios
 

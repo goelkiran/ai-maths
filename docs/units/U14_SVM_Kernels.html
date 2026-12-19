@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 14: Support vector machines and kernels</title>
 <meta name="description" content="Unit 14: Support vector machines and kernels"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../reading.html">How to read maths</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-14-support-vector-machines-and-kernels">Unit 14: Support vector machines and kernels</h1>
 <nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-the-widest-street">The idea: the widest street</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
-
+<div class="view"><button type="button" data-notes="open">Open all notes</button><button type="button" data-notes="close">Close all notes</button></div>
 <p><strong>You need first:</strong> distance to a plane from <a href="U04_Norms_Orthogonality.html">Unit 4</a>, positive semidefinite matrices from <a href="U05_Eigenvalues.html">Unit 5</a>, KKT and duality from <a href="U12_Constrained_Optimisation.html">Unit 12</a>.<br><strong>After this unit you can:</strong> write the SVM primal and dual for given points, solve small ones by hand, explain slack and $C$, and build the feature map of a kernel.<br><strong>Time:</strong> about 4 hours with the practice. Split it: sections 3.1–3.5 and the worked example on day 1, the rest on day 2.</p>
 <details class="sec" open><summary><h2 id="1-why-this-exists">1. Why this exists</h2></summary>
 <p>If two classes can be separated by a line, they can usually be separated by infinitely many. Which one should you trust on new points? The SVM picks the line that stays as far as possible from both classes.</p>
@@ -30,26 +30,49 @@
 <p>The points touching the edge of the street are the <strong>support vectors</strong>. Move any other point a little and nothing changes.</p>
 </details>
 <details class="sec" open><summary><h2 id="3-the-maths">3. The maths</h2></summary>
+<details class="note"><summary>Symbols in this unit, and why these letters</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Symbol</th><th>Say</th><th>What it is</th><th>Why this letter</th></tr></thead><tbody><tr><td>$y_i$</td><td>"y i"</td><td>the label of point $i$, $+1$ or $-1$</td><td>the usual letter for what you want to predict</td></tr><tr><td>$\mathbf{w}$</td><td>"w"</td><td>an arrow that points straight across the street</td><td><strong>w</strong>eights</td></tr><tr><td>$b$</td><td>"b"</td><td>moves the boundary away from the origin</td><td><strong>b</strong>ias</td></tr><tr><td>$f(\mathbf{x})$</td><td>"f of x"</td><td>the score of a point: its sign is the prediction</td><td><strong>f</strong>unction</td></tr><tr><td>$r$</td><td>"r"</td><td>the distance to the boundary</td><td>only habit</td></tr><tr><td>$\alpha_i$</td><td>"alpha i"</td><td>how hard point $i$ pushes on the street; 0 for most points</td><td>only habit; it is a multiplier like $\lambda$ in <a href="U12_Constrained_Optimisation.html">Unit 12</a></td></tr><tr><td>$\xi_i$</td><td>"xi" (say "ksee" or "zai")</td><td>by how much point $i$ breaks the rule</td><td>only habit</td></tr><tr><td>$C$</td><td>"C"</td><td>the price of breaking the rule</td><td><strong>c</strong>ost</td></tr><tr><td>$\boldsymbol\phi$</td><td>"phi"</td><td>a map into a space with more dimensions</td><td>a Greek ph, as in <strong>f</strong>eature map</td></tr><tr><td>$K$</td><td>"K"</td><td>the kernel: a similarity of two points</td><td><strong>k</strong>ernel</td></tr><tr><td>$\gamma$</td><td>"gamma"</td><td>how quickly similarity fades with distance</td><td>only habit</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong> $\alpha$ was the learning rate in <a href="U10_Gradient_Descent_Convexity.html">Unit 10</a>. In the attention formula, $K$ is a table of <em>keys</em>, not a kernel.</p>
+</div></details>
 <p>Labels are $y_i=+1$ or $-1$. The classifier is $f(\mathbf{x})=\mathbf{w}^T\mathbf{x}+b$, and it predicts the sign of $f$.</p>
 <h3 id="3-1-distance-to-the-boundary">3.1 Distance to the boundary</h3>
 <p>$\mathbf{w}$ is perpendicular to the boundary: if $\mathbf{x}_a,\mathbf{x}_b$ are both on it, then $\mathbf{w}^T(\mathbf{x}_a-\mathbf{x}_b)=0$.</p>
 <p>To reach the boundary from $\mathbf{x}$, walk a distance $r$ along the unit vector $-\mathbf{w}/\Vert \mathbf{w}\Vert $. You arrive when $\mathbf{w}^T\mathbf{x}-r\Vert \mathbf{w}\Vert +b=0$, so</p>
 <div>$$\boxed{r=\frac{\mathbf{w}^T\mathbf{x}+b}{\Vert \mathbf{w}\Vert }}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Your distance from the boundary is your score, measured in units of how fast the score changes when you walk.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$\mathbf{w}^T\mathbf{x}+b$</td><td>the score at your place</td><td>0 on the boundary, positive on one side, negative on the other</td></tr><tr><td>$\Vert\mathbf{w}\Vert$</td><td>how much the score changes for each step straight across</td><td>turns a score into a distance</td></tr></tbody></table></div>
+</div></details>
 <p>The sign says which side you are on. $y_if(\mathbf{x}_i)&gt;0$ means that the point is classified correctly.</p>
 <h3 id="3-2-the-primal-problem">3.2 The primal problem</h3>
 <p>$(\mathbf{w},b)$ and $(5\mathbf{w},5b)$ describe the same line. Use that freedom to fix the scale: let the <strong>closest</strong> points have $y_if(\mathbf{x}_i)=1$. The edges of the street are then $f=+1$ and $f=-1$. Each is $\tfrac1{\Vert \mathbf{w}\Vert }$ from the boundary, so</p>
 <div>$$\text{margin width}=\frac2{\Vert \mathbf{w}\Vert }$$</div>
 <p>Making this large is the same as making $\tfrac12\Vert \mathbf{w}\Vert ^2$ small:</p>
 <div>$$\boxed{\min_{\mathbf{w},b}\tfrac12\Vert \mathbf{w}\Vert ^2\quad\text{subject to}\quad1-y_i(\mathbf{w}^T\mathbf{x}_i+b)\le0\;\text{ for every }i}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Make the street as wide as you can, while every point stays on its own side and off the road.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$\tfrac12\Vert\mathbf{w}\Vert^2$</td><td>small $\mathbf{w}$ means a wide street</td><td>the width is $2/\Vert\mathbf{w}\Vert$; square and half only make the calculus neat</td></tr><tr><td>$y_i(\mathbf{w}^T\mathbf{x}_i+b)$</td><td>the score, counted as positive if the point is on its correct side</td><td>one formula for both classes, thanks to the labels ±1</td></tr><tr><td>$1-\cdots\le0$</td><td>this must be at least 1</td><td>"correct" isn't enough: the point has to be clear of the street</td></tr></tbody></table></div>
+</div></details>
+<details class="note"><summary>Story: thirty years until it worked</summary><div class="in">
+<p>Vladimir Vapnik published the widest-street idea in the Soviet Union in 1963. But it could only draw straight lines, and it stayed a speciality. In the early 1990s he shared an office at AT&amp;T Bell Laboratories with Isabelle Guyon, and the two worked on competing methods. Out of their heated discussions, and with their colleague Bernhard Boser, came the missing step: replace every dot product by a kernel. The result was published in 1992 and soon did very well at reading handwritten digits.</p>
+<p>Two good ideas, the street and the kernel, had been known separately since the 1960s. It took an argument across a desk to put them together.</p>
+<p>Sources: <a href="https://www.kdnuggets.com/?p=51814">Guyon's own account, KDnuggets</a>; <a href="https://en.wikipedia.org/wiki/Support_vector_machine">Support vector machine, Wikipedia</a>.</p>
+</div></details>
 <p>The objective is convex and the rules are linear. So if the data can be separated, strong duality holds (Unit 12).</p>
 <h3 id="3-3-the-dual-problem">3.3 The dual problem</h3>
 <p>One multiplier $\alpha_i\ge0$ for each point:</p>
 <div>$$\mathcal L=\tfrac12\Vert \mathbf{w}\Vert ^2+\sum_i\alpha_i\left[1-y_i(\mathbf{w}^T\mathbf{x}_i+b)\right]$$</div>
 <div>$$\frac{\partial\mathcal L}{\partial\mathbf{w}}=\mathbf{0}\;\Rightarrow\;\boxed{\mathbf{w}=\sum_i\alpha_iy_i\mathbf{x}_i}\qquad\qquad\frac{\partial\mathcal L}{\partial b}=0\;\Rightarrow\;\boxed{\sum_i\alpha_iy_i=0}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Left: the direction of the street is a weighted mix of the data points themselves. Right: the two sides push equally hard.</p></blockquote>
 <p>Put these back. The $b$ term disappears, and $\sum_i\alpha_iy_i\mathbf{w}^T\mathbf{x}_i=\mathbf{w}^T\mathbf{w}$:</p>
 <div>$$\mathcal L=\tfrac12\Vert \mathbf{w}\Vert ^2+\sum_i\alpha_i-\Vert \mathbf{w}\Vert ^2=\sum_i\alpha_i-\tfrac12\Vert \mathbf{w}\Vert ^2$$</div>
 <div>$$\boxed{\max_{\boldsymbol\alpha}\;\sum_i\alpha_i-\tfrac12\sum_i\sum_j\alpha_i\alpha_jy_iy_j\,\mathbf{x}_i^T\mathbf{x}_j\quad\text{s.t.}\quad\alpha_i\ge0,\;\;\sum_i\alpha_iy_i=0}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Give every point a weight. Points earn something for having weight, but pairs that are similar and on the same side cost something, because they say the same thing twice.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$\sum_i\alpha_i$</td><td>reward for using points</td><td>without it, all weights would be 0</td></tr><tr><td>$\mathbf{x}_i^T\mathbf{x}_j$</td><td>how similar two points are</td><td>the data appears <em>only</em> here: the door for kernels</td></tr><tr><td>$y_iy_j$</td><td>$+1$ for the same class, $-1$ for different classes</td><td>similar points of <em>different</em> classes are the interesting ones</td></tr><tr><td>$\alpha_i\ge0$</td><td>points can push, but never pull</td><td>a price is never negative</td></tr><tr><td>$\sum_i\alpha_iy_i=0$</td><td>both sides push equally</td><td>otherwise the street would move away</td></tr></tbody></table></div>
+</div></details>
 <h3 id="3-4-support-vectors">3.4 Support vectors</h3>
+<blockquote class="say"><p><strong>Say it:</strong> A point has influence only if the street touches it.</p></blockquote>
 <p>Complementary slackness says $\alpha_i\left[1-y_if(\mathbf{x}_i)\right]=0$. So for every point:</p>
 <ul><li>either $\alpha_i=0$, and the point plays no part in $\mathbf{w}$,</li><li>or $y_if(\mathbf{x}_i)=1$, and the point is on the edge of the street: a <strong>support vector</strong>.</li></ul>
 <p>Get $b$ from any support vector: $b=y_i-\mathbf{w}^T\mathbf{x}_i$. The prediction is $f(\mathbf{x})=\sum_i\alpha_iy_i\mathbf{x}_i^T\mathbf{x}+b$.</p>
@@ -63,19 +86,27 @@
 <div>$$\min_{\mathbf{w},b,\boldsymbol\xi}\tfrac12\Vert \mathbf{w}\Vert ^2+C\sum_i\xi_i\quad\text{s.t.}\quad y_i(\mathbf{w}^T\mathbf{x}_i+b)\ge1-\xi_i,\;\;\xi_i\ge0$$</div>
 <p>The cheapest allowed slack is $\xi_i=\max(0,\,1-y_if(\mathbf{x}_i))$. This is the <strong>hinge loss</strong>. So the soft SVM is a normal "regulariser plus loss" problem with no constraints:</p>
 <div>$$\min_{\mathbf{w},b}\;\tfrac12\Vert \mathbf{w}\Vert ^2+C\sum_i\max\left(0,\,1-y_if(\mathbf{x}_i)\right)$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Balance two wishes: a wide street, and few points on the road. C says how much the second wish counts.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$1-y_if(\mathbf{x}_i)$</td><td>how far the point is past the edge of its side</td><td>negative means that it is safely clear</td></tr><tr><td>$\max(0,\,\cdots)$</td><td>safe points cost nothing</td><td>being <em>extra</em> right earns no bonus</td></tr><tr><td>$C$</td><td>how much each bit of trespassing costs</td><td>you choose it, usually by testing several values</td></tr></tbody></table></div>
+</div></details>
+<div class="live" data-live="margin"></div>
 <ul><li><strong>Large $C$:</strong> mistakes are expensive, so the street is narrow and follows the training data (risk of overfitting).</li><li><strong>Small $C$:</strong> mistakes are cheap, so the street is wide and noise is tolerated (risk of underfitting).</li></ul>
 <p><strong>In the dual only one thing changes: $0\le\alpha_i\le C$.</strong> The reason is that $\xi_i\ge0$ gets its own multiplier $\mu_i\ge0$. The slope with respect to $\xi_i$ gives $C-\alpha_i-\mu_i=0$, so $\alpha_i=C-\mu_i\le C$.</p>
 <div class="scroll"><table><thead><tr><th>$\alpha_i$</th><th>Where the point is</th></tr></thead><tbody><tr><td>$0$</td><td>on the edge or clear of the street, $y_if\ge1$</td></tr><tr><td>between $0$ and $C$</td><td>exactly on the edge, $y_if=1$</td></tr><tr><td>$C$</td><td>on the edge, inside the street or on the wrong side, $y_if\le1$</td></tr></tbody></table></div>
 <h3 id="3-7-kernels">3.7 Kernels</h3>
 <p>If no straight line works, map the points to a space with more dimensions, $\boldsymbol\phi(\mathbf{x})$, and use a plane there. The dual and the prediction only need <strong>dot products</strong>, so we only need</p>
 <div>$$K(\mathbf{x},\mathbf{z})=\boldsymbol\phi(\mathbf{x})^T\boldsymbol\phi(\mathbf{z})$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> A kernel tells you how similar two points would be in a richer space, without ever going there.</p></blockquote>
 <p>Replace every $\mathbf{x}_i^T\mathbf{x}_j$ by $K(\mathbf{x}_i,\mathbf{x}_j)$ and never compute $\boldsymbol\phi$. That is the <strong>kernel trick</strong>.</p>
 <p><strong>Example.</strong> In two dimensions, multiply out:</p>
 <div>$$(1+\mathbf{x}^T\mathbf{z})^2=1+x_1^2z_1^2+x_2^2z_2^2+2x_1x_2z_1z_2+2x_1z_1+2x_2z_2$$</div>
 <div>$$\boldsymbol\phi(\mathbf{x})=\left(1,\;x_1^2,\;\sqrt2x_1x_2,\;x_2^2,\;\sqrt2x_1,\;\sqrt2x_2\right)$$</div>
 <p>One short formula in the original two dimensions replaces a dot product with six parts.</p>
+<details class="note"><summary>When is a function a valid kernel? (with proof)</summary><div class="in">
 <p><strong>When is $K$ a valid kernel?</strong> When it is symmetric and, for every set of points, the <strong>Gram matrix</strong> $K_{ij}=K(\mathbf{x}_i,\mathbf{x}_j)$ is positive semidefinite (Mercer). One direction is easy to prove:</p>
 <div>$$\mathbf{c}^TK\mathbf{c}=\sum_{i,j}c_ic_j\boldsymbol\phi(\mathbf{x}_i)^T\boldsymbol\phi(\mathbf{x}_j)=\Big\Vert \sum_ic_i\boldsymbol\phi(\mathbf{x}_i)\Big\Vert ^2\ge0\qquad\blacksquare$$</div>
+</div></details>
 <p><strong>Building new kernels.</strong> If $K_1,K_2$ are kernels and $c\ge0$, then these are kernels too:</p>
 <div class="scroll"><table><thead><tr><th>New kernel</th><th>Its feature map</th></tr></thead><tbody><tr><td>$cK_1$</td><td>$\sqrt c\,\boldsymbol\phi_1$</td></tr><tr><td>$K_1+K_2$</td><td>put $\boldsymbol\phi_1$ and $\boldsymbol\phi_2$ one after the other</td></tr><tr><td>$K_1K_2$</td><td>all products (a part of $\boldsymbol\phi_1$) × (a part of $\boldsymbol\phi_2$)</td></tr><tr><td>the constant $c$</td><td>the single number $\sqrt c$</td></tr></tbody></table></div>
 <p><strong>Common kernels:</strong> linear $\mathbf{x}^T\mathbf{z}$; polynomial $(1+\mathbf{x}^T\mathbf{z})^p$; Gaussian (RBF) $\exp(-\gamma\Vert \mathbf{x}-\mathbf{z}\Vert ^2)$, whose feature space has infinitely many dimensions.</p>
@@ -94,7 +125,7 @@
 <div>$$\boxed{0.5x_1+0.5x_2-2=0\quad\text{or}\quad x_1+x_2=4}$$</div>
 <p><strong>Step 6: check.</strong></p>
 <ul><li>$f(0,2)=-1$, $f(2,0)=-1$, $f(3,3)=+1$ ✓</li><li>$\sum\alpha_i=0.5=\Vert \mathbf{w}\Vert ^2$ ✓</li><li>Margin $\tfrac2{0.5\sqrt2}=2\sqrt2\approx2.83$. That is the distance from $(3,3)$ to the midpoint $(1,1)$ of the other two ✓</li></ul>
-<h3 id="the-same-thing-in-python">The same thing in Python</h3>
+<details class="note"><summary>The same thing in Python</summary><div class="in">
 <pre><code>from itertools import combinations
 import numpy as np
 
@@ -125,6 +156,7 @@ xor, t = [[-1, -1], [-1, 1], [1, -1], [1, 1]], [-1, 1, 1, -1]
 print("XOR, straight line:", svm(xor, t))
 print("XOR, kernel alpha:", svm(xor, t, lambda a, b: (1 + a @ b) ** 2)[0].round(3))</code></pre>
 <p>The second line prints <code>None</code>: no straight line separates XOR. The kernel does (problem 11).</p>
+</div></details>
 </details>
 <details class="sec" open><summary><h2 id="5-scenarios">5. Scenarios</h2></summary>
 <h3 id="physics-a-plate-held-in-place-by-the-points">Physics: a plate held in place by the points</h3>
@@ -162,4 +194,4 @@ print("XOR, kernel alpha:", svm(xor, t, lambda a, b: (1 + a @ b) ** 2)[0].round(
 <ul><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> chapter 12. Sections 12.1 (hyperplanes), 12.2 (primal), 12.3 (dual) and 12.4 (kernels).</li><li><strong>Aggarwal, <em>Linear Algebra and Optimization for Machine Learning</em>:</strong> support vector machines, the hinge loss and kernels.</li><li><strong>Burges (1998), "A Tutorial on Support Vector Machines for Pattern Recognition":</strong> includes the mechanical picture of section 5.</li></ul>
 </details>
 <nav class="pager"><a href="U13_PCA.html">Previous<br>Unit 13: Principal component analysis (PCA)</a><a href="U15_Transformer_Maths.html">Next<br>Unit 15: The maths of a transformer</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/page.js"></script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/live.js"></script><script src="../assets/page.js"></script></body></html>

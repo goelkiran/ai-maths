@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 8: Gradients, the chain rule and backpropagation</title>
 <meta name="description" content="Unit 8: Gradients, the chain rule and backpropagation"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../reading.html">How to read maths</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-8-gradients-the-chain-rule-and-backpropagation">Unit 8: Gradients, the chain rule and backpropagation</h1>
 <nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-the-steepest-way-up">The idea: the steepest way up</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
-
+<div class="view"><button type="button" data-notes="open">Open all notes</button><button type="button" data-notes="close">Close all notes</button></div>
 <p><strong>You need first:</strong> the chain rule from <a href="U07_Limits_Derivatives.html">Unit 7</a> and matrix shapes from <a href="U02_Matrices_Determinants.html">Unit 2</a>.<br><strong>After this unit you can:</strong> find the gradient of a function of many variables, write a Jacobian, use the standard matrix identities, and run backpropagation by hand.<br><strong>Time:</strong> about 3 hours with the practice.</p>
 <details class="sec" open><summary><h2 id="1-why-this-exists">1. Why this exists</h2></summary>
 <p>Unit 7 handled one input and one output. A small neural network has thousands of weights, and its loss depends on all of them. You need the slope for <strong>every</strong> weight at once, and you need it cheaply, because training repeats the calculation millions of times.</p>
@@ -24,22 +24,42 @@
 <p>Stand on a hillside. One direction is steepest up, the opposite is steepest down, and at right angles to both you stay level. The gradient is the arrow pointing steepest up, and its length says how steep it is.</p>
 </details>
 <details class="sec" open><summary><h2 id="3-the-maths">3. The maths</h2></summary>
+<details class="note"><summary>Symbols in this unit, and why these letters</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Symbol</th><th>Say</th><th>What it is</th><th>Why this letter</th></tr></thead><tbody><tr><td>$\partial$</td><td>"partial", or simply "d"</td><td>a derivative in which only one input moves</td><td>a rounded d, for <strong>d</strong>ifference</td></tr><tr><td>$\nabla f$</td><td>"the gradient of f", "nabla f", "del f"</td><td>all the slopes of $f$ in one list</td><td>named after a harp (see the story below)</td></tr><tr><td>$\boldsymbol\delta$</td><td>"delta"</td><td>a small step, with a direction</td><td>a Greek d, for <strong>d</strong>ifference</td></tr><tr><td>$J$</td><td>"the Jacobian"</td><td>a table of slopes: one row for each output, one column for each input</td><td>Carl Gustav <strong>J</strong>acobi</td></tr><tr><td>$\mathbf{f}:\mathbb{R}^n\to\mathbb{R}^m$</td><td>"f takes n numbers and gives back m numbers"</td><td>what goes in and what comes out</td><td>the arrow shows the way</td></tr><tr><td>$\theta$</td><td>"theta"</td><td>the weights of a model</td><td>only habit for "all the parameters"</td></tr><tr><td>$L$</td><td>"L"</td><td>the loss</td><td><strong>l</strong>oss</td></tr><tr><td>$\mathbf{p},\;\mathbf{y}$</td><td>"p, y"</td><td>what the model says, and the truth</td><td><strong>p</strong>rediction; $y$ is the usual output letter</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong> $L$ was a triangular matrix in <a href="U02_Matrices_Determinants.html">Unit 2</a>. In the physics scenario $U$ is an energy, and $V$ a voltage. And $\mathbf{f}_i$ is layer $i$ of a network, not a partial derivative.</p>
+</div></details>
 <h3 id="3-1-partial-derivatives-and-the-gradient">3.1 Partial derivatives and the gradient</h3>
 <p>For $f(x_1,\dots,x_n)$, the <strong>partial derivative</strong> $\dfrac{\partial f}{\partial x_i}$ is the ordinary derivative in $x_i$ with every other variable held constant. Collect them all:</p>
 <div>$$\nabla_{\mathbf{x}}f=\frac{df}{d\mathbf{x}}=\begin{bmatrix}\dfrac{\partial f}{\partial x_1}&amp;\cdots&amp;\dfrac{\partial f}{\partial x_n}\end{bmatrix}\in\mathbb{R}^{1\times n}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> For each input, ask: if I nudge only this one, how fast does the output change? The gradient is the list of all the answers.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$\dfrac{\partial f}{\partial x_i}$</td><td>nudge $x_i$ and hold everything else still</td><td>the curly $\partial$ warns you that there are other inputs</td></tr><tr><td>$[\;\cdots\;]$</td><td>all these slopes side by side</td><td>together they form an arrow</td></tr><tr><td>$\in\mathbb{R}^{1\times n}$</td><td>one row, $n$ entries</td><td>one slope for each input</td></tr></tbody></table></div>
+</div></details>
+<details class="note"><summary>Story: the harp in the formula</summary><div class="in">
+<p>The sign ∇ is an upside-down Greek Delta. It had no good name until 1870, when the scholar William Robertson Smith, in a letter to the physicist Peter Guthrie Tait, suggested <em>nabla</em>. That is the Greek word for an ancient harp of about this shape. Tait and James Clerk Maxwell loved the joke and used it in their letters for years. Maxwell even dedicated a comic poem to the "Chief Musician upon Nabla", meaning Tait.</p>
+<p>Maxwell was shy of using the word in serious papers, but it survived. Think of a harp: many strings side by side, one for each input, and every string with its own tension.</p>
+<p>Source: <a href="https://en.wikipedia.org/wiki/Nabla_symbol">Nabla symbol, Wikipedia</a>.</p>
+</div></details>
 <blockquote><p><strong>Row or column?</strong> This unit writes the gradient as a <strong>row</strong>, because then the chain rule is plain matrix multiplication. Many books, and PyTorch, store it in the same shape as $\mathbf{x}$, a column. Both are correct; one is the transpose of the other. Always write down the shape, so that nobody has to guess.</p></blockquote>
 <p>Example: $f=x_1x_2^2+x_1^3$ gives $\nabla f=\big[\,x_2^2+3x_1^2,\;\;2x_1x_2\,\big]$.</p>
 <h3 id="3-2-why-it-points-steepest-up">3.2 Why it points steepest up</h3>
 <p>Take a small step $\boldsymbol\delta$. The changes add up:</p>
 <div>$$f(\mathbf{x}+\boldsymbol\delta)\approx f(\mathbf{x})+\nabla f\,\boldsymbol\delta$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> For a small step, the change of f is the agreement between your step and the gradient. Walk along with it and you climb most. Walk against it and you fall most. Walk across it and nothing changes.</p></blockquote>
+<div class="live" data-live="gradient"></div>
 <p>By Cauchy–Schwarz (Unit 4), $\nabla f\,\boldsymbol\delta$ is at most $\Vert \nabla f\Vert \Vert \boldsymbol\delta\Vert $, and it reaches that exactly when $\boldsymbol\delta$ points along the gradient. Along the opposite direction the decrease is largest. At a right angle to the gradient the change is 0, so you are moving along a contour. $\blacksquare$</p>
 <h3 id="3-3-jacobian-many-outputs">3.3 Jacobian: many outputs</h3>
 <p>If $\mathbf{f}:\mathbb{R}^n\to\mathbb{R}^m$ has several outputs, give each output its own row:</p>
 <div>$$J=\frac{d\mathbf{f}}{d\mathbf{x}}=\begin{bmatrix}\dfrac{\partial f_1}{\partial x_1}&amp;\cdots&amp;\dfrac{\partial f_1}{\partial x_n}\\\vdots&amp;&amp;\vdots\\\dfrac{\partial f_m}{\partial x_1}&amp;\cdots&amp;\dfrac{\partial f_m}{\partial x_n}\end{bmatrix}\in\mathbb{R}^{m\times n}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> The Jacobian answers every question of the form "if I nudge input j, what happens to output i?" in one table.</p></blockquote>
 <p><strong>Shape rule: outputs × inputs.</strong> A gradient is the case $m=1$. For $\mathbf{f}(\mathbf{x})=A\mathbf{x}$ the Jacobian is simply $A$, because $\partial f_i/\partial x_j=A_{ij}$.</p>
 <h3 id="3-4-the-chain-rule-with-several-variables">3.4 The chain rule with several variables</h3>
 <p>If $f$ depends on $x_1,x_2$ and each of those depends on $t$, then $t$ reaches $f$ by two routes. <strong>Multiply along each route and add the routes:</strong></p>
 <div>$$\frac{df}{dt}=\frac{\partial f}{\partial x_1}\frac{dx_1}{dt}+\frac{\partial f}{\partial x_2}\frac{dx_2}{dt}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> A change in t reaches f along two roads. Along each road the rates multiply. At the end, the roads add up.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$\dfrac{dx_1}{dt}$</td><td>how fast $t$ moves $x_1$</td><td>the first part of road 1</td></tr><tr><td>$\dfrac{\partial f}{\partial x_1}$</td><td>how fast $x_1$ moves $f$</td><td>the second part of road 1</td></tr><tr><td>the product</td><td>the effect along the whole road</td><td>gears in a row: rates multiply</td></tr><tr><td>the sum</td><td>both roads together</td><td>both effects arrive at the same time</td></tr></tbody></table></div>
+</div></details>
 <p>In matrix form this is a product of Jacobians:</p>
 <div>$$\frac{d\mathbf{f}}{d\mathbf{t}}=\underbrace{\frac{d\mathbf{f}}{d\mathbf{x}}}_{m\times n}\;\underbrace{\frac{d\mathbf{x}}{d\mathbf{t}}}_{n\times p}$$</div>
 <p>The shapes must fit, and the order matters.</p>
@@ -50,20 +70,32 @@
 <p><strong>Why $\mathbf{x}^TB\mathbf{x}$ gives $\mathbf{x}^T(B+B^T)$.</strong> Write it as $\sum_i\sum_jB_{ij}x_ix_j$. The variable $x_k$ appears in two places: as $x_i$ with $i=k$, giving $\sum_jB_{kj}x_j=(B\mathbf{x})_k$, and as $x_j$ with $j=k$, giving $\sum_iB_{ik}x_i=(B^T\mathbf{x})_k$. Add them: $(B+B^T)\mathbf{x}$, which as a row is $\mathbf{x}^T(B+B^T)$. $\blacksquare$</p>
 <h3 id="3-6-a-matrix-with-respect-to-a-matrix">3.6 A matrix with respect to a matrix</h3>
 <p>If $K$ is $p\times p$ and $B$ is $m\times n$, then $\dfrac{\partial K}{\partial B}$ needs one number for <strong>each entry of $K$ and each entry of $B$</strong>. So it has four indices and shape $(p\times p)\times(m\times n)$. It can't be a single ordinary matrix.</p>
+<details class="note"><summary>The entry-by-entry method, with an example</summary><div class="in">
 <p>The reliable method is to do it entry by entry. For $K=BB^T$:</p>
 <div>$$K_{pq}=\sum_lB_{pl}B_{ql}\quad\Longrightarrow\quad\frac{\partial K_{pq}}{\partial B_{ij}}=\begin{cases}B_{qj}&amp;i=p\neq q\\B_{pj}&amp;i=q\neq p\\2B_{pj}&amp;i=p=q\\0&amp;\text{otherwise}\end{cases}$$</div>
 <p><strong>Read it as a picture.</strong> $K_{pq}$ is row $p$ of $B$ times row $q$ of $B$. So $\dfrac{\partial K_{pq}}{\partial B}$ is a matrix shaped like $B$, all zeros, except that row $p$ holds a copy of row $q$, and row $q$ holds a copy of row $p$. For $p=q$ the two copies add up to twice the row.</p>
 <p>For $K=A^TA$ it is the same with <strong>columns</strong> in place of rows.</p>
 <p><strong>Reshaping.</strong> Software flattens $K$ into a vector of $p^2$ numbers and $B$ into a vector of $mn$ numbers. The four-index object then becomes an ordinary $p^2\times mn$ Jacobian, and the chain rule is ordinary matrix multiplication again.</p>
+</div></details>
 <h3 id="3-7-backpropagation">3.7 Backpropagation</h3>
 <p>Break a formula into small steps, each with an easy derivative. Then:</p>
 <ol><li><strong>Forward:</strong> compute and store every intermediate value.</li><li><strong>Backward:</strong> start from $\dfrac{\partial f}{\partial f}=1$ and move towards the inputs. For each variable,</li></ol>
 <div>$$\frac{\partial f}{\partial x_i}=\sum_{\text{every }x_j\text{ that uses }x_i}\frac{\partial f}{\partial x_j}\,\frac{\partial x_j}{\partial x_i}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> How much am I to blame for the final error? Ask everybody who used my value how much <em>they</em> are to blame, multiply by how strongly I influenced each of them, and add it all up.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>every $x_j$ that uses $x_i$</td><td>all the places my value went to</td><td>each of them is a road to the result</td></tr><tr><td>$\dfrac{\partial f}{\partial x_j}$</td><td>their share of the blame</td><td>already known, because we walk backwards</td></tr><tr><td>$\dfrac{\partial x_j}{\partial x_i}$</td><td>how strongly I influenced them</td><td>an easy local derivative</td></tr></tbody></table></div>
+</div></details>
+<details class="note"><summary>Story: invented more than once</summary><div class="in">
+<p>The backward trick was found more than once, by people who were looking at different things. In 1970 the Finnish student Seppo Linnainmaa described it in his master's thesis, for long calculations in general. Neural networks weren't mentioned. In the 1980s David Rumelhart found the idea independently for networks, and the paper with Geoffrey Hinton and Ronald Williams in 1986 made it famous.</p>
+<p>A good way to remember what it does: it is bookkeeping for errors, run from the last line of the account to the first.</p>
+<p>Sources: <a href="https://en.wikipedia.org/wiki/Backpropagation">Backpropagation, Wikipedia</a>; <a href="https://en.wikipedia.org/wiki/Seppo_Linnainmaa">Seppo Linnainmaa, Wikipedia</a>.</p>
+</div></details>
 <p>That is 3.4 again: multiply along a route, add over the routes.</p>
 <p><strong>Why go backwards?</strong> Each $\partial f/\partial x_j$ is worked out once and reused by everything before it. One backward pass gives the slope for <em>all</em> inputs, at roughly the cost of one forward pass. Going forwards would need a separate pass for each input, which is hopeless with a million weights.</p>
 <p>For a network with layers $\mathbf{f}_i$ and loss $L$, the same idea reads</p>
 <div>$$\frac{\partial L}{\partial\theta_{i}}=\frac{\partial L}{\partial\mathbf{f}_K}\,\frac{\partial\mathbf{f}_K}{\partial\mathbf{f}_{K-1}}\cdots\frac{\partial\mathbf{f}_{i+2}}{\partial\mathbf{f}_{i+1}}\,\frac{\partial\mathbf{f}_{i+1}}{\partial\theta_i}$$</div>
 <p>and everything except the last factor was already computed for the later layers.</p>
+<blockquote class="say"><p><strong>Say it:</strong> To see what a weight in an early layer did to the loss, follow its effect through every later layer and multiply the effects.</p></blockquote>
 </details>
 <details class="sec" open><summary><h2 id="4-worked-example">4. Worked example</h2></summary>
 <p>Find $f'(x)$ at $x=1$ for</p>
@@ -73,7 +105,7 @@
 <p><strong>Step 2: go backwards.</strong></p>
 <ul><li>$\dfrac{\partial f}{\partial c}=1\cdot2.7358+1\cdot0.7311=3.4668$ (two routes: through $d$ and through $e$)</li><li>$\dfrac{\partial f}{\partial b}=3.4668\cdot1=3.4668$</li><li>$\dfrac{\partial f}{\partial a}=\dfrac{\partial f}{\partial b}\cdot(-0.3679)+\dfrac{\partial f}{\partial c}\cdot1=-1.2754+3.4668=2.1915$ (two routes: $a$ feeds both $b$ and $c$)</li><li>$\dfrac{\partial f}{\partial x}=2.1915\cdot2=\mathbf{4.383}$</li></ul>
 <p><strong>In symbols:</strong> $f'(x)=2x\,(1-e^{-x^2})\left(2c+\dfrac1c\right)$ with $c=x^2+e^{-x^2}$.</p>
-<h3 id="the-same-thing-in-python">The same thing in Python</h3>
+<details class="note"><summary>The same thing in Python</summary><div class="in">
 <pre><code>import math
 
 def f_and_slope(x):
@@ -88,6 +120,7 @@ f, g = f_and_slope(1.0)
 h = 1e-6
 check = (f_and_slope(1 + h)[0] - f_and_slope(1 - h)[0]) / (2 * h)
 print(round(f, 4), round(g, 4), round(check, 4))           # 2.1844 4.3829 4.3829</code></pre>
+</div></details>
 </details>
 <details class="sec" open><summary><h2 id="5-scenarios">5. Scenarios</h2></summary>
 <h3 id="physics-force-is-a-downhill-gradient">Physics: force is a downhill gradient</h3>
@@ -128,4 +161,4 @@ print(round(f, 4), round(g, 4), round(check, 4))           # 2.1844 4.3829 4.382
 <ul><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> sections 5.2 to 5.6 (partial derivatives, Jacobians, matrix gradients, identities, backpropagation). It uses the same row convention as this unit.</li><li><strong>Aggarwal, <em>Linear Algebra and Optimization for Machine Learning</em>:</strong> computational graphs and backpropagation.</li><li><strong>Kreyszig, <em>Advanced Engineering Mathematics</em>:</strong> gradient fields, potentials and their use in physics.</li></ul>
 </details>
 <nav class="pager"><a href="P01_Probability_Basics.html">Previous<br>Unit P1: Random variables, mean, variance and covariance</a><a href="P02_Softmax_Entropy_KL.html">Next<br>Unit P2: Softmax, entropy, cross-entropy and KL divergence</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/page.js"></script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/live.js"></script><script src="../assets/page.js"></script></body></html>

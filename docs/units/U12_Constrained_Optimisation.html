@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 12: Constraints, Lagrange multipliers, duality and KKT</title>
 <meta name="description" content="Unit 12: Constraints, Lagrange multipliers, duality and KKT"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../reading.html">How to read maths</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-12-constraints-lagrange-multipliers-duality-and-kkt">Unit 12: Constraints, Lagrange multipliers, duality and KKT</h1>
 <nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-the-slope-is-held-by-a-wall">The idea: the slope is held by a wall</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
-
+<div class="view"><button type="button" data-notes="open">Open all notes</button><button type="button" data-notes="close">Close all notes</button></div>
 <p><strong>You need first:</strong> gradients from <a href="U08_Gradients_Backprop.html">Unit 8</a>, minima from <a href="U09_Taylor_Hessian.html">Unit 9</a>, convexity from <a href="U10_Gradient_Descent_Convexity.html">Unit 10</a>.<br><strong>After this unit you can:</strong> solve a minimum problem with equality or inequality constraints, write its dual, and use the KKT conditions.<br><strong>Time:</strong> about 3½ hours with the practice. This is the hardest unit so far. Split it over two days.</p>
 <details class="sec" open><summary><h2 id="1-why-this-exists">1. Why this exists</h2></summary>
 <p>Real problems come with rules. Build as much as possible, <em>but</em> stay inside the budget. Find the widest margin between two classes, <em>but</em> keep every point on its own side. At the best allowed point the slope is usually <strong>not</strong> zero: the function would like to go further, and a rule is in the way. So $\nabla f=\mathbf{0}$ no longer finds it.</p>
@@ -27,9 +27,17 @@
 <p>At the best point you can't go lower without crossing the wall. So the downhill direction must point straight into the wall, with nothing left over <em>along</em> it. If there were a part along the wall, you could slide that way and improve. In symbols: $\nabla f$ and the gradient of the constraint lie on the same line.</p>
 </details>
 <details class="sec" open><summary><h2 id="3-the-maths">3. The maths</h2></summary>
+<details class="note"><summary>Symbols in this unit, and why these letters</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Symbol</th><th>Say</th><th>What it is</th><th>Why this letter</th></tr></thead><tbody><tr><td>$\min,\;\max$</td><td>"minimise, maximise"</td><td>find the smallest or the largest value</td><td><strong>min</strong>imum, <strong>max</strong>imum</td></tr><tr><td>s.t.</td><td>"subject to"</td><td>here come the rules</td><td>short for <strong>s</strong>ubject <strong>t</strong>o</td></tr><tr><td>$g_i,\;h_j$</td><td>"g i, h j"</td><td>the rules: "at most 0" and "exactly 0"</td><td>the letters after $f$</td></tr><tr><td>$\mathcal L$</td><td>"the Lagrangian"</td><td>the goal plus the priced rules</td><td>Joseph-Louis <strong>L</strong>agrange; the curly letter keeps it apart from a loss $L$</td></tr><tr><td>$\lambda_i$</td><td>"lambda i"</td><td>the price of an inequality, never negative</td><td>the usual letter for a multiplier</td></tr><tr><td>$\nu_j$</td><td>"nu j"</td><td>the price of an equality, any sign</td><td>only habit; it looks like a v, but it is a Greek n</td></tr><tr><td>$\mathbf{x}^*$</td><td>"x star"</td><td>the best point</td><td>the star marks the winner</td></tr><tr><td>$D(\boldsymbol\lambda,\boldsymbol\nu)$</td><td>"the dual function"</td><td>the best you can do at fixed prices</td><td><strong>d</strong>ual</td></tr><tr><td>$\tilde{\mathbf{x}}$</td><td>"x tilde"</td><td>some allowed point, not necessarily the best</td><td>the wave means "another one"</td></tr><tr><td>$\Longrightarrow$</td><td>"therefore"</td><td>the right side follows from the left</td><td>an arrow of reasoning</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong> $\lambda$ was an eigenvalue in <a href="U05_Eigenvalues.html">Unit 5</a>. In PCA (<a href="U13_PCA.html">Unit 13</a>) it is both at once.</p>
+</div></details>
 <h3 id="3-1-equality-constraints-lagrange-multipliers">3.1 Equality constraints: Lagrange multipliers</h3>
 <p>To minimise or maximise $f(\mathbf{x})$ subject to $h(\mathbf{x})=0$, form the <strong>Lagrangian</strong> and find where all its slopes vanish:</p>
 <div>$$\mathcal L(\mathbf{x},\nu)=f(\mathbf{x})+\nu\,h(\mathbf{x}),\qquad\nabla_{\mathbf{x}}\mathcal L=\mathbf{0},\qquad h(\mathbf{x})=0$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Put a price on breaking the rule, and add it to what you want to minimise. With the right price, nobody wants to break the rule any more, and you can forget that it was a rule.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$f(\mathbf{x})$</td><td>what you really want</td><td>the goal hasn't changed</td></tr><tr><td>$h(\mathbf{x})$</td><td>by how much the rule is broken</td><td>0 when you keep it</td></tr><tr><td>$\nu$</td><td>the price for each unit of breaking it</td><td>an unknown, found together with $\mathbf{x}$</td></tr><tr><td>$\nabla_{\mathbf{x}}\mathcal L=\mathbf{0}$</td><td>at the right price there is nothing left to gain in any direction</td><td>the pull of the goal and the push of the rule cancel</td></tr></tbody></table></div>
+</div></details>
 <p>The first condition says $\nabla f=-\nu\nabla h$: the two gradients are parallel. $\nu$ may have <strong>any sign</strong>. (Some books write $f-\nu h$. Only the sign of $\nu$ changes.) This needs $\nabla h\neq\mathbf{0}$ at the point.</p>
 <p>The solutions are <strong>candidates</strong>. Compare the values of $f$, and check whether $f$ can run off to $\pm\infty$ along the constraint.</p>
 <h3 id="3-2-inequality-constraints-the-standard-form">3.2 Inequality constraints: the standard form</h3>
@@ -37,20 +45,32 @@
 <div>$$\min f(\mathbf{x})\quad\text{subject to}\quad g_i(\mathbf{x})\le0,\qquad h_j(\mathbf{x})=0$$</div>
 <ul><li>For a maximum, minimise $-f$.</li><li>For $g\ge0$, use $-g\le0$. <strong>Most sign errors start here.</strong></li></ul>
 <div>$$\mathcal L(\mathbf{x},\boldsymbol\lambda,\boldsymbol\nu)=f(\mathbf{x})+\sum\lambda_ig_i(\mathbf{x})+\sum\nu_jh_j(\mathbf{x}),\qquad\lambda_i\ge0$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> The goal, plus a fine for every rule that is broken.</p></blockquote>
 <p><strong>Why $\lambda\ge0$.</strong> It is a price for breaking a rule. A violation ($g&gt;0$) must make things worse, so the price can't be negative.</p>
 <h3 id="3-3-the-kkt-conditions">3.3 The KKT conditions</h3>
 <p>At the best point $\mathbf{x}^*$ there are multipliers with</p>
+<blockquote class="say"><p><strong>Say it:</strong> At the best point all forces balance, all rules are kept, no price is negative, and you only pay for the rules that really stop you.</p></blockquote>
 <div class="scroll"><table><thead><tr><th>Condition</th><th>Formula</th><th>In words</th></tr></thead><tbody><tr><td>Stationarity</td><td>$\nabla f+\sum\lambda_i\nabla g_i+\sum\nu_j\nabla h_j=\mathbf{0}$</td><td>the forces balance</td></tr><tr><td>Primal feasibility</td><td>$g_i\le0$, $\;h_j=0$</td><td>the rules are kept</td></tr><tr><td>Dual feasibility</td><td>$\lambda_i\ge0$</td><td>no negative prices</td></tr><tr><td>Complementary slackness</td><td>$\lambda_ig_i=0$</td><td>a rule that isn't tight costs nothing</td></tr></tbody></table></div>
+<div class="live" data-live="wall"></div>
+<details class="note"><summary>Story: the student who was first</summary><div class="in">
+<p>These conditions became famous in 1951, when Harold Kuhn and Albert Tucker published them. For years they were called the <em>Kuhn–Tucker</em> conditions. Later it turned out that a student in Chicago had already stated them in his master's thesis in 1939. William Karush never published the work in a journal, and hardly anybody noticed. Since then a K has been added in front: KKT.</p>
+<p>Karush worked on the Manhattan Project during the war, signed the petition against using the bomb without warning, and later was active for peace. Keep his name in mind when you think that nobody will ever read your thesis.</p>
+<p>Sources: <a href="https://en.wikipedia.org/wiki/Karush%E2%80%93Kuhn%E2%80%93Tucker_conditions">Karush–Kuhn–Tucker conditions</a> and <a href="https://en.wikipedia.org/wiki/William_Karush">William Karush</a>, Wikipedia.</p>
+</div></details>
 <p><strong>When they are enough.</strong> If $f$ and all $g_i$ are convex and the $h_j$ are linear, then any point that satisfies KKT is a global minimum. They are also <em>necessary</em> when Slater's condition (3.5) holds.</p>
 <p><strong>Recipe.</strong> For each inequality there are two cases: <strong>not tight</strong> ($\lambda_i=0$) or <strong>tight</strong> ($g_i=0$). With $m$ inequalities there are up to $2^m$ cases. For each case, solve the equations, then reject it if some $g_i&gt;0$ or some $\lambda_i&lt;0$. For a convex problem, stop at the first case that passes.</p>
 <h3 id="3-4-the-dual-problem">3.4 The dual problem</h3>
 <p>Fix the prices $\boldsymbol\lambda,\boldsymbol\nu$ and let $\mathbf{x}$ move freely:</p>
 <div>$$D(\boldsymbol\lambda,\boldsymbol\nu)=\min_{\mathbf{x}}\mathcal L(\mathbf{x},\boldsymbol\lambda,\boldsymbol\nu)\qquad\qquad\text{dual problem: }\max_{\boldsymbol\lambda\ge0,\;\boldsymbol\nu}D(\boldsymbol\lambda,\boldsymbol\nu)$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Two players. You choose x to make the total small, and your opponent sets the prices to make it large. The dual problem asks for the opponent's best prices.</p></blockquote>
+<details class="note"><summary>Weak duality: every dual value is a lower bound (proof)</summary><div class="in">
 <p><strong>Weak duality: every dual value is a lower bound.</strong> Let $\tilde{\mathbf{x}}$ be any allowed point. Then</p>
 <div>$$D(\boldsymbol\lambda,\boldsymbol\nu)\le\mathcal L(\tilde{\mathbf{x}},\boldsymbol\lambda,\boldsymbol\nu)=f(\tilde{\mathbf{x}})+\underbrace{\sum\lambda_ig_i(\tilde{\mathbf{x}})}_{\le0}+\underbrace{\sum\nu_jh_j(\tilde{\mathbf{x}})}_{=0}\le f(\tilde{\mathbf{x}}).\qquad\blacksquare$$</div>
 <p>This holds for <strong>every</strong> problem, convex or not. It gives a quick check: if a dual value and an allowed $f$ value are equal, both are optimal.</p>
+</div></details>
 <p><strong>$D$ is always concave,</strong> because for each fixed $\mathbf{x}$ the Lagrangian is a straight-line function of $(\boldsymbol\lambda,\boldsymbol\nu)$, and the minimum of straight lines is concave. So the dual is a well-behaved problem even when the original isn't.</p>
 <h3 id="3-5-strong-duality">3.5 Strong duality</h3>
+<blockquote class="say"><p><strong>Say it:</strong> Pushing down from above and up from below, the two players meet at the same number. That happens if the problem is a proper bowl and the rules leave some room.</p></blockquote>
 <p>The two best values are <strong>equal</strong> if</p>
 <ol><li>$f$ and all $g_i$ are convex, and all $h_j$ are linear, and</li><li>(<strong>Slater's condition</strong>) some point satisfies every inequality strictly, $g_i&lt;0$, and every $h_j=0$.</li></ol>
 <p>For inequalities that are already linear, the strict part isn't needed. So for linear and quadratic programs with linear constraints it is enough that an allowed point exists.</p>
@@ -65,6 +85,7 @@
 <h3 id="3-7-two-variables-the-corner-point-method">3.7 Two variables: the corner-point method</h3>
 <p>For a linear objective in two variables, draw the allowed region. If there is a best value, it occurs at a <strong>corner</strong>. So list the corners and compare. If the region is unbounded, also check that the objective can't keep improving in the open direction.</p>
 <h3 id="3-8-what-lambda-means">3.8 What $\lambda$ means</h3>
+<blockquote class="say"><p><strong>Say it:</strong> The multiplier tells you what one more unit of room would be worth.</p></blockquote>
 <p>$\lambda_i$ is the <strong>shadow price</strong>: relax the rule from $g_i\le0$ to $g_i\le\epsilon$, and the best value of $f$ drops by about $\lambda_i\epsilon$. If $\lambda_i=0$, loosening that rule slightly gains nothing.</p>
 </details>
 <details class="sec" open><summary><h2 id="4-worked-example">4. Worked example</h2></summary>
@@ -82,7 +103,7 @@
 <div>$$D(\lambda_1,\lambda_2)=10\lambda_1-6\lambda_2-\tfrac14\left[(3\lambda_1-\lambda_2)^2+(\lambda_1-\lambda_2)^2\right]$$</div>
 <p>At $(2,0)$: $20-\tfrac14(36+4)=10$. Equal to the cost, so both are optimal ✓</p>
 <p><strong>What $\lambda_1=2$ tells you:</strong> if the first rule were loosened by 0.1 (to $3x+y\ge9.9$), the cost would fall by about 0.2.</p>
-<h3 id="the-same-thing-in-python">The same thing in Python</h3>
+<details class="note"><summary>The same thing in Python</summary><div class="in">
 <pre><code>from itertools import product
 import numpy as np
 
@@ -98,6 +119,7 @@ for tight in product([False, True], repeat=2):
     ok = np.all(G @ p &lt;= h + 1e-9) and np.all(lam &gt;= 0)
     print(tight, np.round(p, 3).tolist(), np.round(lam, 3).tolist(), "KKT" if ok else "rejected")</code></pre>
 <p>Exactly one of the four cases prints <code>KKT</code>: the point <code>[3.0, 1.0]</code> with the price <code>[2.0]</code>.</p>
+</div></details>
 </details>
 <details class="sec" open><summary><h2 id="5-scenarios">5. Scenarios</h2></summary>
 <h3 id="physics-the-multiplier-is-a-force">Physics: the multiplier is a force</h3>
@@ -128,10 +150,10 @@ for tight in product([False, True], repeat=2):
 <h3 id="medium">Medium</h3>
 <ol start="4"><li><strong>Fooling a classifier (AI).</strong> You may change an image by a vector $\boldsymbol\delta$ with $\Vert \boldsymbol\delta\Vert ^2\le\varepsilon^2$. To first order the loss rises by $\mathbf{g}^T\boldsymbol\delta$, where $\mathbf{g}\neq\mathbf{0}$ is the gradient with respect to the image. Which $\boldsymbol\delta$ does the most damage, and how much? What changes if the rule is $|\delta_i|\le\varepsilon$ for every pixel?</li><li><strong>Nature is economical (physics).</strong> A current of 7 A splits among three parallel resistors of 1 Ω, 2 Ω and 4 Ω. Show that minimising the total heat $\sum I_k^2R_k$ subject to $\sum I_k=7$ gives the same currents as Ohm's law (the same voltage across each). What does the multiplier mean?</li><li>For $\min\tfrac12\Vert \mathbf{x}\Vert ^2$ subject to $A\mathbf{x}\le\mathbf{b}$, derive the dual function. Then use it to confirm that the closest point to the origin with $x_1+x_2\ge2$ has $\tfrac12\Vert \mathbf{x}\Vert ^2=1$.</li></ol>
 <h3 id="challenge">Challenge</h3>
-<ol start="7"><li><strong>The cheapest diet.</strong> Food 1 costs 2 per portion and food 2 costs 3. You need $x_1+x_2\ge4$ (protein), $x_1+2x_2\ge5$ (vitamins) and $x_1\ge0$. (a) Write it as $\min\mathbf{c}^T\mathbf{x}$, $A\mathbf{x}\le\mathbf{b}$. (b) Write the Lagrangian and its minimum over $\mathbf{x}$. (c) Write the dual problem and solve it. (d) Find the optimal diet and check strong duality. (e) What do $\lambda_1$ and $\lambda_2$ mean?</li><li>Use Lagrange multipliers for $f=x+2y$ on (a) the circle $x^2+y^2=5$ and (b) the hyperbola $xy=1$. Does the method settle the maximum and the minimum in each case?</li><li><strong>Water-filling (physics and communication).</strong> You split a power of 3 among three radio channels with noise levels $n=(1,2,5)$ to maximise $\sum\ln\left(1+\tfrac{p_i}{n_i}\right)$, with $p_i\ge0$ and $\sum p_i=3$. Use the KKT conditions. Where does the name come from?</li><li><strong>Weight budgets (AI).</strong> Without a budget, the best weights would be $\mathbf{a}$. With one, you minimise $\Vert \mathbf{w}-\mathbf{a}\Vert ^2$. (a) $\mathbf{a}=(3,4)$ with the budget $\Vert \mathbf{w}\Vert ^2\le1$. Find $\mathbf{w}$ and $\lambda$, and compare with ridge regression. (b) $\mathbf{a}=(3,1)$ with the budget $|w_1|+|w_2|\le1$. Show that $\mathbf{w}=(1,0)$. What is remarkable about that?</li></ol>
+<ol start="7"><li><strong>The cheapest servers.</strong> You rent $x_1$ servers of type 1 at 2 per hour and $x_2$ of type 2 at 3 per hour. You need $x_1+x_2\ge4$ (processors), $x_1+2x_2\ge5$ (memory) and $x_1\ge0$. (a) Write it as $\min\mathbf{c}^T\mathbf{x}$, $A\mathbf{x}\le\mathbf{b}$. (b) Write the Lagrangian and its minimum over $\mathbf{x}$. (c) Write the dual problem and solve it. (d) Find the cheapest plan and check strong duality. (e) What do $\lambda_1$ and $\lambda_2$ mean?</li><li>Use Lagrange multipliers for $f=x+2y$ on (a) the circle $x^2+y^2=5$ and (b) the hyperbola $xy=1$. Does the method settle the maximum and the minimum in each case?</li><li><strong>Water-filling (physics and communication).</strong> You split a power of 3 among three radio channels with noise levels $n=(1,2,5)$ to maximise $\sum\ln\left(1+\tfrac{p_i}{n_i}\right)$, with $p_i\ge0$ and $\sum p_i=3$. Use the KKT conditions. Where does the name come from?</li><li><strong>Weight budgets (AI).</strong> Without a budget, the best weights would be $\mathbf{a}$. With one, you minimise $\Vert \mathbf{w}-\mathbf{a}\Vert ^2$. (a) $\mathbf{a}=(3,4)$ with the budget $\Vert \mathbf{w}\Vert ^2\le1$. Find $\mathbf{w}$ and $\lambda$, and compare with ridge regression. (b) $\mathbf{a}=(3,1)$ with the budget $|w_1|+|w_2|\le1$. Show that $\mathbf{w}=(1,0)$. What is remarkable about that?</li></ol>
 </details>
 <details class="sec" open><summary><h2 id="9-read-more">9. Read more</h2></summary>
 <ul><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> sections 7.2 (Lagrange multipliers) and 7.3 (linear and quadratic programs, duality).</li><li><strong>Boyd &amp; Vandenberghe, <em>Convex Optimization</em>:</strong> the standard reference on duality and KKT, including water-filling.</li><li><strong>Thomas &amp; Finney, <em>Calculus and Analytic Geometry</em>:</strong> Lagrange multipliers in two and three variables, with pictures.</li><li><strong>Aggarwal, <em>Linear Algebra and Optimization for Machine Learning</em>:</strong> constrained optimisation and duality for machine learning.</li></ul>
 </details>
 <nav class="pager"><a href="U11_Optimisers.html">Previous<br>Unit 11: SGD, momentum, AdaGrad, RMSProp and Adam</a><a href="U13_PCA.html">Next<br>Unit 13: Principal component analysis (PCA)</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/page.js"></script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/live.js"></script><script src="../assets/page.js"></script></body></html>

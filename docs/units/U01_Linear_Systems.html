@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 1: Linear systems and elimination</title>
 <meta name="description" content="Unit 1: Linear systems and elimination"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../reading.html">How to read maths</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-1-linear-systems-and-elimination">Unit 1: Linear systems and elimination</h1>
 <nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-with-two-lines">The idea, with two lines</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
-
+<div class="view"><button type="button" data-notes="open">Open all notes</button><button type="button" data-notes="close">Close all notes</button></div>
 <p><strong>You need first:</strong> solving two equations in two unknowns by hand.<br><strong>After this unit you can:</strong> take any system $A\mathbf{x}=\mathbf{b}$, say whether it has no solution, one, or infinitely many, and write down all of them.<br><strong>Time:</strong> about 2 hours with the practice.</p>
 <details class="sec" open><summary><h2 id="1-why-this-exists">1. Why this exists</h2></summary>
 <p>A data centre runs three kinds of job: small, medium and large. Each kind needs a fixed amount of four resources, and the day's supply must be used up exactly. How many jobs of each kind should it run?</p>
@@ -29,17 +29,34 @@ x_1+x_2+2x_3&amp;=9 &amp;&amp;\text{(storage)}\\
 </svg>
 <figcaption>The line x + y = 2 (blue) with a second line (orange). They cross once, never meet, or are the same line.</figcaption></figure>
 <div class="scroll"><table><thead><tr><th>Second equation</th><th>What it adds</th><th>Solutions</th></tr></thead><tbody><tr><td>$2x+3y=5$</td><td>new information</td><td>exactly one: $(1,1)$</td></tr><tr><td>$2x+2y=10$</td><td>a contradiction: it says $x+y=5$</td><td>none</td></tr><tr><td>$2x+2y=4$</td><td>nothing new: it is the first one doubled</td><td>infinitely many</td></tr></tbody></table></div>
+<div class="live" data-live="lines"></div>
 <p>So what counts is not how many equations you have. It is <strong>how many give new information, and whether any contradict</strong>. That count will be called the <em>rank</em>.</p>
 <p><strong>A second way to look at it.</strong> The same system can be read by columns:</p>
 <div>$$x\begin{bmatrix}1\\2\end{bmatrix}+y\begin{bmatrix}1\\3\end{bmatrix}=\begin{bmatrix}2\\5\end{bmatrix}$$</div>
-<p>Now the question is: <em>which mix of the columns of $A$ makes $\mathbf{b}$?</em> Rows are planes that meet; columns are ingredients that mix. Most of machine learning uses the column view, so get used to switching.</p>
+<p>Now the question is: <em>which mix of the columns of $A$ makes $\mathbf{b}$?</em> Rows are planes that meet; columns are arrows that you add together. Most of machine learning uses the column view, so get used to switching.</p>
 </details>
 <details class="sec" open><summary><h2 id="3-the-maths">3. The maths</h2></summary>
+<details class="note"><summary>Symbols in this unit, and why these letters</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Symbol</th><th>Say</th><th>What it is</th><th>Why this letter</th></tr></thead><tbody><tr><td>$A$</td><td>"A"</td><td>the table of coefficients: one row per equation, one column per unknown</td><td>only habit; capitals are kept for matrices</td></tr><tr><td>$\mathbf{x}$</td><td>"x"</td><td>the list of unknowns</td><td>Descartes used the last letters of the alphabet for unknowns in 1637, and it stuck</td></tr><tr><td>$\mathbf{b}$</td><td>"b"</td><td>the right-hand side: what must come out</td><td>only habit</td></tr><tr><td>$m,\;n$</td><td>"m, n"</td><td>how many equations, how many unknowns</td><td><strong>n</strong>umber, and the letter before it</td></tr><tr><td>$\mathbb{R}^n$</td><td>"R n"</td><td>all lists of $n$ ordinary numbers</td><td><strong>r</strong>eal numbers</td></tr><tr><td>$\in$</td><td>"is in"</td><td>belongs to</td><td>a form of the Greek letter epsilon</td></tr><tr><td>$[A\mid\mathbf{b}]$</td><td>"A with b attached"</td><td>the whole system in one table</td><td>the bar replaces the equals signs</td></tr><tr><td>$r$</td><td>"the rank"</td><td>how many equations say something new</td><td><strong>r</strong>ank</td></tr><tr><td>$\lambda$</td><td>"lambda"</td><td>a number you may choose, here between 0 and 1</td><td>a Greek letter, so that it isn't mixed up with the unknowns</td></tr><tr><td>$I$</td><td>"the identity"</td><td>the matrix that changes nothing</td><td><strong>i</strong>dentity</td></tr><tr><td>$A^{-1}$</td><td>"A inverse"</td><td>the matrix that undoes $A$</td><td>like $5^{-1}=\tfrac15$, which undoes a multiplication by 5</td></tr></tbody></table></div>
+<p><strong>Bold small letters are lists of numbers, capitals are tables.</strong> A plain $x_2$ is one number: the second entry of the list $\mathbf{x}$.</p>
+<p><strong>Watch out:</strong> in <a href="U05_Eigenvalues.html">Unit 5</a> $\lambda$ is an eigenvalue, and in <a href="U12_Constrained_Optimisation.html">Unit 12</a> it is a price. Here it is only a mixing weight.</p>
+</div></details>
 <h3 id="3-1-notation">3.1 Notation</h3>
 <p>With $m$ equations and $n$ unknowns, write $A\mathbf{x}=\mathbf{b}$, where $A\in\mathbb{R}^{m\times n}$, $\mathbf{x}\in\mathbb{R}^{n}$, $\mathbf{b}\in\mathbb{R}^{m}$. The <strong>augmented matrix</strong> $[A\mid\mathbf{b}]$ is the same thing with the letters left out.</p>
+<blockquote class="say"><p><strong>Say it:</strong> $A\mathbf{x}=\mathbf{b}$ asks one question: which amounts $\mathbf{x}$ make the columns of $A$ add up to $\mathbf{b}$?</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$A\in\mathbb{R}^{m\times n}$</td><td>a table of real numbers with $m$ rows and $n$ columns</td><td>rows always come first</td></tr><tr><td>$A\mathbf{x}$</td><td>take $x_1$ of column 1, $x_2$ of column 2, and so on, and add</td><td>this one expression replaces all the left-hand sides</td></tr><tr><td>$=\mathbf{b}$</td><td>it must hit this target exactly</td><td>all equations have to hold at the same time</td></tr></tbody></table></div>
+</div></details>
+<details class="note"><summary>Story: older than Gauss</summary><div class="in">
+<p>The method is called <em>Gaussian</em> elimination, but Carl Friedrich Gauss didn't invent it. It is in the Chinese book <em>The Nine Chapters on the Mathematical Art</em>, about two thousand years old, in a chapter called "Rectangular Arrays". Much later Isaac Newton complained that the algebra books he knew had no lesson on solving several equations at once, and he wrote one. Gauss contributed a compact notation in 1810. The people who calculated for a living adopted it, and his name stayed.</p>
+<p>So when you write a system as a bare rectangle of numbers, you do something that is far older than the equals sign.</p>
+<p>Source: <a href="https://en.wikipedia.org/wiki/Gaussian_elimination">Gaussian elimination, Wikipedia</a>.</p>
+</div></details>
 <h3 id="3-2-three-moves-that-never-change-the-answer">3.2 Three moves that never change the answer</h3>
 <ol><li>Swap two rows.</li><li>Multiply a row by a <strong>non-zero</strong> number.</li><li>Add a multiple of one row to another.</li></ol>
-<p><strong>Why the solutions stay the same.</strong> If $\mathbf{x}$ satisfies the old equations, it satisfies the new ones, because each new row is built from the old rows. And each move can be undone: swap back, divide by the number, subtract the multiple. So any solution of the new system also satisfies the old one. The two solution sets are therefore equal. $\blacksquare$</p>
+<details class="note"><summary>Why the solutions stay the same (proof)</summary><div class="in">
+<p>If $\mathbf{x}$ satisfies the old equations, it satisfies the new ones, because each new row is built from the old rows. And each move can be undone: swap back, divide by the number, subtract the multiple. So any solution of the new system also satisfies the old one. The two solution sets are therefore equal. $\blacksquare$</p>
+</div></details>
 <p>This also shows why the multiplier must not be zero. Multiplying by 0 turns the row into $0=0$. That information is lost and can't be recovered.</p>
 <h3 id="3-3-where-elimination-stops">3.3 Where elimination stops</h3>
 <p><strong>Row echelon form (REF):</strong></p>
@@ -52,15 +69,26 @@ x_1+x_2+2x_3&amp;=9 &amp;&amp;\text{(storage)}\\
 <p>The <strong>rank</strong> $r$ is the number of pivots, which equals the number of non-zero rows in REF.</p>
 <p>Suppose $[A\mid\mathbf{b}]$ is in REF. Trouble only comes from a row like $[\,0\;\;0\;\cdots\;0\mid c\,]$ with $c\neq0$, because it says $0=c$. Such a row adds a pivot in the last column, so the augmented matrix has one more pivot than $A$. That gives:</p>
 <div class="scroll"><table><thead><tr><th>Compare</th><th>Solutions</th></tr></thead><tbody><tr><td>$\mathop{\mathrm{rank}}(A)&lt;\mathop{\mathrm{rank}}[A\mid\mathbf{b}]$</td><td>none</td></tr><tr><td>$\mathop{\mathrm{rank}}(A)=\mathop{\mathrm{rank}}[A\mid\mathbf{b}]=n$</td><td>exactly one</td></tr><tr><td>$\mathop{\mathrm{rank}}(A)=\mathop{\mathrm{rank}}[A\mid\mathbf{b}]&lt;n$</td><td>infinitely many, with $n-r$ free variables</td></tr></tbody></table></div>
+<blockquote class="say"><p><strong>Say it:</strong> Compare two counts: how much the equations really say, without and with the right-hand side. If the right-hand side adds something new, it contradicts the rest, and there is no solution.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th></tr></thead><tbody><tr><td>$\mathop{\mathrm{rank}}(A)$</td><td>how many of the left-hand sides are really different</td></tr><tr><td>$\mathop{\mathrm{rank}}[A\mid\mathbf{b}]$</td><td>the same count once the targets are included</td></tr><tr><td>the first is smaller</td><td>the equations agree on the left and disagree on the right: a contradiction</td></tr><tr><td>both equal $n$</td><td>every unknown is pinned down</td></tr><tr><td>both below $n$</td><td>no contradiction, but $n-r$ unknowns are left for you to choose</td></tr></tbody></table></div>
+</div></details>
 <p>Compare the rank with $n$, the number of <strong>unknowns</strong>, not with the number of equations.</p>
 <h3 id="3-5-why-there-can-never-be-exactly-two-solutions">3.5 Why there can never be exactly two solutions</h3>
+<blockquote class="say"><p><strong>Say it:</strong> If two different answers work, then so does every point on the straight line between them. So "exactly two" is impossible: it is none, one or infinitely many.</p></blockquote>
+<details class="note"><summary>Why (proof)</summary><div class="in">
 <p>Suppose $\mathbf{x}\neq\mathbf{y}$ both solve the system: $A\mathbf{x}=\mathbf{b}$ and $A\mathbf{y}=\mathbf{b}$. For any $\lambda$ between 0 and 1, let $\mathbf{z}=\lambda\mathbf{x}+(1-\lambda)\mathbf{y}$, a point on the segment joining them (a <strong>convex combination</strong>). Then</p>
 <div>$$A\mathbf{z}=\lambda A\mathbf{x}+(1-\lambda)A\mathbf{y}=\lambda\mathbf{b}+(1-\lambda)\mathbf{b}=\mathbf{b}.$$</div>
 <p>So every point on the segment is a solution too. Two solutions force infinitely many. $\blacksquare$</p>
 <p>The two weights must add to 1. That is what brings back exactly one $\mathbf{b}$.</p>
+</div></details>
 <h3 id="3-6-the-shape-of-every-solution-set">3.6 The shape of every solution set</h3>
 <p>Let $\mathbf{x}_p$ be any one solution of $A\mathbf{x}=\mathbf{b}$ (a <strong>particular solution</strong>). Then</p>
 <div>$$\boxed{\;\text{all solutions}=\{\,\mathbf{x}_p+\mathbf{y}\;:\;A\mathbf{y}=\mathbf{0}\,\}\;}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Find one solution. Every other solution is that one plus a move that changes nothing on the right-hand side.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$\mathbf{x}_p$</td><td>any one solution, it doesn't matter which</td><td>somewhere to start</td></tr><tr><td>$A\mathbf{y}=\mathbf{0}$</td><td>a move that the equations can't notice</td><td>adding it keeps every equation true</td></tr><tr><td>$\{\ldots:\ldots\}$</td><td>"the collection of all … such that …"</td><td>the colon separates <em>what</em> you collect from the <em>condition</em></td></tr></tbody></table></div>
+</div></details>
 <p><strong>Adding $\mathbf{y}$ keeps you in the set:</strong> $A(\mathbf{x}_p+\mathbf{y})=\mathbf{b}+\mathbf{0}=\mathbf{b}$.</p>
 <p><strong>Nothing is missed:</strong> if $\mathbf{x}$ is any solution, then $A(\mathbf{x}-\mathbf{x}_p)=\mathbf{b}-\mathbf{b}=\mathbf{0}$. So $\mathbf{x}$ is $\mathbf{x}_p$ plus something that $A$ sends to zero. $\blacksquare$</p>
 <p>In pictures, the solutions of $A\mathbf{y}=\mathbf{0}$ form a line or plane through the origin (the <strong>null space</strong>), and $\mathbf{x}_p$ slides it away from the origin.</p>
@@ -87,7 +115,7 @@ x_1+x_2+2x_3&amp;=9 &amp;&amp;\text{(storage)}\\
 <ul><li>$x_2=x_5=0$ gives $\mathbf{x}_p=(1,0,2,-1,0)$.</li><li>$x_2=1,\;x_5=0$, right side $\mathbf{0}$, gives $(-2,1,0,0,0)$.</li><li>$x_2=0,\;x_5=1$, right side $\mathbf{0}$, gives $(-3,0,1,-2,1)$.</li></ul>
 <div>$$\mathbf{x}=\begin{bmatrix}1\\0\\2\\-1\\0\end{bmatrix}+s\begin{bmatrix}-2\\1\\0\\0\\0\end{bmatrix}+t\begin{bmatrix}-3\\0\\1\\-2\\1\end{bmatrix},\qquad s,t\in\mathbb{R}$$</div>
 <p><strong>Always check:</strong> put $\mathbf{x}_p$ into an original equation. The second gives $2(1)+0+1(2)+1(-1)+0=3$ ✓</p>
-<h3 id="the-same-thing-in-numpy">The same thing in NumPy</h3>
+<details class="note"><summary>The same thing in NumPy</summary><div class="in">
 <pre><code>import numpy as np
 
 A = np.array([[1, 2, 1, 0, 2],
@@ -104,6 +132,7 @@ xp = np.array([1, 0, 2, -1, 0])
 N  = np.array([[-2, 1, 0, 0, 0], [-3, 0, 1, -2, 1]]).T
 print(A @ xp)                # [3. 3. 4. 6.]
 print(np.allclose(A @ N, 0)) # True</code></pre>
+</div></details>
 <p><code>np.linalg.solve(A, b)</code> only works for a square $A$ of full rank. For anything else, check the ranks first.</p>
 </details>
 <details class="sec" open><summary><h2 id="5-scenarios">5. Scenarios</h2></summary>
@@ -144,4 +173,4 @@ $$\text{(a)}\;\begin{bmatrix}1&amp;1&amp;2\\1&amp;3&amp;-4\end{bmatrix}\qquad\te
 <ul><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> sections 2.1 to 2.3 (systems of equations, matrices, solving).</li><li><strong>Strang, <em>Introduction to Linear Algebra</em>:</strong> the chapters on elimination and on the complete solution of $A\mathbf{x}=\mathbf{b}$. The best source for the row and column pictures.</li><li><strong>Kreyszig, <em>Advanced Engineering Mathematics</em>:</strong> Gauss elimination, with circuit examples.</li><li><strong>Hoffman &amp; Kunze, <em>Linear Algebra</em>:</strong> a rigorous treatment of row equivalence.</li></ul>
 </details>
 <nav class="pager"><a href="U02_Matrices_Determinants.html">Next<br>Unit 2: Matrices, determinants and inverses</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/page.js"></script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/live.js"></script><script src="../assets/page.js"></script></body></html>

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 13: Principal component analysis (PCA)</title>
 <meta name="description" content="Unit 13: Principal component analysis (PCA)"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../reading.html">How to read maths</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-13-principal-component-analysis-pca">Unit 13: Principal component analysis (PCA)</h1>
 <nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-look-along-the-direction-where-the-data-spreads-most">The idea: look along the direction where the data spreads most</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
-
+<div class="view"><button type="button" data-notes="open">Open all notes</button><button type="button" data-notes="close">Close all notes</button></div>
 <p><strong>You need first:</strong> projections from <a href="U04_Norms_Orthogonality.html">Unit 4</a>, symmetric matrices from <a href="U05_Eigenvalues.html">Unit 5</a>, the SVD from <a href="U06_SVD.html">Unit 6</a>, Lagrange multipliers from <a href="U12_Constrained_Optimisation.html">Unit 12</a>.<br><strong>After this unit you can:</strong> find principal components by hand, project and rebuild data, say how much variance is kept, and prove why it works.<br><strong>Time:</strong> about 3 hours with the practice.</p>
 <details class="sec" open><summary><h2 id="1-why-this-exists">1. Why this exists</h2></summary>
 <p>Real data has many columns, and many of them say nearly the same thing. Height, weight and shoe size rise together, so three numbers per person carry little more than one number's worth of information. PCA finds the few directions that carry most of the information, so you can plot, store or model the data with far fewer numbers.</p>
@@ -23,33 +23,58 @@
 <p>Replace each point by its shadow on a line. On the left the shadows are spread out, so you can still tell the points apart. On the right they bunch together, and most of the information is gone. PCA picks the line with the <strong>most spread-out shadows</strong>. That is also the line with the <strong>shortest grey drops</strong>, as section 3.4 proves.</p>
 </details>
 <details class="sec" open><summary><h2 id="3-the-maths">3. The maths</h2></summary>
+<details class="note"><summary>Symbols in this unit, and why these letters</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Symbol</th><th>Say</th><th>What it is</th><th>Why this letter</th></tr></thead><tbody><tr><td>$N$</td><td>"N"</td><td>how many data points</td><td><strong>n</strong>umber</td></tr><tr><td>$D$</td><td>"D"</td><td>how many features each point has</td><td><strong>d</strong>imension</td></tr><tr><td>$M$</td><td>"M"</td><td>how many directions you keep</td><td>the letter before N; always at most $D$</td></tr><tr><td>$X$</td><td>"X"</td><td>all centred points in one table</td><td>capital of $\mathbf{x}$, one data point</td></tr><tr><td>$S$</td><td>"S"</td><td>the covariance matrix of the data</td><td>the Latin partner of $\Sigma$, which is kept for the true covariance</td></tr><tr><td>$\mathbf{b}$</td><td>"b"</td><td>a direction to project on, of length 1</td><td>a <strong>b</strong>asis vector of the smaller space</td></tr><tr><td>$\mathbf{q}_i$</td><td>"q i"</td><td>an eigenvector of $S$</td><td>as in $Q$, the orthogonal matrix</td></tr><tr><td>$\lambda$</td><td>"lambda"</td><td>a multiplier <em>and</em> an eigenvalue</td><td>here both are the same number, see 3.3</td></tr><tr><td>$\mathbf{z}$</td><td>"z"</td><td>the short code of a point</td><td>a common letter for hidden or compressed values</td></tr><tr><td>$\tilde{\mathbf{x}}$</td><td>"x tilde"</td><td>the point rebuilt from its code</td><td>the wave means "nearly"</td></tr><tr><td>$V$</td><td>"V"</td><td>the variance along a direction</td><td><strong>v</strong>ariance</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong> in 3.5, $V$ is a matrix from the SVD, not a variance. In <a href="U05_Eigenvalues.html">Unit 5</a> $D$ was a diagonal matrix.</p>
+</div></details>
 <h3 id="3-1-set-up">3.1 Set-up</h3>
 <p>The data are $\mathbf{x}_1,\dots,\mathbf{x}_N\in\mathbb{R}^D$. <strong>First subtract the mean</strong> from every point. From here on, $\mathbf{x}_n$ means the centred point. The covariance matrix is</p>
 <div>$$S=\frac1N\sum_{n=1}^N\mathbf{x}_n\mathbf{x}_n^T=\frac1NXX^T\qquad(D\times D)$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> For every pair of features, how much do they vary together? The covariance matrix is the table of all the answers.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$\mathbf{x}_n\mathbf{x}_n^T$</td><td>one point's vote: every feature multiplied by every other</td><td>a table, not a number: column times row</td></tr><tr><td>$\sum_n$ and $\tfrac1N$</td><td>the average vote of all points</td><td>one odd point shouldn't decide alone</td></tr><tr><td>$XX^T$</td><td>the same sum, written as one matrix product</td><td>computers are fast at this</td></tr></tbody></table></div>
+</div></details>
 <p>$S$ is symmetric and positive semidefinite, so its eigenvalues are $\lambda_1\ge\lambda_2\ge\dots\ge\lambda_D\ge0$ with orthonormal eigenvectors (Unit 5).</p>
 <p><strong>Layout warning.</strong> This unit puts each <em>point in a column</em> ($X$ is $D\times N$), so $S=\tfrac1NXX^T$. Data tables and most software put each <em>point in a row</em>, and then it is $\tfrac1NX^TX$. Either way, $S$ must be (features) × (features).</p>
 <p><strong>$N$ or $N-1$?</strong> This unit divides by $N$. Much software divides by $N-1$. The directions don't change, and neither do the percentages. Only the eigenvalues are scaled by $\tfrac N{N-1}$. Say which one you use.</p>
 <h3 id="3-2-the-variance-along-a-direction">3.2 The variance along a direction</h3>
 <p>Take a unit vector $\mathbf{b}$. The shadow of $\mathbf{x}_n$ has coordinate $z_n=\mathbf{b}^T\mathbf{x}_n$. The $z_n$ have mean 0, so their variance is</p>
 <div>$$V=\frac1N\sum z_n^2=\frac1N\sum\mathbf{b}^T\mathbf{x}_n\mathbf{x}_n^T\mathbf{b}=\boxed{\mathbf{b}^TS\,\mathbf{b}}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> To find the spread of the data along any direction, let the direction act on the covariance matrix from both sides. No need to look at the data again.</p></blockquote>
+<div class="live" data-live="pca"></div>
 <p>We need $\Vert \mathbf{b}\Vert =1$. Otherwise, making $\mathbf{b}$ longer would make $V$ as large as we like.</p>
 <h3 id="3-3-the-best-direction-is-an-eigenvector">3.3 The best direction is an eigenvector</h3>
 <p>Maximise $\mathbf{b}^TS\mathbf{b}$ subject to $\mathbf{b}^T\mathbf{b}=1$. With $\mathcal L=\mathbf{b}^TS\mathbf{b}+\lambda(1-\mathbf{b}^T\mathbf{b})$:</p>
 <div>$$\frac{\partial\mathcal L}{\partial\mathbf{b}}=2\mathbf{b}^TS-2\lambda\mathbf{b}^T=\mathbf{0}\quad\Longrightarrow\quad S\mathbf{b}=\lambda\mathbf{b}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> The direction with the largest spread is one that the covariance matrix doesn't turn. And its eigenvalue <em>is</em> the spread.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$\mathbf{b}^TS\mathbf{b}$</td><td>the spread along $\mathbf{b}$</td><td>this should be as large as possible</td></tr><tr><td>$\lambda(1-\mathbf{b}^T\mathbf{b})$</td><td>a price for changing the length</td><td>otherwise a longer $\mathbf{b}$ would win by cheating</td></tr><tr><td>$S\mathbf{b}=\lambda\mathbf{b}$</td><td>at the best direction, pushing further only makes $\mathbf{b}$ longer</td><td>and that isn't allowed</td></tr></tbody></table></div>
+</div></details>
+<details class="note"><summary>Story: lines and planes of closest fit</summary><div class="in">
+<p>Karl Pearson published the idea in 1901, in a paper called "On Lines and Planes of Closest Fit to Systems of Points in Space". He wasn't looking for variance at all. He asked for the line that passes as close as possible to a cloud of points. Harold Hotelling found the same method again in the 1930s, from the other side, and gave it its name: <em>principal components</em>.</p>
+<p>So the two views in this unit, "most spread" and "smallest error", are also two people, thirty years apart. Section 3.4 shows that they were looking for the same thing.</p>
+<p>Source: <a href="https://en.wikipedia.org/wiki/Principal_component_analysis">Principal component analysis, Wikipedia</a>.</p>
+</div></details>
 <p>So every candidate is an eigenvector, and its variance is $V=\mathbf{b}^TS\mathbf{b}=\lambda\mathbf{b}^T\mathbf{b}=\lambda$. The largest variance is $\lambda_1$, in the direction $\mathbf{b}_1$. That is the <strong>first principal component</strong>.</p>
+<p>For $M$ directions the answer is what you would hope for: take the eigenvectors of the $M$ largest eigenvalues. The variance kept is $\lambda_1+\dots+\lambda_M$.</p>
+<details class="note"><summary>Several directions at once (proof)</summary><div class="in">
 <p><strong>Several directions at once.</strong> Choose $M$ orthonormal directions $\mathbf{b}_1,\dots,\mathbf{b}_M$, and let $\mathbf{q}_i$ be the unit eigenvectors of $S$. Then the total variance kept is</p>
 <div>$$\sum_{m}\mathbf{b}_m^TS\mathbf{b}_m=\sum_i\lambda_iw_i,\qquad w_i=\sum_m(\mathbf{b}_m^T\mathbf{q}_i)^2,\qquad0\le w_i\le1,\quad\sum_iw_i=M$$</div>
 <p>It is like having $M$ coins to place on the eigenvalues, at most one on each. The best you can do is to cover the $M$ largest. So the answer is the <strong>top $M$ eigenvectors</strong>, and the variance kept is $\lambda_1+\dots+\lambda_M$. $\blacksquare$</p>
 <p>You can also find them one at a time: remove $\mathbf{b}_1$ from the data, then find the best direction of what is left. Removing it leaves the other eigenvectors alone and turns $\lambda_1$ into 0.</p>
+</div></details>
 <p><strong>Share of variance kept:</strong></p>
+<blockquote class="say"><p><strong>Say it:</strong> What you kept, divided by everything there was.</p></blockquote>
 <div>$$\frac{\lambda_1+\dots+\lambda_M}{\lambda_1+\dots+\lambda_D},\qquad\lambda_1+\dots+\lambda_D=\mathop{\mathrm{tr}}(S)=\text{the sum of the feature variances}$$</div>
 <h3 id="3-4-the-other-view-the-smallest-rebuilding-error">3.4 The other view: the smallest rebuilding error</h3>
 <p>Put the chosen directions in the columns of $B=[\mathbf{b}_1,\dots,\mathbf{b}_M]$.</p>
 <div>$$\text{code: }\mathbf{z}=B^T\mathbf{x}\;(M\text{ numbers}),\qquad\text{rebuilt: }\tilde{\mathbf{x}}=B\mathbf{z}=BB^T\mathbf{x}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Describe each point by how far it reaches along the chosen directions, and throw the rest away. To rebuild it, walk these distances along the same directions.</p></blockquote>
 <p>$BB^T$ is an orthogonal projection, so by Pythagoras $\Vert \mathbf{x}\Vert ^2=\Vert \mathbf{z}\Vert ^2+\Vert \mathbf{x}-\tilde{\mathbf{x}}\Vert ^2$. Average over the data:</p>
 <div>$$\underbrace{\mathop{\mathrm{tr}}(S)}_{\text{fixed}}=\text{variance kept}+\text{average squared error}$$</div>
 <p>The left side never changes. So the <strong>most variance</strong> and the <strong>least error</strong> are the same goal, and</p>
 <div>$$\boxed{\text{average squared error}=\lambda_{M+1}+\dots+\lambda_D}\qquad\blacksquare$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> The price of leaving out directions is exactly the variance that lived in them.</p></blockquote>
 <h3 id="3-5-pca-from-the-svd">3.5 PCA from the SVD</h3>
 <p>If the centred data is $X=U\Sigma V^T$ ($D\times N$), then $S=\tfrac1NXX^T=U\left(\tfrac1N\Sigma\Sigma^T\right)U^T$. So</p>
 <div>$$\mathbf{b}_m=\mathbf{u}_m,\qquad\boxed{\lambda_m=\frac{\sigma_m^2}N}$$</div>
@@ -57,6 +82,7 @@
 <h3 id="3-6-fewer-points-than-features">3.6 Fewer points than features</h3>
 <p>With 50 images of 10 000 pixels, $S$ is $10\,000\times10\,000$. Use the small $N\times N$ matrix instead:</p>
 <div>$$\frac1NX^TX\,\mathbf{c}=\lambda\mathbf{c}\quad\xrightarrow{\;\times X\;}\quad S\,(X\mathbf{c})=\lambda\,(X\mathbf{c})$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Solve the small problem about the points, and carry the answer over to the big problem about the features.</p></blockquote>
 <p>So: find an eigenvector $\mathbf{c}$ of the small matrix with $\lambda\neq0$, compute $X\mathbf{c}$, and <strong>divide by its length</strong>.</p>
 <h3 id="3-7-power-iteration">3.7 Power iteration</h3>
 <p>To get only the top eigenvector, start anywhere and repeat $\mathbf{x}\leftarrow S\mathbf{x}/\Vert S\mathbf{x}\Vert $. Write the start as $\sum c_i\mathbf{q}_i$. After $k$ steps the parts have grown by $\lambda_i^k$, so the largest wins.</p>
@@ -80,7 +106,7 @@
 <p><em>Check:</em> the variance of $z$ is $\tfrac{16}2=8=\lambda_1$ ✓</p>
 <p><strong>Step 5: how good is it?</strong> It keeps $\tfrac8{10}=80\%$ of the variance.</p>
 <p><strong>Step 6: rebuild the first point.</strong> $-\tfrac4{\sqrt2}\mathbf{b}_1=(-2,-2)$. Add the mean: $(2,4)$, against the original $(1,5)$. The squared error is $1+1=2=\lambda_2$ ✓ (Here it is the same for all four points.)</p>
-<h3 id="the-same-thing-in-python">The same thing in Python</h3>
+<details class="note"><summary>The same thing in Python</summary><div class="in">
 <pre><code>import numpy as np
 
 X = np.array([[1., 5.], [3., 3.], [5., 9.], [7., 7.]])   # one point per row
@@ -99,11 +125,17 @@ print("rebuilt", (mean + z @ b1.T).round(2).tolist())
 
 s = np.linalg.svd(C, compute_uv=False)
 print("from the SVD", (s**2 / len(X)).round(3))</code></pre>
+</div></details>
 </details>
 <details class="sec" open><summary><h2 id="5-scenarios">5. Scenarios</h2></summary>
 <h3 id="physics-why-a-thrown-book-tumbles">Physics: why a thrown book tumbles</h3>
 <p>Every solid body has three perpendicular <strong>principal axes</strong>. They are the eigenvectors of a matrix built from the positions of its parts, the same covariance matrix as in PCA. Along $\mathbf{b}_1$ the mass is spread out most. Turning about that axis is easiest, because all the mass stays close to it (problem 7).</p>
 <p>Hold a book closed with a rubber band and spin it. About its longest and its shortest axis it spins steadily. About the middle one it soon starts to tumble, however carefully you throw it. The eigenvectors tell you which axes exist; the order of the eigenvalues tells you which is which.</p>
+<details class="note"><summary>Story: the wing nut that kept turning over</summary><div class="in">
+<p>In 1985 the cosmonaut Vladimir Dzhanibekov noticed something strange on board a space station. A spinning wing nut floated through the air, turned over by itself, flew on, and turned over again, at regular intervals. Nothing had touched it.</p>
+<p>It was the same effect as with the book. The French mathematician Louis Poinsot had already described it in 1834, but on Earth things fall before you can see it properly. In Russia it is called the <em>Dzhanibekov effect</em>, elsewhere the <em>tennis racket theorem</em>. Try it with a racket or a phone over a bed.</p>
+<p>Source: <a href="https://en.wikipedia.org/wiki/Tennis_racket_theorem">Tennis racket theorem, Wikipedia</a>.</p>
+</div></details>
 <h3 id="physics-the-shape-of-an-uncertainty">Physics: the shape of an uncertainty</h3>
 <p>A GPS position comes with a $2\times2$ covariance matrix. Its eigenvectors are the axes of the error ellipse, and the square roots of its eigenvalues are the half-lengths. Between tall buildings the ellipse is long and thin: you know your position well across the street and badly along it.</p>
 <h3 id="ai-ml-making-embeddings-smaller">AI/ML: making embeddings smaller</h3>
@@ -135,4 +167,4 @@ $$X=\begin{bmatrix}1&amp;-1&amp;0\\1&amp;-1&amp;0\\1&amp;1&amp;-2\\0&amp;0&amp;0
 <ul><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> chapter 10. Sections 10.2 (maximum variance), 10.3 (projection), 10.5 (high dimensions) and 10.6 (PCA in practice).</li><li><strong>Strang, <em>Introduction to Linear Algebra</em>:</strong> PCA as an application of the SVD.</li><li><strong>Aggarwal, <em>Linear Algebra and Optimization for Machine Learning</em>:</strong> PCA, the SVD and their use in machine learning.</li></ul>
 </details>
 <nav class="pager"><a href="U12_Constrained_Optimisation.html">Previous<br>Unit 12: Constraints, Lagrange multipliers, duality and KKT</a><a href="U14_SVM_Kernels.html">Next<br>Unit 14: Support vector machines and kernels</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/page.js"></script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/live.js"></script><script src="../assets/page.js"></script></body></html>

@@ -4,15 +4,18 @@ Seventeen units that build the mathematics behind most AI and machine-learning a
 
 **Read it as a website:** <https://goelkiran.github.io/ai-maths/> (best for formulas and pictures). It also works offline: download the repository and open `docs/index.html`.
 
+The important formulas come with a sentence that says what they mean, and many are taken apart piece by piece in a table. Each unit explains its symbols and why these letters were chosen, and tells a true story or two, with sources. On the website you can also fold away notes, switch between light and dark, and move sliders to see what a parameter does.
+
 ## Who it is for
 
 Anyone who wants to understand what an AI algorithm does, and not just call it. You need school algebra. Everything else, including derivatives, integrals and probability, is built up from the start. Python is useful but not required.
 
 ## How to use it
 
-1. **Take the diagnostic test** (34 questions, about 50 minutes). It shows which units you can skim.
-2. **Work through the units in order, on paper.** Do the odd-numbered problems. Keep the even-numbered ones for reviews.
-3. **Let the tracker bring units back** after 1, 3, 7, 21 and 60 days. For each review, write the main ideas on a blank page and solve one new problem.
+1. **If formulas look like a foreign language,** read [How to read maths](How_to_Read_Maths.md) first. It takes 15 minutes.
+2. **Take the diagnostic test** (34 questions, about 50 minutes). It shows which units you can skim.
+3. **Work through the units in order, on paper.** Do the odd-numbered problems. Keep the even-numbered ones for reviews.
+4. **Let the tracker bring units back** after 1, 3, 7, 21 and 60 days. For each review, write the main ideas on a blank page and solve one new problem.
 
 Your answers and dates stay in your own browser.
 
@@ -31,7 +34,7 @@ Your answers and dates stay in your own browser.
 | [8. Gradients and backpropagation](units/U08_Gradients_Backprop.md) | force from energy | softmax gradient, backprop |
 | [P2. Softmax, entropy and KL](units/P02_Softmax_Entropy_KL.md) | the Boltzmann distribution | language-model loss, temperature |
 | [9. Taylor series and the Hessian](units/U09_Taylor_Hessian.md) | the pendulum, stability | XGBoost, saddle points |
-| [10. Gradient descent and convexity](units/U10_Gradient_Descent_Convexity.md) | a ball in honey | logistic regression, feature scaling |
+| [10. Gradient descent and convexity](units/U10_Gradient_Descent_Convexity.md) | a ball in thick oil | logistic regression, feature scaling |
 | [11. Optimisers](units/U11_Optimisers.md) | momentum and drag | Adam, AdamW, warm-up |
 | [12. Constraints and duality](units/U12_Constrained_Optimisation.md) | tension in a string | where the softmax comes from |
 | [13. PCA](units/U13_PCA.md) | principal axes of a body | smaller embeddings, autoencoders |

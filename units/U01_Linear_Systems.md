@@ -35,6 +35,8 @@ Take $`x+y=2`$ and add a second equation. Only three things can happen.
 | $`2x+2y=10`$ | a contradiction: it says $`x+y=5`$ | none |
 | $`2x+2y=4`$ | nothing new: it is the first one doubled | infinitely many |
 
+<!-- live:lines -->
+
 So what counts is not how many equations you have. It is **how many give new information, and whether any contradict**. That count will be called the *rank*.
 
 **A second way to look at it.** The same system can be read by columns:
@@ -43,13 +45,57 @@ So what counts is not how many equations you have. It is **how many give new inf
 x\begin{bmatrix}1\\2\end{bmatrix}+y\begin{bmatrix}1\\3\end{bmatrix}=\begin{bmatrix}2\\5\end{bmatrix}
 ```
 
-Now the question is: *which mix of the columns of $`A`$ makes $`\mathbf{b}`$?* Rows are planes that meet; columns are ingredients that mix. Most of machine learning uses the column view, so get used to switching.
+Now the question is: *which mix of the columns of $`A`$ makes $`\mathbf{b}`$?* Rows are planes that meet; columns are arrows that you add together. Most of machine learning uses the column view, so get used to switching.
 
 ## 3. The maths
+
+<details><summary>Symbols in this unit, and why these letters</summary>
+
+| Symbol | Say | What it is | Why this letter |
+|---|---|---|---|
+| $`A`$ | "A" | the table of coefficients: one row per equation, one column per unknown | only habit; capitals are kept for matrices |
+| $`\mathbf{x}`$ | "x" | the list of unknowns | Descartes used the last letters of the alphabet for unknowns in 1637, and it stuck |
+| $`\mathbf{b}`$ | "b" | the right-hand side: what must come out | only habit |
+| $`m,\;n`$ | "m, n" | how many equations, how many unknowns | **n**umber, and the letter before it |
+| $`\mathbb{R}^n`$ | "R n" | all lists of $`n`$ ordinary numbers | **r**eal numbers |
+| $`\in`$ | "is in" | belongs to | a form of the Greek letter epsilon |
+| $`[A\mid\mathbf{b}]`$ | "A with b attached" | the whole system in one table | the bar replaces the equals signs |
+| $`r`$ | "the rank" | how many equations say something new | **r**ank |
+| $`\lambda`$ | "lambda" | a number you may choose, here between 0 and 1 | a Greek letter, so that it isn't mixed up with the unknowns |
+| $`I`$ | "the identity" | the matrix that changes nothing | **i**dentity |
+| $`A^{-1}`$ | "A inverse" | the matrix that undoes $`A`$ | like $`5^{-1}=\tfrac15`$, which undoes a multiplication by 5 |
+
+**Bold small letters are lists of numbers, capitals are tables.** A plain $`x_2`$ is one number: the second entry of the list $`\mathbf{x}`$.
+
+**Watch out:** in [Unit 5](U05_Eigenvalues.md) $`\lambda`$ is an eigenvalue, and in [Unit 12](U12_Constrained_Optimisation.md) it is a price. Here it is only a mixing weight.
+
+</details>
 
 ### 3.1 Notation
 
 With $`m`$ equations and $`n`$ unknowns, write $`A\mathbf{x}=\mathbf{b}`$, where $`A\in\mathbb{R}^{m\times n}`$, $`\mathbf{x}\in\mathbb{R}^{n}`$, $`\mathbf{b}\in\mathbb{R}^{m}`$. The **augmented matrix** $`[A\mid\mathbf{b}]`$ is the same thing with the letters left out.
+
+> **Say it:** $`A\mathbf{x}=\mathbf{b}`$ asks one question: which amounts $`\mathbf{x}`$ make the columns of $`A`$ add up to $`\mathbf{b}`$?
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`A\in\mathbb{R}^{m\times n}`$ | a table of real numbers with $`m`$ rows and $`n`$ columns | rows always come first |
+| $`A\mathbf{x}`$ | take $`x_1`$ of column 1, $`x_2`$ of column 2, and so on, and add | this one expression replaces all the left-hand sides |
+| $`=\mathbf{b}`$ | it must hit this target exactly | all equations have to hold at the same time |
+
+</details>
+
+<details><summary>Story: older than Gauss</summary>
+
+The method is called *Gaussian* elimination, but Carl Friedrich Gauss didn't invent it. It is in the Chinese book *The Nine Chapters on the Mathematical Art*, about two thousand years old, in a chapter called "Rectangular Arrays". Much later Isaac Newton complained that the algebra books he knew had no lesson on solving several equations at once, and he wrote one. Gauss contributed a compact notation in 1810. The people who calculated for a living adopted it, and his name stayed.
+
+So when you write a system as a bare rectangle of numbers, you do something that is far older than the equals sign.
+
+Source: [Gaussian elimination, Wikipedia](https://en.wikipedia.org/wiki/Gaussian_elimination).
+
+</details>
 
 ### 3.2 Three moves that never change the answer
 
@@ -57,7 +103,11 @@ With $`m`$ equations and $`n`$ unknowns, write $`A\mathbf{x}=\mathbf{b}`$, where
 2. Multiply a row by a **non-zero** number.
 3. Add a multiple of one row to another.
 
-**Why the solutions stay the same.** If $`\mathbf{x}`$ satisfies the old equations, it satisfies the new ones, because each new row is built from the old rows. And each move can be undone: swap back, divide by the number, subtract the multiple. So any solution of the new system also satisfies the old one. The two solution sets are therefore equal. $`\blacksquare`$
+<details><summary>Why the solutions stay the same (proof)</summary>
+
+If $`\mathbf{x}`$ satisfies the old equations, it satisfies the new ones, because each new row is built from the old rows. And each move can be undone: swap back, divide by the number, subtract the multiple. So any solution of the new system also satisfies the old one. The two solution sets are therefore equal. $`\blacksquare`$
+
+</details>
 
 This also shows why the multiplier must not be zero. Multiplying by 0 turns the row into $`0=0`$. That information is lost and can't be recovered.
 
@@ -87,9 +137,27 @@ Suppose $`[A\mid\mathbf{b}]`$ is in REF. Trouble only comes from a row like $`[\
 | $`\mathop{\mathrm{rank}}(A)=\mathop{\mathrm{rank}}[A\mid\mathbf{b}]=n`$ | exactly one |
 | $`\mathop{\mathrm{rank}}(A)=\mathop{\mathrm{rank}}[A\mid\mathbf{b}]<n`$ | infinitely many, with $`n-r`$ free variables |
 
+> **Say it:** Compare two counts: how much the equations really say, without and with the right-hand side. If the right-hand side adds something new, it contradicts the rest, and there is no solution.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words |
+|---|---|
+| $`\mathop{\mathrm{rank}}(A)`$ | how many of the left-hand sides are really different |
+| $`\mathop{\mathrm{rank}}[A\mid\mathbf{b}]`$ | the same count once the targets are included |
+| the first is smaller | the equations agree on the left and disagree on the right: a contradiction |
+| both equal $`n`$ | every unknown is pinned down |
+| both below $`n`$ | no contradiction, but $`n-r`$ unknowns are left for you to choose |
+
+</details>
+
 Compare the rank with $`n`$, the number of **unknowns**, not with the number of equations.
 
 ### 3.5 Why there can never be exactly two solutions
+
+> **Say it:** If two different answers work, then so does every point on the straight line between them. So "exactly two" is impossible: it is none, one or infinitely many.
+
+<details><summary>Why (proof)</summary>
 
 Suppose $`\mathbf{x}\neq\mathbf{y}`$ both solve the system: $`A\mathbf{x}=\mathbf{b}`$ and $`A\mathbf{y}=\mathbf{b}`$. For any $`\lambda`$ between 0 and 1, let $`\mathbf{z}=\lambda\mathbf{x}+(1-\lambda)\mathbf{y}`$, a point on the segment joining them (a **convex combination**). Then
 
@@ -101,6 +169,8 @@ So every point on the segment is a solution too. Two solutions force infinitely 
 
 The two weights must add to 1. That is what brings back exactly one $`\mathbf{b}`$.
 
+</details>
+
 ### 3.6 The shape of every solution set
 
 Let $`\mathbf{x}_p`$ be any one solution of $`A\mathbf{x}=\mathbf{b}`$ (a **particular solution**). Then
@@ -108,6 +178,18 @@ Let $`\mathbf{x}_p`$ be any one solution of $`A\mathbf{x}=\mathbf{b}`$ (a **part
 ```math
 \boxed{\;\text{all solutions}=\{\,\mathbf{x}_p+\mathbf{y}\;:\;A\mathbf{y}=\mathbf{0}\,\}\;}
 ```
+
+> **Say it:** Find one solution. Every other solution is that one plus a move that changes nothing on the right-hand side.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`\mathbf{x}_p`$ | any one solution, it doesn't matter which | somewhere to start |
+| $`A\mathbf{y}=\mathbf{0}`$ | a move that the equations can't notice | adding it keeps every equation true |
+| $`\{\ldots:\ldots\}`$ | "the collection of all … such that …" | the colon separates *what* you collect from the *condition* |
+
+</details>
 
 **Adding $`\mathbf{y}`$ keeps you in the set:** $`A(\mathbf{x}_p+\mathbf{y})=\mathbf{b}+\mathbf{0}=\mathbf{b}`$.
 
@@ -176,7 +258,7 @@ Column 2 has no pivot: below row 1 it is all zeros. So $`x_2`$ will be free.
 
 **Always check:** put $`\mathbf{x}_p`$ into an original equation. The second gives $`2(1)+0+1(2)+1(-1)+0=3`$ ✓
 
-### The same thing in NumPy
+<details><summary>The same thing in NumPy</summary>
 
 ```python
 import numpy as np
@@ -196,6 +278,8 @@ N  = np.array([[-2, 1, 0, 0, 0], [-3, 0, 1, -2, 1]]).T
 print(A @ xp)                # [3. 3. 4. 6.]
 print(np.allclose(A @ N, 0)) # True
 ```
+
+</details>
 
 `np.linalg.solve(A, b)` only works for a square $`A`$ of full rank. For anything else, check the ranks first.
 

@@ -22,13 +22,35 @@ For $`f(x)=x^2`$ at $`x=1`$, the slope of the chord over a step $`h`$ is
 \frac{(1+h)^2-1^2}{h}=\frac{2h+h^2}{h}=2+h.
 ```
 
+<!-- live:chord -->
+
 You can't put $`h=0`$ into the fraction, because that is $`0/0`$. But you can see where $`2+h`$ is heading: to 2. That "where is it heading" is the limit.
 
 ## 3. The maths
 
+<details><summary>Symbols in this unit, and why these letters</summary>
+
+| Symbol | Say | What it is | Why this letter |
+|---|---|---|---|
+| $`\lim_{x\to c}`$ | "the limit as x goes to c" | where a value is heading | **lim**it |
+| $`x\to c^-,\;c^+`$ | "from the left, from the right" | coming from smaller or from larger numbers | minus is the smaller side |
+| $`h`$ | "h" | a small step | only habit; many books write $`\Delta x`$ |
+| $`f'(x)`$ | "f prime of x" | the slope of $`f`$ at $`x`$ | the prime says "derived from $`f`$" |
+| $`\dfrac{df}{dx}`$ | "d f by d x" | the same slope | Leibniz: $`d`$ for a tiny **d**ifference |
+| $`e`$ | "e" | the number 2.718… | Euler's letter for it |
+| $`\ln`$ | "log" | the natural logarithm | Latin *logarithmus naturalis* |
+| $`\sigma(x)`$ | "sigma of x", "the sigmoid" | an S-shaped curve from 0 to 1 | a Greek s, for **s**igmoid, "S-shaped" |
+| $`\infty`$ | "infinity" | without end | not a number, only a direction |
+
+**Watch out:** $`\sigma`$ is the sigmoid function here. In [Unit 6](U06_SVD.md) it is a singular value, and in [Unit P1](P01_Probability_Basics.md) a standard deviation. If there are brackets behind it, $`\sigma(x)`$, it is usually the sigmoid.
+
+</details>
+
 ### 3.1 Limit
 
 $`\lim_{x\to c}f(x)=L`$ means: $`f(x)`$ gets as close to $`L`$ as you like when $`x`$ is close enough to $`c`$, **but not equal to $`c`$**.
+
+> **Say it:** The limit is where the function is heading. Whether it ever arrives there is a different question.
 
 - The value $`f(c)`$ plays **no part**. It may be different, or not exist at all.
 - The limit exists only if both sides agree: $`\lim_{x\to c^-}f(x)=\lim_{x\to c^+}f(x)`$.
@@ -37,6 +59,8 @@ $`\lim_{x\to c}f(x)=L`$ means: $`f(x)`$ gets as close to $`L`$ as you like when 
 When you get $`0/0`$: simplify first (factor and cancel), then substitute.
 
 ### 3.2 Continuity
+
+> **Say it:** Continuous means no surprise: the function arrives exactly where it was heading.
 
 $`f`$ is **continuous** at $`c`$ if $`\lim_{x\to c}f(x)=f(c)`$. That is three checks in one:
 
@@ -56,6 +80,28 @@ $`f`$ is **continuous** at $`c`$ if $`\lim_{x\to c}f(x)=f(c)`$. That is three ch
 f'(x)=\lim_{h\to0}\frac{f(x+h)-f(x)}{h}
 ```
 
+> **Say it:** The derivative is the slope you see when you zoom in until the curve looks straight. How much does the output move, compared with a tiny move of the input?
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`f(x+h)-f(x)`$ | how much the output changed | the rise |
+| $`h`$ underneath | how much you moved the input | the run; the fraction is "rise over run" |
+| $`\lim_{h\to0}`$ | make the step smaller and smaller, and see where the fraction is heading | so that the slope belongs to one point and not to a stretch |
+
+</details>
+
+<details><summary>Story: ghosts of departed quantities</summary>
+
+Calculus worked for about 150 years before anybody could explain properly why. Leibniz wrote $`d`$ for a tiny *differentia*, a difference. These differences were treated as non-zero when people divided by them, and as zero when they wanted to get rid of them. In 1734 the philosopher George Berkeley made fun of that. What are these vanishing increments? "May we not call them the ghosts of departed quantities?"
+
+He had a point. The answer was the *limit*, made precise in the 19th century: $`h`$ is never 0, you only ask where the fraction is heading. The words "but not equal to $`c`$" in 3.1 are the reply to Berkeley.
+
+Sources: [The Analyst](https://en.wikipedia.org/wiki/The_Analyst) and [Leibniz's notation](https://en.wikipedia.org/wiki/Leibniz%27s_notation), Wikipedia.
+
+</details>
+
 It is the slope of the tangent, and the rate at which $`f`$ changes. Other ways to write it: $`\dfrac{df}{dx}`$, $`\dfrac{d}{dx}f(x)`$.
 
 For small $`h`$ this gives the most useful approximation in machine learning:
@@ -63,6 +109,8 @@ For small $`h`$ this gives the most useful approximation in machine learning:
 ```math
 f(x+h)\approx f(x)+f'(x)\,h
 ```
+
+> **Say it:** New value ≈ old value + slope × step. If you know where you are and how steep it is, you can guess what comes next.
 
 **Differentiable implies continuous.** $`f(x+h)-f(x)=\dfrac{f(x+h)-f(x)}h\cdot h\to f'(x)\cdot0=0`$. $`\blacksquare`$
 
@@ -88,6 +136,12 @@ f(x+h)\approx f(x)+f'(x)\,h
 | Quotient | $`\left(\dfrac fg\right)'=\dfrac{f'g-fg'}{g^2}`$ |
 | **Chain** | $`\big(g(f(x))\big)'=g'(f(x))\cdot f'(x)`$ |
 
+> **Say it:** Product rule: two things change at the same time. Count the change of the first while the second stands still, then the other way round, and add.
+
+> **Say it:** Chain rule: one gear drives the next. If the first turns the second 3 times as fast, and the second turns the third 2 times as fast, then the third turns 6 times as fast. Rates multiply.
+
+<details><summary>Why the product rule holds (proof)</summary>
+
 **Why the product rule.** Add and subtract $`f(x)g(x+h)`$ in the top line:
 
 ```math
@@ -95,6 +149,8 @@ f(x+h)\approx f(x)+f'(x)\,h
 ```
 
 As $`h\to0`$, the right side becomes $`f'g+fg'`$. $`\blacksquare`$
+
+</details>
 
 **Why the chain rule.** A step $`h`$ in $`x`$ moves $`f`$ by about $`f'(x)h`$. That in turn moves $`g`$ by about $`g'(f(x))\cdot f'(x)h`$. The rates multiply. (This is the idea, not a full proof.)
 
@@ -136,9 +192,21 @@ Now split it into two factors: $`\dfrac1{1+e^{-x}}\cdot\dfrac{e^{-x}}{1+e^{-x}}`
 \boxed{\;\sigma'(x)=\sigma(x)\,\big(1-\sigma(x)\big)\;}
 ```
 
+> **Say it:** The sigmoid changes fastest when it is undecided, at one half. The surer it is, in either direction, the less it moves.
+
+<details><summary>Story: a curve for counting people</summary>
+
+The sigmoid is much older than neural networks. The Belgian mathematician Pierre François Verhulst found it around 1838, when he asked how a population grows if there isn't room for everybody: fast at first, then slower, and finally hardly at all. He called the curve *logistic*, without explaining the name.
+
+That is where *logistic regression* has its name from. It has nothing to do with transport. And the formula $`\sigma(1-\sigma)`$ is Verhulst's idea exactly: growth = (how many there are) × (how much room is left).
+
+Source: [Logistic function, Wikipedia](https://en.wikipedia.org/wiki/Logistic_function).
+
+</details>
+
 **What this tells you:** the largest possible slope is $`\tfrac14`$, at $`x=0`$. Pass a gradient back through ten sigmoids and it can shrink by a factor of $`4^{10}`$, about a million. That is the vanishing-gradient problem in one line.
 
-### The same thing in Python
+<details><summary>The same thing in Python</summary>
 
 The last line of checking in any gradient code is to compare with a tiny step:
 
@@ -154,6 +222,8 @@ print(round(slope(lambda x: 1 / x, 2), 6))                       # -0.25
 print([round(((1 + h)**2 - 1) / h, 4) for h in (1.5, 0.1, 0.01)])  # [3.5, 2.1, 2.01]
 ```
 
+</details>
+
 ## 5. Scenarios
 
 ### Physics: position, speed, cooling
@@ -166,7 +236,7 @@ s'(t)=9.8t,\qquad s'(2)=19.6\text{ m/s}
 
 The average speed from 2 s to 2.1 s is $`\tfrac{4.9(2.1^2-2^2)}{0.1}=20.09`$ m/s. Make the interval shorter, and it approaches 19.6. "Speed at one moment" *is* a limit. A second derivative gives the acceleration, $`s''=9.8`$ m/s².
 
-**Cooling.** A cup of coffee at 90° stands in a room at 20°: $`T(t)=20+70e^{-0.07t}`$, with $`t`$ in minutes.
+**Cooling.** A processor is at 90° when you switch the computer off, in a room at 20°: $`T(t)=20+70e^{-0.07t}`$, with $`t`$ in minutes.
 
 ```math
 T'(t)=-4.9e^{-0.07t}=-0.07\,(T-20)
@@ -241,7 +311,7 @@ Work on paper, then open the [solutions](U07_Limits_Derivatives_Solutions.md).
 7. Differentiate $`y=(x^2+1)^x`$.
 8. Let $`r(x)=\max(0,x)`$ (ReLU). (a) Is it continuous at 0? (b) Is it differentiable at 0? (c) Is $`r(x)^2`$ differentiable at 0?
 9. Show that $`\tanh x=\dfrac{e^x-e^{-x}}{e^x+e^{-x}}`$ has derivative $`1-\tanh^2x`$. What is its largest slope?
-10. **Cooling coffee (physics).** $`T(t)=20+70e^{-kt}`$, and after 5 minutes the coffee is at 70°. (a) Find $`k`$. (b) How fast does it cool at the start? (c) Show that $`T'=-k(T-20)`$ at every moment, and say what that means.
+10. **A cooling processor (physics).** $`T(t)=20+70e^{-kt}`$, and after 5 minutes the processor is at 70°. (a) Find $`k`$. (b) How fast does it cool at the start? (c) Show that $`T'=-k(T-20)`$ at every moment, and say what that means.
 11. **A modern activation (AI).** SiLU is $`f(x)=x\,\sigma(x)`$, where $`\sigma`$ is the sigmoid. (a) Find $`f'(x)`$ and $`f'(0)`$. (b) What do $`f`$ and $`f'`$ approach as $`x\to\infty`$ and as $`x\to-\infty`$? (c) Name one advantage over ReLU.
 
 ## 9. Read more

@@ -20,11 +20,56 @@ One number, $`f(a)`$, gives a flat guess. Add the slope and you get a tangent li
 
 ## 3. The maths
 
+<details><summary>Symbols in this unit, and why these letters</summary>
+
+| Symbol | Say | What it is | Why this letter |
+|---|---|---|---|
+| $`T_n(x)`$ | "the Taylor polynomial of degree n" | the best imitation of $`f`$ near $`a`$ with $`n+1`$ terms | Brook **T**aylor |
+| $`a`$ | "a" | the point around which you imitate the function | only habit |
+| $`f^{(k)}`$ | "the k-th derivative of f" | differentiate $`k`$ times | the brackets say that it isn't a power |
+| $`k!`$ | "k factorial" | $`1\cdot2\cdots k`$ | see 3.1 |
+| $`c`$ | "c" | some unknown point in between | only habit |
+| $`H`$ | "the Hessian" | a table of all second derivatives | Ludwig Otto **H**esse |
+| $`f_{xy}`$ | "f x y" | the slope in direction $`x`$, and how it changes in direction $`y`$ | short for $`\dfrac{\partial^2f}{\partial y\,\partial x}`$ |
+| $`\boldsymbol\delta`$ | "delta" | a small step | a Greek d, for **d**ifference |
+| $`D`$ | "D" | the determinant of the $`2\times2`$ Hessian | **d**eterminant |
+| $`w^*`$ | "w star" | the star marks the best point | only habit |
+
+**Watch out:** in [Unit P2](P02_Softmax_Entropy_KL.md) $`H`$ is an entropy. In the XGBoost example below $`H`$ is a *sum* of second derivatives, one for each example. In [Unit 5](U05_Eigenvalues.md) $`D`$ was a diagonal matrix.
+
+</details>
+
 ### 3.1 Taylor polynomial, one variable
 
 ```math
 T_n(x)=\sum_{k=0}^n\frac{f^{(k)}(a)}{k!}(x-a)^k=f(a)+f'(a)(x-a)+\frac{f''(a)}{2}(x-a)^2+\dots
 ```
+
+> **Say it:** Build a stand-in for the function from what you know at one point: first its value, then its slope, then its bend, and so on. Each piece corrects what the earlier ones missed.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`f(a)`$ | start at the right height | a flat guess |
+| $`f'(a)(x-a)`$ | lean in the right direction | slope × distance |
+| $`\dfrac{f''(a)}2(x-a)^2`$ | bend the right way | matters more the further you go |
+| $`(x-a)^k`$ | the distance from your base, to the power $`k`$ | tiny near $`a`$, so late terms only matter further out |
+| $`k!`$ underneath | cancels the numbers that differentiating brings down | so that each derivative comes out exactly right |
+
+</details>
+
+<!-- live:taylor -->
+
+<details><summary>Story: two hundred years before Taylor</summary>
+
+Brook Taylor published his series in 1715. But in Kerala, in the south of India, the mathematician Madhava of Sangamagrama had found series for the sine, the cosine and the arctangent in the 14th century. His own writings on them are lost. We know about them because his pupils, and their pupils, kept passing them on.
+
+They were astronomers, and they needed accurate sine tables. That is still the best reason for a Taylor series: to replace something you can't compute by additions and multiplications, which you can.
+
+Source: [Taylor series, Wikipedia](https://en.wikipedia.org/wiki/Taylor_series).
+
+</details>
 
 **Where the $`k!`$ comes from.** You want a polynomial $`\sum c_k(x-a)^k`$ with the same derivatives as $`f`$ at $`a`$. Differentiate it $`k`$ times and put $`x=a`$: only one term survives, $`k!\,c_k`$. Set that equal to $`f^{(k)}(a)`$. $`\blacksquare`$
 
@@ -48,6 +93,8 @@ If $`f`$ is itself a polynomial of degree $`n`$, then $`T_n`$ is not an approxim
 f(x)=\underbrace{\sum_{k=0}^{n-1}\frac{f^{(k)}(a)}{k!}(x-a)^k}_{\text{stop here}}+\underbrace{\frac{f^{(n)}(c)}{n!}(x-a)^n}_{\text{the error}}
 ```
 
+> **Say it:** Stop the series wherever you like. The whole error then has the same form as the next term alone, only with its derivative taken at some point you don't know.
+
 So the error looks like the **next term**, with the derivative taken at an unknown $`c`$. You can't find $`c`$, but you can bound the error using the largest value of $`|f^{(n)}|`$ on the interval.
 
 For $`n=1`$ this is the **mean value theorem**: somewhere between $`a`$ and $`b`$ the tangent is parallel to the chord, $`f'(c)=\dfrac{f(b)-f(a)}{b-a}`$. The general proof applies Rolle's theorem $`n`$ times, once for each derivative.
@@ -60,6 +107,18 @@ The **Hessian** collects all second partial derivatives:
 H=\nabla^2f=\begin{bmatrix}f_{xx}&f_{xy}\\f_{yx}&f_{yy}\end{bmatrix}\qquad\text{and in general }H_{ij}=\frac{\partial^2f}{\partial x_i\partial x_j}
 ```
 
+> **Say it:** The gradient tells you how steep the ground is. The Hessian tells you how the steepness changes when you walk: how the ground is curved, in every direction at once.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`f_{xx}`$ | walk in direction $`x`$: does the $`x`$-slope get steeper? | positive means cup, negative means cap |
+| $`f_{xy}`$ | walk in direction $`y`$: does the $`x`$-slope change? | a twist of the ground |
+| $`f_{xy}=f_{yx}`$ | the order doesn't matter | this is why the table is symmetric |
+
+</details>
+
 When the second derivatives are continuous, $`f_{xy}=f_{yx}`$, so $`H`$ is **symmetric**. Everything about symmetric matrices from Unit 5 applies to it.
 
 **Second-order Taylor,** for a step $`\boldsymbol\delta`$ from $`\mathbf{a}`$:
@@ -68,11 +127,30 @@ When the second derivatives are continuous, $`f_{xy}=f_{yx}`$, so $`H`$ is **sym
 \boxed{\;f(\mathbf{a}+\boldsymbol\delta)\approx f(\mathbf{a})+\nabla f(\mathbf{a})\,\boldsymbol\delta+\tfrac12\,\boldsymbol\delta^TH(\mathbf{a})\,\boldsymbol\delta\;}
 ```
 
+> **Say it:** Where you land = where you are + the slope in the direction of your step + half the curvature in that direction.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`f(\mathbf{a})`$ | the height where you stand | flat ground |
+| $`\nabla f(\mathbf{a})\,\boldsymbol\delta`$ | how much your step agrees with the slope | a tilted plane |
+| $`\boldsymbol\delta^TH\,\boldsymbol\delta`$ | the curvature you meet along this step | the step appears twice, because curvature grows with the *square* of the distance |
+| $`\tfrac12`$ | half of it | the same 2! as in one variable |
+
+</details>
+
 For two variables with $`\boldsymbol\delta=(h,k)`$ the last term is $`\tfrac12(h^2f_{xx}+2hk\,f_{xy}+k^2f_{yy})`$.
+
+<details><summary>Why (proof)</summary>
 
 **Why.** Walk in a straight line: $`F(t)=f(\mathbf{a}+t\boldsymbol\delta)`$ is a function of one variable. The chain rule gives $`F'(0)=\nabla f\,\boldsymbol\delta`$ and $`F''(0)=\boldsymbol\delta^TH\boldsymbol\delta`$. Now use the one-variable formula at $`t=1`$. $`\blacksquare`$
 
+</details>
+
 ### 3.4 Finding candidates
+
+> **Say it:** On a summit and at the bottom of a valley, the ground is level in every direction.
 
 At a maximum or minimum inside the domain, every slope is zero. So first solve
 
@@ -104,6 +182,8 @@ At a critical point the gradient term vanishes, so
 f(\mathbf{a}+\boldsymbol\delta)-f(\mathbf{a})\approx\tfrac12\boldsymbol\delta^TH\boldsymbol\delta.
 ```
 
+> **Say it:** On level ground only the curvature counts. If every direction curves up, you are in a valley. If every direction curves down, you are on a summit. If it depends on the direction, you are on a mountain pass.
+
 The sign of that expression in every direction is exactly the question "is $`H`$ positive definite?" from Unit 4.
 
 | Hessian at the critical point | Eigenvalues | Point |
@@ -123,6 +203,8 @@ The sign of that expression in every direction is exactly the question "is $`H`$
 **For more variables** use the top-left corner determinants. All positive: minimum. Signs $`-,+,-,\dots`$ starting with $`-`$: maximum.
 
 ### 3.7 Newton's shortcut
+
+> **Say it:** Pretend that the ground is a perfect bowl with the slope and curvature you feel here. Jump straight to the bottom of that bowl, and look again.
 
 Minimise the quadratic model in 3.3 instead of $`f`$ itself. If $`H`$ is positive definite, its lowest point is at $`\boldsymbol\delta=-H^{-1}\nabla f^T`$. Repeating that step is **Newton's method**. It needs far fewer steps than gradient descent, but for a model with a million weights $`H`$ has $`10^{12}`$ entries. That is why deep learning sticks to first derivatives (U10, U11).
 
@@ -155,7 +237,7 @@ f\approx-1+\tfrac12\left(6h^2-6hk+6k^2\right)=-1+3h^2-3hk+3k^2
 
 **Check** at $`h=0.1`$, $`k=0`$: the approximation gives $`-0.97`$. Exactly: $`1.331+1-3.3=-0.969`$ ✓
 
-### The same thing in NumPy
+<details><summary>The same thing in NumPy</summary>
 
 ```python
 import numpy as np
@@ -172,6 +254,8 @@ for p in [(0, 0), (1, 1)]:
 print(round(f((1.1, 1)), 4))   # -0.969
 ```
 
+</details>
+
 ## 5. Scenarios
 
 ### Physics: why a clock's pendulum keeps time
@@ -183,6 +267,16 @@ The potential energy of a pendulum is $`U(\theta)=mgL(1-\cos\theta)`$. That lead
 ```
 
 This is the energy of a spring. So for small swings the pendulum is a simple oscillator with a period of $`2\pi\sqrt{L/g}`$, whatever the size of the swing. The next term tells you when that stops being true (problem 4).
+
+<details><summary>Story: the clock that needed small swings</summary>
+
+Christiaan Huygens built the first pendulum clock at the end of 1656, and pendulum clocks were the best timekeepers in the world for almost three hundred years. The idea rested on something Galileo had noticed: a pendulum takes the same time for large and small swings. In 1673 Huygens showed that this isn't quite true. Wide swings take longer, so a clock with wide swings runs unevenly. Good clocks therefore use narrow ones.
+
+In the language of this unit: near the bottom, the second-order term is all there is. Swing too wide, and the next Taylor term starts to spoil your clock.
+
+Source: [Pendulum clock, Wikipedia](https://en.wikipedia.org/wiki/Pendulum_clock).
+
+</details>
 
 **The same trick works everywhere.** Near a minimum, *every* smooth energy looks like a parabola, $`U\approx U_0+\tfrac12U''x^2`$. So atoms in a crystal, bridges and molecules all vibrate like springs, with stiffness $`k=U''`$.
 
