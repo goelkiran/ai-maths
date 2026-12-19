@@ -21,8 +21,8 @@
 <h2 id="medium">Medium</h2>
 <h3 id="problem-4">Problem 4</h3>
 <p><strong>Start:</strong> write out the two terms each time.</p>
-<div>$$D_{\mathrm{KL}}(\mathbf{p}\|\mathbf{q})=0.5\ln\tfrac{0.5}{0.9}+0.5\ln\tfrac{0.5}{0.1}=-0.294+0.805=\mathbf{0.511}$$</div>
-<div>$$D_{\mathrm{KL}}(\mathbf{q}\|\mathbf{p})=0.9\ln\tfrac{0.9}{0.5}+0.1\ln\tfrac{0.1}{0.5}=0.529-0.161=\mathbf{0.368}$$</div>
+<div>$$D_{\mathrm{KL}}(\mathbf{p}\Vert \mathbf{q})=0.5\ln\tfrac{0.5}{0.9}+0.5\ln\tfrac{0.5}{0.1}=-0.294+0.805=\mathbf{0.511}$$</div>
+<div>$$D_{\mathrm{KL}}(\mathbf{q}\Vert \mathbf{p})=0.9\ln\tfrac{0.9}{0.5}+0.1\ln\tfrac{0.1}{0.5}=0.529-0.161=\mathbf{0.368}$$</div>
 <p>They differ. Expecting a loaded coin when it is fair costs more than the other way round, because you meet the "unlikely" side half of the time.</p>
 <h3 id="problem-5">Problem 5</h3>
 <p><strong>Start:</strong> divide the top and the bottom by $e^{z_1}$.</p>
@@ -42,7 +42,7 @@
 <p><strong>(c)</strong> $T\to0$: the exponent goes to $-\infty$ and $p_{\text{up}}\to\mathbf{0}$. $T\to\infty$: the exponent goes to 0 and $p_{\text{up}}\to\mathbf{\tfrac12}$. Heating alone never gets <strong>more than half</strong> into the upper state. A laser needs more than half, and that is why it must be "pumped" in some other way.</p>
 <h3 id="problem-8">Problem 8</h3>
 <p><strong>Start:</strong> take $q_i=\tfrac1n$ for all $i$.</p>
-<div>$$0\le D_{\mathrm{KL}}(\mathbf{p}\|\mathbf{q})=\sum_ip_i\ln(n\,p_i)=\ln n\sum_ip_i+\sum_ip_i\ln p_i=\ln n-H(\mathbf{p})$$</div>
+<div>$$0\le D_{\mathrm{KL}}(\mathbf{p}\Vert \mathbf{q})=\sum_ip_i\ln(n\,p_i)=\ln n\sum_ip_i+\sum_ip_i\ln p_i=\ln n-H(\mathbf{p})$$</div>
 <p>So $H(\mathbf{p})\le\ln n$. Equality holds only for $\mathbf{p}=\mathbf{q}$, the uniform distribution. $\blacksquare$</p>
 <h3 id="problem-9">Problem 9</h3>
 <p><strong>Start:</strong> the largest number in double precision is about $1.8\cdot10^{308}$, and $e^{1000}\approx10^{434}$.</p>

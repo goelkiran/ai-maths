@@ -62,7 +62,7 @@
 <p>The last part, that there are always enough eigenvectors even when eigenvalues repeat, is stated here without proof. The books in section 9 prove it.</p>
 <h3 id="3-8-positive-definite-means-positive-eigenvalues">3.8 Positive definite means positive eigenvalues</h3>
 <p>For symmetric $A$: <strong>positive definite $\iff$ all $\lambda_i&gt;0$</strong>, and positive semi-definite $\iff$ all $\lambda_i\ge0$.</p>
-<p><strong>Why.</strong> If $A$ is positive definite and $A\mathbf{x}=\lambda\mathbf{x}$, then $0&lt;\mathbf{x}^TA\mathbf{x}=\lambda\|\mathbf{x}\|^2$, so $\lambda&gt;0$. Conversely, let $\mathbf{y}=Q^T\mathbf{x}$. Then $\mathbf{x}^TA\mathbf{x}=\mathbf{y}^T\Lambda\mathbf{y}=\sum\lambda_iy_i^2&gt;0$ for $\mathbf{x}\neq\mathbf{0}$. $\blacksquare$</p>
+<p><strong>Why.</strong> If $A$ is positive definite and $A\mathbf{x}=\lambda\mathbf{x}$, then $0&lt;\mathbf{x}^TA\mathbf{x}=\lambda\Vert \mathbf{x}\Vert ^2$, so $\lambda&gt;0$. Conversely, let $\mathbf{y}=Q^T\mathbf{x}$. Then $\mathbf{x}^TA\mathbf{x}=\mathbf{y}^T\Lambda\mathbf{y}=\sum\lambda_iy_i^2&gt;0$ for $\mathbf{x}\neq\mathbf{0}$. $\blacksquare$</p>
 <h3 id="3-9-cholesky">3.9 Cholesky</h3>
 <p>A symmetric positive definite $A$ can be written $A=LL^T$, with $L$ lower triangular and positive diagonal. It is $LU$ with half the work. Compare entries, column by column:</p>
 <div>$$\ell_{11}=\sqrt{a_{11}},\quad\ell_{21}=\frac{a_{21}}{\ell_{11}},\quad\ell_{31}=\frac{a_{31}}{\ell_{11}}$$</div>

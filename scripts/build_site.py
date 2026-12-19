@@ -35,6 +35,10 @@ input[type=text],input[type=date]{font:inherit;padding:8px 10px;min-height:40px;
 .sum{font-size:1.1rem;margin-bottom:8px}.file input{position:absolute;opacity:0;width:1px;height:1px}.warn{background:var(--soft);padding:12px 16px;border-radius:6px;margin-bottom:16px}td button{padding:4px 10px;min-height:32px}
 """
 read = lambda *p: open(os.path.join(ROOT, *p), encoding='utf8').read()
+def unit(name):
+    """The units use GitHub's safe maths syntax, $`x`$ and ```math blocks. The converter below works with $x$ and $$x$$."""
+    s = read('units', name); s = re.sub(r'^( *)```math\n(.*?)\n *```$', lambda m: m[1] + '$$' + m[2].strip() + '$$', s, flags=re.S | re.M)
+    return re.sub(r'\$`([^`]+)`\$', lambda m: '$' + m[1] + '$', s)
 def write(path, text):
     os.makedirs(os.path.dirname(os.path.join(D, path)) or D, exist_ok=True); open(os.path.join(D, path), 'w', encoding='utf8', newline='\n').write(text)
 
@@ -115,7 +119,7 @@ def load():
     units = []
     for u in ORDER:
         f = next(os.path.basename(n)[:-3] for n in glob.glob(os.path.join(U, u + '_*.md')) if 'Solutions' not in n)
-        md, sol = read('units', f + '.md'), read('units', f + '_Solutions.md'); t = re.search(r'\*\*Time:\*\* about ([\d½]+)', md)[1]
+        md, sol = unit(f + '.md'), unit(f + '_Solutions.md'); t = re.search(r'\*\*Time:\*\* about ([\d½]+)', md)[1]
         units.append(dict(id=u, name=re.match(r'# Unit \w+: (.*)', md)[1], label='Unit ' + (u[0] + u[2:] if u[0] == 'P' else str(int(u[1:]))), file='units/' + f, hours=float(t.replace('½', '.5')),
                           blank=inline(re.search(r'\*\*Blank-page test\.\*\*\s*(.*)', md)[1]), problems=len(re.findall(r'^### Problem \d+', sol, re.M)), can=re.search(r'\*\*After this unit you can:\*\* (.*)', md)[1]))
     return units
@@ -123,7 +127,7 @@ def unit_pages(units):
     for n, u in enumerate(units):
         base = u['file'][6:]
         for suffix in ('', '_Solutions'):
-            o, toc = convert(read('units', base + suffix + '.md')); nav = '<nav class="toc">' + ' '.join(f'<a href="#{a}">{inline(t)}</a>' for a, t in toc) + '</nav>'
+            o, toc = convert(unit(base + suffix + '.md')); nav = '<nav class="toc">' + ' '.join(f'<a href="#{a}">{inline(t)}</a>' for a, t in toc) + '</nav>'
             link = lambda i, word: f'<a href="{units[i]["file"][6:]}.html">{word}<br>{units[i]["label"]}: {inline(units[i]["name"])}</a>' if 0 <= i < len(units) else ''
             pager = f'<nav class="pager">{link(n-1, "Previous")}{link(n+1, "Next")}</nav>' if not suffix else f'<nav class="pager"><a href="{base}.html">Back to the unit</a></nav>'
             title = u['label'] + (' solutions' if suffix else '') + ': ' + u['name']

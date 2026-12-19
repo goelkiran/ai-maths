@@ -25,13 +25,11 @@
 <div>$$T_n(x)=\sum_{k=0}^n\frac{f^{(k)}(a)}{k!}(x-a)^k=f(a)+f'(a)(x-a)+\frac{f''(a)}{2}(x-a)^2+\dots$$</div>
 <p><strong>Where the $k!$ comes from.</strong> You want a polynomial $\sum c_k(x-a)^k$ with the same derivatives as $f$ at $a$. Differentiate it $k$ times and put $x=a$: only one term survives, $k!\,c_k$. Set that equal to $f^{(k)}(a)$. $\blacksquare$</p>
 <p>With $a=0$ it is called a <strong>Maclaurin</strong> series. Three to know:</p>
-<div>$$
-\begin{aligned}
+<div>$$\begin{aligned}
 e^x&amp;=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+\cdots\\
 \sin x&amp;=x-\frac{x^3}{3!}+\frac{x^5}{5!}-\cdots\\
 \ln(1+u)&amp;=u-\frac{u^2}2+\frac{u^3}3-\cdots\qquad(|u|&lt;1)
-\end{aligned}
-$$</div>
+\end{aligned}$$</div>
 <p>If $f$ is itself a polynomial of degree $n$, then $T_n$ is not an approximation: it <em>is</em> $f$.</p>
 <h3 id="3-2-how-wrong-is-it">3.2 How wrong is it?</h3>
 <p><strong>Taylor's theorem.</strong> If $f$ has enough derivatives, there is a point $c$ between $a$ and $x$ with</p>

@@ -7,14 +7,14 @@
 <p>Back to the <a href="U14_SVM_Kernels.html">unit</a>. Try each problem on paper first. If you get stuck, read only the first line of the solution, then go back.</p>
 <h2 id="easy">Easy</h2>
 <h3 id="problem-1">Problem 1</h3>
-<p><strong>Start:</strong> $\|\mathbf{w}\|=5$.</p>
+<p><strong>Start:</strong> $\Vert \mathbf{w}\Vert =5$.</p>
 <div class="scroll"><table><thead><tr><th>Point</th><th>$f=3x_1+4x_2-10$</th><th>Distance $f/5$</th><th>Hinge loss</th><th>Meaning</th></tr></thead><tbody><tr><td>$P(3,4)$</td><td>15</td><td>3</td><td><strong>0</strong></td><td>well clear</td></tr><tr><td>$Q(2,1.2)$</td><td>0.8</td><td>0.16</td><td><strong>0.2</strong></td><td>right side, but inside the street</td></tr><tr><td>$R(1,2)$</td><td>1</td><td>0.2</td><td><strong>0</strong></td><td>exactly on the edge</td></tr><tr><td>$S(0,1)$</td><td>−6</td><td>−1.2</td><td><strong>7</strong></td><td>wrong side</td></tr></tbody></table></div>
 <p>$Q$ is the one to remember: correctly classified, but still charged.</p>
 <h3 id="problem-2">Problem 2</h3>
 <p><strong>Start:</strong> $(2,2)$ and $(4,0)$ both lie on the line $x_1+x_2=4$.</p>
-<p>The widest street lies between the origin and that line. The boundary is $x_1+x_2=2$, and the width is the distance from the origin to $(2,2)$, $2\sqrt2$. So $\|\mathbf{w}\|=\tfrac2{2\sqrt2}=\tfrac1{\sqrt2}$, which gives $\mathbf{w}=(0.5,0.5)$ and $b=-1$. <em>Check:</em> $f(0,0)=-1$, $f(2,2)=1$, $f(4,0)=1$ ✓</p>
+<p>The widest street lies between the origin and that line. The boundary is $x_1+x_2=2$, and the width is the distance from the origin to $(2,2)$, $2\sqrt2$. So $\Vert \mathbf{w}\Vert =\tfrac2{2\sqrt2}=\tfrac1{\sqrt2}$, which gives $\mathbf{w}=(0.5,0.5)$ and $b=-1$. <em>Check:</em> $f(0,0)=-1$, $f(2,2)=1$, $f(4,0)=1$ ✓</p>
 <p><strong>The $\alpha_i$:</strong> $\mathbf{w}=\alpha_2(2,2)+\alpha_3(4,0)=(0.5,0.5)$. The second coordinate gives $\alpha_2=\tfrac14$, the first then gives $\alpha_3=0$. From $-\alpha_1+\alpha_2+\alpha_3=0$: $\alpha_1=\tfrac14$.</p>
-<div>$$\alpha=(\tfrac14,\,\tfrac14,\,0)\qquad\text{(sum }\tfrac12=\|\mathbf{w}\|^2\text{ ✓)}$$</div>
+<div>$$\alpha=(\tfrac14,\,\tfrac14,\,0)\qquad\text{(sum }\tfrac12=\Vert \mathbf{w}\Vert ^2\text{ ✓)}$$</div>
 <p><strong>$(4,0)$ lies exactly on the edge, but $\alpha_3=0$.</strong> It touches the plate without pushing. You could remove it, and nothing would change. So "on the edge" doesn't imply $\alpha&gt;0$, only the other way round.</p>
 <h3 id="problem-3">Problem 3</h3>
 <p><strong>Start:</strong> use the table in section 3.6.</p>
@@ -31,7 +31,7 @@
 <p>Mixing within a class teaches a linear SVM nothing. Mixing <em>between</em> classes, with mixed labels ("mixup"), does change a model.</p>
 <h3 id="problem-5">Problem 5</h3>
 <p><strong>Start:</strong> think of the primal. A new point adds a rule.</p>
-<p>Every $(\mathbf{w},b)$ that satisfies the $n+1$ rules also satisfies the first $n$. So the allowed set can only shrink, and the minimum of $\tfrac12\|\mathbf{w}\|^2$ can only rise or stay. Therefore $\tfrac2{\|\mathbf{w}\|}$ can only fall or stay. $\blacksquare$</p>
+<p>Every $(\mathbf{w},b)$ that satisfies the $n+1$ rules also satisfies the first $n$. So the allowed set can only shrink, and the minimum of $\tfrac12\Vert \mathbf{w}\Vert ^2$ can only rise or stay. Therefore $\tfrac2{\Vert \mathbf{w}\Vert }$ can only fall or stay. $\blacksquare$</p>
 <p><strong>It stays the same</strong> exactly when the old best hyperplane also satisfies the new rule, that is, when the new point isn't inside the old street or on its wrong side. (The best hyperplane is unique, because the objective is strictly convex in $\mathbf{w}$.)</p>
 <p><strong>The dual:</strong> by strong duality its maximum equals the primal minimum, so it can only rise or stay. You can see it directly: put $\alpha_{n+1}=0$, and the old solution is still allowed in the new dual with the same value.</p>
 <h3 id="problem-6">Problem 6</h3>
@@ -65,7 +65,7 @@
 <p>Two variables, four terms, and no mixed term. Set the slopes to zero: $2-16\alpha_2=0$ and $2-4\alpha_3=0$, so $\alpha_2=\tfrac18$, $\alpha_3=\tfrac12$ and $\alpha_1=\tfrac58$. All are positive ✓. $Q$ is concave, so this is the maximum.</p>
 <p>$\mathbf{w}=(-0.5,-1)$, and from $(0,0)$: $b=1$.</p>
 <div>$$\boxed{-0.5x_1-x_2+1=0\quad\text{or}\quad x_1+2x_2=2}$$</div>
-<p><em>Check:</em> $f(0,0)=1$, $f(4,0)=-1$, $f(0,2)=-1$ ✓. $\sum\alpha_i=1.25=\|\mathbf{w}\|^2$ ✓. The margin is $\tfrac2{\sqrt{1.25}}\approx1.79$.</p>
+<p><em>Check:</em> $f(0,0)=1$, $f(4,0)=-1$, $f(0,2)=-1$ ✓. $\sum\alpha_i=1.25=\Vert \mathbf{w}\Vert ^2$ ✓. The margin is $\tfrac2{\sqrt{1.25}}\approx1.79$.</p>
 <h3 id="problem-10">Problem 10</h3>
 <p><strong>Start:</strong> one line for each point, $1-y_i(\mathbf{w}^T\mathbf{x}_i+b)\le0$. Nothing has to be solved in (a)–(d).</p>
 <p><strong>(a) Primal.</strong></p>
@@ -88,7 +88,7 @@
 <div>$$Q=2\alpha-\tfrac12\cdot8\alpha^2\quad\Longrightarrow\quad\alpha=\tfrac14,\qquad\mathbf{w}=(0.5,\,0.5)$$</div>
 <p>From $A$: $b=1-2.5=-1.5$. The boundary is</p>
 <div>$$\boxed{x_1+x_2=3}$$</div>
-<p><em>Check $C$:</em> $f(1,-2)=-0.5-1.5=-2\le-1$ ✓. So $C$ is clear of the street and $\alpha_3=0$ was right. All the KKT conditions hold. The margin is $\tfrac2{\|\mathbf{w}\|}=2\sqrt2=\|\mathbf{x}_A-\mathbf{x}_B\|$ ✓</p>
+<p><em>Check $C$:</em> $f(1,-2)=-0.5-1.5=-2\le-1$ ✓. So $C$ is clear of the street and $\alpha_3=0$ was right. All the KKT conditions hold. The margin is $\tfrac2{\Vert \mathbf{w}\Vert }=2\sqrt2=\Vert \mathbf{x}_A-\mathbf{x}_B\Vert $ ✓</p>
 <h3 id="problem-11">Problem 11</h3>
 <p><strong>Start:</strong> $\mathbf{x}^T\mathbf{x}=2$ for every point, so the diagonal of $K$ is $(1+2)^2=9$.</p>
 <p>Take the order $(-1,-1),(-1,1),(1,-1),(1,1)$. The other dot products are $0$ or $-2$, and $(1+0)^2=(1-2)^2=1$. So</p>
@@ -100,6 +100,6 @@
 <div>$$\mathbf{w}=\tfrac18\left[-\boldsymbol\phi(\mathbf{x}_1)+\boldsymbol\phi(\mathbf{x}_2)+\boldsymbol\phi(\mathbf{x}_3)-\boldsymbol\phi(\mathbf{x}_4)\right]=\left(0,0,-\tfrac1{\sqrt2},0,0,0\right)$$</div>
 <p>Only the $x_1x_2$ part survives. <strong>$b$:</strong> at $\mathbf{x}_2$, $\mathbf{w}^T\boldsymbol\phi(\mathbf{x}_2)=1$, so $b=0$.</p>
 <div>$$\boxed{f(\mathbf{x})=-x_1x_2}$$</div>
-<p><em>Check:</em> $f=-1,\,1,\,1,\,-1$ ✓. $\sum\alpha_i=\tfrac12=\|\mathbf{w}\|^2$ ✓. The boundary $x_1x_2=0$ is the two axes: a flat plane in feature space, and a cross in the original plane.</p>
+<p><em>Check:</em> $f=-1,\,1,\,1,\,-1$ ✓. $\sum\alpha_i=\tfrac12=\Vert \mathbf{w}\Vert ^2$ ✓. The boundary $x_1x_2=0$ is the two axes: a flat plane in feature space, and a cross in the original plane.</p>
 <nav class="pager"><a href="U14_SVM_Kernels.html">Back to the unit</a></nav>
 </main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>

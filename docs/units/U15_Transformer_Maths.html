@@ -70,12 +70,12 @@
 <p><strong>Step 5: residual.</strong> $(1,1,0,0)+\mathbf{o}=(1.814,\;1.693,\;0.307,\;0.186)$.</p>
 <p><strong>Step 6: normalise.</strong> The mean is 1 and the standard deviation is 0.756 (with $\boldsymbol\gamma=\mathbf{1}$, $\boldsymbol\beta=\mathbf{0}$):</p>
 <div>$$\mathbf{h}\approx(1.077,\;0.917,\;-0.917,\;-1.077)$$</div>
-<p><em>Check:</em> $\|\mathbf{h}\|^2=4=d$ ✓</p>
+<p><em>Check:</em> $\Vert \mathbf{h}\Vert ^2=4=d$ ✓</p>
 <p><strong>Step 7: scores for the next word.</strong> $E\mathbf{h}=(0.160,\;-0.160,\;1.994)$, and the softmax gives</p>
 <div>$$\mathbf{p}\approx(0.125,\;0.091,\;0.784)$$</div>
 <p>The untrained model bets on "sat" again.</p>
 <p><strong>Step 8: the loss.</strong> The right word is "the": $L=-\ln0.125=\mathbf{2.077}$.</p>
-<p><strong>Step 9: learn.</strong> The gradient for the scores is $\mathbf{p}-\mathbf{y}=(-0.875,\;0.091,\;0.784)$. The scores are $E\mathbf{h}$, so the gradient for the output matrix is the outer product $(\mathbf{p}-\mathbf{y})\,\mathbf{h}^T$. One step with $\alpha=1$ on this matrix alone changes the scores by $-(\mathbf{p}-\mathbf{y})\|\mathbf{h}\|^2=-4(\mathbf{p}-\mathbf{y})$:</p>
+<p><strong>Step 9: learn.</strong> The gradient for the scores is $\mathbf{p}-\mathbf{y}=(-0.875,\;0.091,\;0.784)$. The scores are $E\mathbf{h}$, so the gradient for the output matrix is the outer product $(\mathbf{p}-\mathbf{y})\,\mathbf{h}^T$. One step with $\alpha=1$ on this matrix alone changes the scores by $-(\mathbf{p}-\mathbf{y})\Vert \mathbf{h}\Vert ^2=-4(\mathbf{p}-\mathbf{y})$:</p>
 <div>$$\mathbf{z}_{\text{new}}\approx(3.659,\;-0.524,\;-1.141),\qquad p_{\text{the}}=\mathbf{0.977}$$</div>
 <p>The loss falls from 2.077 to 0.023. A real model does the same for billions of weights, with much smaller steps, on trillions of words.</p>
 <h3 id="the-same-thing-in-python">The same thing in Python</h3>

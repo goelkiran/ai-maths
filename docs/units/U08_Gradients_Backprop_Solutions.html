@@ -22,11 +22,11 @@
 <p><strong>Check:</strong> substitute first: $z=e^{2t}(\cos^2t+\sin^2t)=e^{2t}$, so $z'=2e^{2t}$ ✓</p>
 <h2 id="medium">Medium</h2>
 <h3 id="problem-4">Problem 4</h3>
-<p><strong>Start:</strong> use the identity for $\|A\mathbf{x}-\mathbf{b}\|^2$, and treat each term separately.</p>
+<p><strong>Start:</strong> use the identity for $\Vert A\mathbf{x}-\mathbf{b}\Vert ^2$, and treat each term separately.</p>
 <p><strong>(i)</strong> $\nabla L=2(X\mathbf{w}-\mathbf{y})^TX+2\lambda\mathbf{w}^T$. Set it to zero and transpose:</p>
 <div>$$(X^TX+\lambda I)\,\mathbf{w}=X^T\mathbf{y}$$</div>
 <p>By <a href="U04_Norms_Orthogonality.html">Unit 4</a>, problem 8, this has exactly one solution for $\lambda&gt;0$.</p>
-<p><strong>(ii)</strong> The first term is $\|M\mathbf{x}\|^2$ with $M=A^T$, so its gradient is $2\mathbf{x}^TM^TM=2\mathbf{x}^TAA^T$. The second is a square, so the chain rule gives $2(\mathbf{b}^T\mathbf{x})\mathbf{b}^T$.</p>
+<p><strong>(ii)</strong> The first term is $\Vert M\mathbf{x}\Vert ^2$ with $M=A^T$, so its gradient is $2\mathbf{x}^TM^TM=2\mathbf{x}^TAA^T$. The second is a square, so the chain rule gives $2(\mathbf{b}^T\mathbf{x})\mathbf{b}^T$.</p>
 <div>$$\nabla g=2\mathbf{x}^TAA^T+2(\mathbf{b}^T\mathbf{x})\,\mathbf{b}^T$$</div>
 <p><strong>Watch the order:</strong> it is $AA^T$, not $A^TA$.</p>
 <h3 id="problem-5">Problem 5</h3>

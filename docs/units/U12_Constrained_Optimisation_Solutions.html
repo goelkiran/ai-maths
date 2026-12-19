@@ -23,9 +23,9 @@
 <h2 id="medium">Medium</h2>
 <h3 id="problem-4">Problem 4</h3>
 <p><strong>Start:</strong> maximising $\mathbf{g}^T\boldsymbol\delta$ is minimising $-\mathbf{g}^T\boldsymbol\delta$.</p>
-<div>$$\mathcal L=-\mathbf{g}^T\boldsymbol\delta+\lambda(\|\boldsymbol\delta\|^2-\varepsilon^2),\qquad-\mathbf{g}+2\lambda\boldsymbol\delta=\mathbf{0}$$</div>
+<div>$$\mathcal L=-\mathbf{g}^T\boldsymbol\delta+\lambda(\Vert \boldsymbol\delta\Vert ^2-\varepsilon^2),\qquad-\mathbf{g}+2\lambda\boldsymbol\delta=\mathbf{0}$$</div>
 <p>$\lambda=0$ would need $\mathbf{g}=\mathbf{0}$, so $\lambda&gt;0$ and the rule is tight. $\boldsymbol\delta$ is a positive multiple of $\mathbf{g}$ with length $\varepsilon$:</p>
-<div>$$\boldsymbol\delta=\varepsilon\,\frac{\mathbf{g}}{\|\mathbf{g}\|},\qquad\text{damage }\varepsilon\|\mathbf{g}\|$$</div>
+<div>$$\boldsymbol\delta=\varepsilon\,\frac{\mathbf{g}}{\Vert \mathbf{g}\Vert },\qquad\text{damage }\varepsilon\Vert \mathbf{g}\Vert$$</div>
 <p>This is the steepest-ascent direction of <a href="U08_Gradients_Backprop.html">Unit 8</a>, now found with a multiplier.</p>
 <p><strong>With $|\delta_i|\le\varepsilon$</strong> the pixels are independent. Each one goes to its limit in the direction that hurts: $\delta_i=\varepsilon\mathop{\mathrm{sign}}(g_i)$. The damage is $\varepsilon\sum|g_i|$. This is the <em>fast gradient sign method</em>. With a million pixels, tiny changes that nobody can see add up to a wrong answer.</p>
 <h3 id="problem-5">Problem 5</h3>
@@ -37,9 +37,9 @@
 <p><strong>The multiplier</strong> is $\nu=-2V=-8$. Its size says how fast the heat grows with the total current: $\tfrac{d}{dI}$ of $VI=\tfrac47I^2$ at $I=7$ is $8$ ✓. So the current that "knows nothing" ends up distributed as if it had solved an optimisation problem.</p>
 <h3 id="problem-6">Problem 6</h3>
 <p><strong>Start:</strong> use the quadratic program with $Q=I$ and $\mathbf{c}=\mathbf{0}$.</p>
-<p>$\mathcal L=\tfrac12\|\mathbf{x}\|^2+\boldsymbol\lambda^T(A\mathbf{x}-\mathbf{b})$ is smallest at $\mathbf{x}=-A^T\boldsymbol\lambda$, so</p>
-<div>$$D(\boldsymbol\lambda)=-\tfrac12\|A^T\boldsymbol\lambda\|^2-\boldsymbol\lambda^T\mathbf{b}$$</div>
-<p>For $x_1+x_2\ge2$, write $-x_1-x_2\le-2$: $A=[-1\;-1]$, $b=-2$. Then $D(\lambda)=-\lambda^2+2\lambda$, which is largest at $\lambda=1$ with $D=1$. The point is $\mathbf{x}=-A^T\lambda=(1,1)$, and $\tfrac12\|\mathbf{x}\|^2=1$ ✓. The two values agree, so both are optimal.</p>
+<p>$\mathcal L=\tfrac12\Vert \mathbf{x}\Vert ^2+\boldsymbol\lambda^T(A\mathbf{x}-\mathbf{b})$ is smallest at $\mathbf{x}=-A^T\boldsymbol\lambda$, so</p>
+<div>$$D(\boldsymbol\lambda)=-\tfrac12\Vert A^T\boldsymbol\lambda\Vert ^2-\boldsymbol\lambda^T\mathbf{b}$$</div>
+<p>For $x_1+x_2\ge2$, write $-x_1-x_2\le-2$: $A=[-1\;-1]$, $b=-2$. Then $D(\lambda)=-\lambda^2+2\lambda$, which is largest at $\lambda=1$ with $D=1$. The point is $\mathbf{x}=-A^T\lambda=(1,1)$, and $\tfrac12\Vert \mathbf{x}\Vert ^2=1$ ✓. The two values agree, so both are optimal.</p>
 <h2 id="challenge">Challenge</h2>
 <h3 id="problem-7">Problem 7</h3>
 <p><strong>Start:</strong> flip every $\ge$.</p>
@@ -69,9 +69,9 @@
 <p>The problem is convex, so this is the global optimum.</p>
 <p><strong>The name:</strong> draw the noise levels as the floor of a container, and pour in 3 units of water. It fills the deepest places first, up to the common level $\mu=3$. The floor at 5 stays dry. Good channels get more power, and hopeless ones get none.</p>
 <h3 id="problem-10">Problem 10</h3>
-<p><strong>(a) Start:</strong> $\mathcal L=\|\mathbf{w}-\mathbf{a}\|^2+\lambda(\|\mathbf{w}\|^2-1)$.</p>
-<p>$2(\mathbf{w}-\mathbf{a})+2\lambda\mathbf{w}=\mathbf{0}$ gives $\mathbf{w}=\dfrac{\mathbf{a}}{1+\lambda}$. Without the rule, $\|\mathbf{a}\|=5&gt;1$, so it is tight: $\tfrac5{1+\lambda}=1$, $\boldsymbol{\lambda=4}$, $\mathbf{w}=\mathbf{(0.6,\,0.8)}$.</p>
-<p>Ridge regression minimises $\|\mathbf{w}-\mathbf{a}\|^2+4\|\mathbf{w}\|^2$ and gets the same $\mathbf{w}$. A penalty and a budget are two ways to say the same thing. All weights shrink by the same factor, and none becomes 0.</p>
+<p><strong>(a) Start:</strong> $\mathcal L=\Vert \mathbf{w}-\mathbf{a}\Vert ^2+\lambda(\Vert \mathbf{w}\Vert ^2-1)$.</p>
+<p>$2(\mathbf{w}-\mathbf{a})+2\lambda\mathbf{w}=\mathbf{0}$ gives $\mathbf{w}=\dfrac{\mathbf{a}}{1+\lambda}$. Without the rule, $\Vert \mathbf{a}\Vert =5&gt;1$, so it is tight: $\tfrac5{1+\lambda}=1$, $\boldsymbol{\lambda=4}$, $\mathbf{w}=\mathbf{(0.6,\,0.8)}$.</p>
+<p>Ridge regression minimises $\Vert \mathbf{w}-\mathbf{a}\Vert ^2+4\Vert \mathbf{w}\Vert ^2$ and gets the same $\mathbf{w}$. A penalty and a budget are two ways to say the same thing. All weights shrink by the same factor, and none becomes 0.</p>
 <p><strong>(b) Start:</strong> the problem is convex, so it is enough to show that the point satisfies KKT.</p>
 <p>Near $\mathbf{w}=(1,0)$ the rule is $w_1+|w_2|\le1$. Split the corner into two smooth rules: $w_1+w_2\le1$ and $w_1-w_2\le1$. Both are tight at $(1,0)$. Stationarity:</p>
 <div>$$2(1-3)+\mu_1+\mu_2=0,\qquad2(0-1)+\mu_1-\mu_2=0$$</div>

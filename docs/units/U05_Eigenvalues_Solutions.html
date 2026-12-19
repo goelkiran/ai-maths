@@ -57,7 +57,7 @@
 <p><strong>(b)</strong> Split the start: $(1,0)=\tfrac12(1,1)+\tfrac12(1,-1)$. Each part is multiplied by its own $\lambda^{50}$:</p>
 <div>$$\mathbf{h}_{50}=\tfrac12(1.1^{50})(1,1)+\tfrac12(0.9^{50})(1,-1)\approx(58.7,\,58.7)$$</div>
 <p>One part grew 117 times. The other practically vanished, and with it the information about which of the two entries was 1 at the start.</p>
-<p><strong>(c)</strong> An orthogonal matrix keeps lengths: $\|W\mathbf{h}\|=\|\mathbf{h}\|$. All its eigenvalues have absolute value 1. So after any number of steps, nothing has exploded and nothing has vanished.</p>
+<p><strong>(c)</strong> An orthogonal matrix keeps lengths: $\Vert W\mathbf{h}\Vert =\Vert \mathbf{h}\Vert $. All its eigenvalues have absolute value 1. So after any number of steps, nothing has exploded and nothing has vanished.</p>
 <h3 id="problem-10">Problem 10</h3>
 <p><strong>Start:</strong> look for symmetric patterns, or use $\det(K-\lambda I)=(2-\lambda)\left[(2-\lambda)^2-2\right]=0$.</p>
 <div>$$\lambda=2,\qquad\lambda=2\pm\sqrt2,\qquad\omega=\sqrt\lambda$$</div>
@@ -66,10 +66,10 @@
 <p>The more the pattern wiggles, the higher the frequency. With hundreds of masses this becomes a guitar string with its overtones.</p>
 <h3 id="problem-11">Problem 11</h3>
 <p><strong>Start:</strong> apply $\mathbf{x}\mathbf{x}^T$ to $\mathbf{x}$ and regroup.</p>
-<p><strong>(a)</strong> $(\mathbf{x}\mathbf{x}^T)\mathbf{x}=\mathbf{x}(\mathbf{x}^T\mathbf{x})=\|\mathbf{x}\|^2\mathbf{x}$. So $\|\mathbf{x}\|^2$ is an eigenvalue with eigenvector $\mathbf{x}$. Every vector perpendicular to $\mathbf{x}$ is sent to $\mathbf{0}$, and there are $n-1$ independent ones. So the eigenvalues are $\|\mathbf{x}\|^2$ once and $0$ with multiplicity $n-1$.</p>
-<p>For $M=I-\eta\mathbf{x}\mathbf{x}^T$ use the shift rule: $1-\eta\|\mathbf{x}\|^2$ once, and $1$ with multiplicity $n-1$.</p>
-<p><strong>(b)</strong> You need $|1-\eta\|\mathbf{x}\|^2|\le1$, that is</p>
-<div>$$0\le\eta\le\frac2{\|\mathbf{x}\|^2}$$</div>
+<p><strong>(a)</strong> $(\mathbf{x}\mathbf{x}^T)\mathbf{x}=\mathbf{x}(\mathbf{x}^T\mathbf{x})=\Vert \mathbf{x}\Vert ^2\mathbf{x}$. So $\Vert \mathbf{x}\Vert ^2$ is an eigenvalue with eigenvector $\mathbf{x}$. Every vector perpendicular to $\mathbf{x}$ is sent to $\mathbf{0}$, and there are $n-1$ independent ones. So the eigenvalues are $\Vert \mathbf{x}\Vert ^2$ once and $0$ with multiplicity $n-1$.</p>
+<p>For $M=I-\eta\mathbf{x}\mathbf{x}^T$ use the shift rule: $1-\eta\Vert \mathbf{x}\Vert ^2$ once, and $1$ with multiplicity $n-1$.</p>
+<p><strong>(b)</strong> You need $|1-\eta\Vert \mathbf{x}\Vert ^2|\le1$, that is</p>
+<div>$$0\le\eta\le\frac2{\Vert \mathbf{x}\Vert ^2}$$</div>
 <p>Strictly inside this range, the error along $\mathbf{x}$ shrinks. Large inputs force a small learning rate. This is one reason to normalise inputs.</p>
 <p><strong>(c)</strong> The parts perpendicular to $\mathbf{x}$ have eigenvalue 1. One example says something about $\mathbf{w}$ only in the direction $\mathbf{x}$. To learn the rest you need more examples, pointing in other directions.</p>
 <nav class="pager"><a href="U05_Eigenvalues.html">Back to the unit</a></nav>

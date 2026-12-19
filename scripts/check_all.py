@@ -10,7 +10,7 @@ for f in sorted(glob.glob(os.path.join(R, 'units', '*.md'))) + [os.path.join(R, 
     s = open(f, encoding='utf8').read(); n = os.path.basename(f)
     for l in re.findall(r'\]\(([^)#]+)(?:#[^)]*)?\)', re.sub(r'\$[^$]+\$', '', s)):
         if re.search(r'\.(md|svg|html)$|^LICENSE', l) and not l.startswith('http') and not os.path.exists(os.path.join(os.path.dirname(f), l)): bad += 1; print('BROKEN LINK', n, l)
-    if s.count('$$') % 2: bad += 1; print('ODD $$', n)
+    if '$$' in s or len(re.findall(r'\$`', s)) != len(re.findall(r'`\$', s)): bad += 1; print('MATHS SYNTAX', n)
     if n[0] in 'UP' and 'Solutions' not in n:
         k = len(re.findall(r'^\d+\. ', re.search(r'## 8\. Practice(.*?)^## 9', s, re.S | re.M)[1], re.M)); m = len(re.findall(r'^### Problem ', open(f[:-3] + '_Solutions.md', encoding='utf8').read(), re.M))
         if k != m or [int(x) for x in re.findall(r'^## (\d)\.', s, re.M)] != list(range(1, 10)): bad += 1; print('STRUCTURE', n, k, 'problems', m, 'solutions')

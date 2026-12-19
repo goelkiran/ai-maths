@@ -38,12 +38,12 @@
 <div>$$\boxed{L=-\ln q_c}$$</div>
 <p>The loss is the model's surprise at the truth. Averaged over all examples, minimising it is the same as <strong>maximising the likelihood</strong>: the product of the probabilities that the model gave to what really happened.</p>
 <h3 id="3-5-kl-divergence-the-avoidable-part">3.5 KL divergence: the avoidable part</h3>
-<div>$$D_{\mathrm{KL}}(\mathbf{p}\,\|\,\mathbf{q})=\sum_ip_i\ln\frac{p_i}{q_i}=H(\mathbf{p},\mathbf{q})-H(\mathbf{p})$$</div>
+<div>$$D_{\mathrm{KL}}(\mathbf{p}\,\Vert \,\mathbf{q})=\sum_ip_i\ln\frac{p_i}{q_i}=H(\mathbf{p},\mathbf{q})-H(\mathbf{p})$$</div>
 <p>In words: total surprise = unavoidable surprise (the world is random) + extra surprise (your model is wrong). $H(\mathbf{p})$ doesn't depend on the model. So minimising the cross-entropy <em>is</em> minimising the KL divergence.</p>
 <p><strong>It is never negative.</strong> Use $\ln x\le x-1$, where equality holds only at $x=1$ (the curve $\ln x$ lies below its tangent at 1):</p>
-<div>$$-D_{\mathrm{KL}}(\mathbf{p}\,\|\,\mathbf{q})=\sum_ip_i\ln\frac{q_i}{p_i}\le\sum_ip_i\left(\frac{q_i}{p_i}-1\right)=\sum_iq_i-\sum_ip_i\le0$$</div>
+<div>$$-D_{\mathrm{KL}}(\mathbf{p}\,\Vert \,\mathbf{q})=\sum_ip_i\ln\frac{q_i}{p_i}\le\sum_ip_i\left(\frac{q_i}{p_i}-1\right)=\sum_iq_i-\sum_ip_i\le0$$</div>
 <p>(The sums run over outcomes with $p_i&gt;0$.) So $D_{\mathrm{KL}}\ge0$, with equality exactly when $\mathbf{q}=\mathbf{p}$. $\blacksquare$</p>
-<p><strong>It is not a distance.</strong> $D_{\mathrm{KL}}(\mathbf{p}\|\mathbf{q})\neq D_{\mathrm{KL}}(\mathbf{q}\|\mathbf{p})$ in general (problem 4). If the model gives probability 0 to something that happens, the divergence is infinite: never say never.</p>
+<p><strong>It is not a distance.</strong> $D_{\mathrm{KL}}(\mathbf{p}\Vert \mathbf{q})\neq D_{\mathrm{KL}}(\mathbf{q}\Vert \mathbf{p})$ in general (problem 4). If the model gives probability 0 to something that happens, the divergence is infinite: never say never.</p>
 <h3 id="3-6-the-gradient">3.6 The gradient</h3>
 <p>With softmax and cross-entropy together (<a href="U08_Gradients_Backprop.html">Unit 8</a>, problem 7), for $T=1$:</p>
 <div>$$\frac{\partial L}{\partial\mathbf{z}}=\mathbf{q}-\mathbf{p}$$</div>

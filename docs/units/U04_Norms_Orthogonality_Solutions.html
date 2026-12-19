@@ -9,7 +9,7 @@
 <h3 id="problem-1">Problem 1</h3>
 <p><strong>Start:</strong> find $\mathbf{x}^T\mathbf{y}$, $\mathbf{x}^T\mathbf{x}$ and $\mathbf{y}^T\mathbf{y}$; everything else uses them.</p>
 <p>$\mathbf{x}^T\mathbf{y}=2-2+4=4$, $\;\mathbf{x}^T\mathbf{x}=9$, $\;\mathbf{y}^T\mathbf{y}=9$.</p>
-<div class="scroll"><table><thead><tr><th>Quantity</th><th>Value</th></tr></thead><tbody><tr><td>$\ell_1$ norms</td><td>$\|\mathbf{x}\|_1=5$, $\;\|\mathbf{y}\|_1=5$</td></tr><tr><td>$\ell_2$ norms</td><td>$\|\mathbf{x}\|_2=3$, $\;\|\mathbf{y}\|_2=3$</td></tr><tr><td>Distance</td><td>$\|(-1,3,0)\|=\sqrt{10}$</td></tr><tr><td>Cosine</td><td>$\tfrac4{3\cdot3}=\tfrac49$</td></tr><tr><td>Projection of $\mathbf{x}$ on $\mathbf{y}$</td><td>$\tfrac49(2,-1,2)=\left(\tfrac89,-\tfrac49,\tfrac89\right)$</td></tr></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>Quantity</th><th>Value</th></tr></thead><tbody><tr><td>$\ell_1$ norms</td><td>$\Vert \mathbf{x}\Vert _1=5$, $\;\Vert \mathbf{y}\Vert _1=5$</td></tr><tr><td>$\ell_2$ norms</td><td>$\Vert \mathbf{x}\Vert _2=3$, $\;\Vert \mathbf{y}\Vert _2=3$</td></tr><tr><td>Distance</td><td>$\Vert (-1,3,0)\Vert =\sqrt{10}$</td></tr><tr><td>Cosine</td><td>$\tfrac4{3\cdot3}=\tfrac49$</td></tr><tr><td>Projection of $\mathbf{x}$ on $\mathbf{y}$</td><td>$\tfrac49(2,-1,2)=\left(\tfrac89,-\tfrac49,\tfrac89\right)$</td></tr></tbody></table></div>
 <p><strong>Check:</strong> the leftover $\mathbf{x}-\tfrac49\mathbf{y}$ has dot product $4-\tfrac49\cdot9=0$ with $\mathbf{y}$ ✓</p>
 <h3 id="problem-2">Problem 2</h3>
 <p><strong>Start:</strong> all three are symmetric, so use $a&gt;0$ and $ac-b^2&gt;0$.</p>
@@ -47,15 +47,15 @@
 <p>$R$ is square, so it is orthogonal. $\blacksquare$</p>
 <p><strong>(b)</strong> $R^2=R^TR=I$: reflecting twice brings you back.</p>
 <p><strong>(c)</strong> $\mathbf{n}^T\mathbf{d}=2$, so $R\mathbf{d}=(1,-2,2)-2\cdot2\,(0,0,1)=(1,-2,-2)$. Only the part along the normal changes its sign. Both lengths are 3 ✓</p>
-<p><strong>(d)</strong> The calculation gives $R^TR=I+4(\|\mathbf{n}\|^2-1)\mathbf{n}\mathbf{n}^T$, which isn't $I$. The "reflected" ray would have the wrong length. Use $I-\dfrac{2\mathbf{n}\mathbf{n}^T}{\mathbf{n}^T\mathbf{n}}$.</p>
+<p><strong>(d)</strong> The calculation gives $R^TR=I+4(\Vert \mathbf{n}\Vert ^2-1)\mathbf{n}\mathbf{n}^T$, which isn't $I$. The "reflected" ray would have the wrong length. Use $I-\dfrac{2\mathbf{n}\mathbf{n}^T}{\mathbf{n}^T\mathbf{n}}$.</p>
 <p>The same matrix, called a <em>Householder reflection</em>, is how software computes QR.</p>
 <h3 id="problem-8">Problem 8</h3>
 <p><strong>Start:</strong> the definition has <strong>two</strong> conditions, so every proof needs two checks.</p>
 <p><strong>(a)</strong> <em>Symmetric:</em> $(X^TX)^T=X^TX$. <em>Non-negative:</em> for any $\mathbf{v}\in\mathbb{R}^n$,</p>
-<div>$$\mathbf{v}^TX^TX\mathbf{v}=\|X\mathbf{v}\|^2\ge0.\qquad\blacksquare$$</div>
+<div>$$\mathbf{v}^TX^TX\mathbf{v}=\Vert X\mathbf{v}\Vert ^2\ge0.\qquad\blacksquare$$</div>
 <p><strong>(b)</strong> When $X\mathbf{v}=\mathbf{0}$ for some $\mathbf{v}\neq\mathbf{0}$, that is, when the columns of $X$ are dependent. This always happens with more features than data points ($n&gt;m$).</p>
 <p><strong>(c)</strong> It is symmetric, and for $\mathbf{v}\neq\mathbf{0}$</p>
-<div>$$\mathbf{v}^T(X^TX+\lambda I)\mathbf{v}=\|X\mathbf{v}\|^2+\lambda\|\mathbf{v}\|^2\ge\lambda\|\mathbf{v}\|^2&gt;0.$$</div>
+<div>$$\mathbf{v}^T(X^TX+\lambda I)\mathbf{v}=\Vert X\mathbf{v}\Vert ^2+\lambda\Vert \mathbf{v}\Vert ^2\ge\lambda\Vert \mathbf{v}\Vert ^2&gt;0.$$</div>
 <p>Positive definite matrices are invertible: if $A\mathbf{v}=\mathbf{0}$, then $\mathbf{v}^TA\mathbf{v}=0$, so $\mathbf{v}=\mathbf{0}$. So $(X^TX+\lambda I)\mathbf{w}=X^T\mathbf{y}$ has exactly one solution. $\blacksquare$</p>
 <p>The small number $\lambda$ chooses <em>one</em> of the infinitely many perfect fits from Unit 1: a short one.</p>
 <h3 id="problem-9">Problem 9</h3>
@@ -66,7 +66,7 @@
 <p><strong>Where the independence is used:</strong> only to get $\mathbf{y}\neq\mathbf{0}$. Without it there would be a change of $\mathbf{q}$ that moves nothing, and that "motion" would have no energy.</p>
 <h3 id="problem-10">Problem 10</h3>
 <p><strong>Start:</strong> expand the square.</p>
-<p><strong>(a)</strong> $\|\mathbf{a}-\mathbf{b}\|^2=\|\mathbf{a}\|^2+\|\mathbf{b}\|^2-2\mathbf{a}^T\mathbf{b}=2-2\cos\omega$.</p>
+<p><strong>(a)</strong> $\Vert \mathbf{a}-\mathbf{b}\Vert ^2=\Vert \mathbf{a}\Vert ^2+\Vert \mathbf{b}\Vert ^2-2\mathbf{a}^T\mathbf{b}=2-2\cos\omega$.</p>
 <p>A larger cosine always means a smaller distance. So for vectors of length 1, <strong>both searches give the same ranking</strong>. Vector databases use this to run cosine search with fast distance code.</p>
 <p><strong>(b)</strong></p>
 <div class="scroll"><table><thead><tr><th></th><th>Dot product</th><th>Cosine</th><th>Distance</th></tr></thead><tbody><tr><td>$\mathbf{k}_1=(1,1.2)$</td><td>2.2</td><td><strong>0.996</strong></td><td><strong>0.2</strong></td></tr><tr><td>$\mathbf{k}_2=(5,0)$</td><td><strong>5</strong></td><td>0.707</td><td>4.12</td></tr></tbody></table></div>

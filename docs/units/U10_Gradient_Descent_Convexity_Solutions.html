@@ -54,24 +54,24 @@
 <h3 id="problem-8">Problem 8</h3>
 <p><strong>Start:</strong> at a minimum the gradient is 0, so the increase is $\tfrac12\boldsymbol\delta^TH\boldsymbol\delta$.</p>
 <p>The eigenvalues of $H$: $\lambda^2-7\lambda+6=0$ gives $6$ with $(2,1)$ and $1$ with $(1,-2)$.</p>
-<p><strong>(a)</strong> For $\|\boldsymbol\delta\|=0.1$ the increase lies between $\tfrac12\lambda_{\min}\|\boldsymbol\delta\|^2$ and $\tfrac12\lambda_{\max}\|\boldsymbol\delta\|^2$:</p>
+<p><strong>(a)</strong> For $\Vert \boldsymbol\delta\Vert =0.1$ the increase lies between $\tfrac12\lambda_{\min}\Vert \boldsymbol\delta\Vert ^2$ and $\tfrac12\lambda_{\max}\Vert \boldsymbol\delta\Vert ^2$:</p>
 <ul><li>largest: $\tfrac12\cdot6\cdot0.01=\mathbf{0.03}$ along $\pm(2,1)$</li><li>smallest: $\tfrac12\cdot1\cdot0.01=\mathbf{0.005}$ along $\pm(1,-2)$</li></ul>
 <p><strong>(b)</strong> $\alpha&lt;\dfrac2{\lambda_{\max}}=\boldsymbol{\tfrac13}$. So a large learning rate can't settle in a sharp minimum. It is thrown out again.</p>
 <p><strong>(c)</strong> New data give a slightly different loss surface, as if the minimum had moved a little. In a flat minimum a small shift costs little. In a sharp one it costs a lot. (This is a useful picture, but not a theorem: "sharpness" also changes when you rescale the weights.)</p>
 <h3 id="problem-9">Problem 9</h3>
 <p><strong>(i) Start:</strong> use the chord test, then two norm rules.</p>
-<div>$$\|\theta\mathbf{x}+(1-\theta)\mathbf{y}\|\le\|\theta\mathbf{x}\|+\|(1-\theta)\mathbf{y}\|=\theta\|\mathbf{x}\|+(1-\theta)\|\mathbf{y}\|$$</div>
+<div>$$\Vert \theta\mathbf{x}+(1-\theta)\mathbf{y}\Vert \le\Vert \theta\mathbf{x}\Vert +\Vert (1-\theta)\mathbf{y}\Vert =\theta\Vert \mathbf{x}\Vert +(1-\theta)\Vert \mathbf{y}\Vert$$</div>
 <p>The first step is the triangle inequality. The second is the scaling rule, with $\theta\ge0$ and $1-\theta\ge0$. $\blacksquare$</p>
 <p><strong>(ii) Start:</strong> push the mixture through the linear map. Since $\mathbf{b}=\theta\mathbf{b}+(1-\theta)\mathbf{b}$,</p>
 <div>$$A(\theta\mathbf{x}+(1-\theta)\mathbf{y})+\mathbf{b}=\theta(A\mathbf{x}+\mathbf{b})+(1-\theta)(A\mathbf{y}+\mathbf{b})$$</div>
 <p>So, using the convexity of $g$,</p>
 <div>$$h(\theta\mathbf{x}+(1-\theta)\mathbf{y})\le\theta\,g(A\mathbf{x}+\mathbf{b})+(1-\theta)\,g(A\mathbf{y}+\mathbf{b})=\theta h(\mathbf{x})+(1-\theta)h(\mathbf{y}).\qquad\blacksquare$$</div>
-<p><strong>(iii)</strong> $\|\cdot\|^2$ is convex (its Hessian is $2I$), so $\|X\mathbf{w}-\mathbf{y}\|^2$ is convex by (ii). $\lambda\|\mathbf{w}\|_1$ is convex by (i) and because $\lambda\ge0$. A sum of convex functions is convex. $\blacksquare$</p>
+<p><strong>(iii)</strong> $\Vert \cdot\Vert ^2$ is convex (its Hessian is $2I$), so $\Vert X\mathbf{w}-\mathbf{y}\Vert ^2$ is convex by (ii). $\lambda\Vert \mathbf{w}\Vert _1$ is convex by (i) and because $\lambda\ge0$. A sum of convex functions is convex. $\blacksquare$</p>
 <h3 id="problem-10">Problem 10</h3>
 <p><strong>Start:</strong> let $s=y\,\mathbf{w}^T\mathbf{x}$ and differentiate $\ln(1+e^{-s})$ with respect to $s$ first.</p>
 <p>The first derivative is $-\sigma(-s)$ and the second is $\sigma(s)\sigma(-s)$ (<a href="U09_Taylor_Hessian.html">Unit 9</a>, problem 7). By the chain rule, with $y^2=1$:</p>
 <div>$$\nabla\ell=-\sigma(-s)\,y\,\mathbf{x}^T,\qquad H=\sigma(s)\,\sigma(-s)\;\mathbf{x}\mathbf{x}^T$$</div>
 <p>For any $\mathbf{v}$: $\mathbf{v}^TH\mathbf{v}=\sigma(s)\sigma(-s)\,(\mathbf{x}^T\mathbf{v})^2\ge0$, because the sigmoid is always positive. So $H$ is positive semi-definite everywhere, and $\ell$ is convex. The total loss is a sum of convex functions, so it is convex too. $\blacksquare$</p>
-<p>If the classes can be separated perfectly, there is no minimum at all: the loss falls towards 0 as $\mathbf{w}$ grows. A small penalty $\lambda\|\mathbf{w}\|^2$ fixes that.</p>
+<p>If the classes can be separated perfectly, there is no minimum at all: the loss falls towards 0 as $\mathbf{w}$ grows. A small penalty $\lambda\Vert \mathbf{w}\Vert ^2$ fixes that.</p>
 <nav class="pager"><a href="U10_Gradient_Descent_Convexity.html">Back to the unit</a></nav>
 </main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>

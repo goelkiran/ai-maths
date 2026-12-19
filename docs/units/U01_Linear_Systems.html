@@ -7,14 +7,12 @@
 <p><strong>You need first:</strong> solving two equations in two unknowns by hand.<br><strong>After this unit you can:</strong> take any system $A\mathbf{x}=\mathbf{b}$, say whether it has no solution, one, or infinitely many, and write down all of them.<br><strong>Time:</strong> about 2 hours with the practice.</p>
 <h2 id="1-why-this-exists">1. Why this exists</h2>
 <p>A data centre runs three kinds of job: small, medium and large. Each kind needs a fixed amount of four resources, and the day's supply must be used up exactly. How many jobs of each kind should it run?</p>
-<div>$$
-\begin{aligned}
+<div>$$\begin{aligned}
 x_1+2x_2+x_3&amp;=7 &amp;&amp;\text{(GPU hours)}\\
 2x_1+x_2+x_3&amp;=8 &amp;&amp;\text{(memory)}\\
 x_1+x_2+2x_3&amp;=9 &amp;&amp;\text{(storage)}\\
 3x_1+x_2+2x_3&amp;=13 &amp;&amp;\text{(network)}
-\end{aligned}
-$$</div>
+\end{aligned}$$</div>
 <p>The answer is $x_1=2,\;x_2=1,\;x_3=3$. Checking it is easy. The real questions are how to <em>find</em> it, how to know there isn't a second answer, and what to do when there is no answer at all.</p>
 <p>With 3 unknowns you can manage by trial. With 3 million you need a method that never depends on luck. That method is <strong>elimination</strong>.</p>
 <h2 id="2-the-idea-with-two-lines">2. The idea, with two lines</h2>
