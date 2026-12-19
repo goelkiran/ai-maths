@@ -69,7 +69,7 @@ With gradients of vectors as rows:
 | $\mathbf{x}^TB\mathbf{x}$ | $\mathbf{x}^T(B+B^T)$, which is $2\mathbf{x}^TB$ if $B$ is symmetric |
 | $\|A\mathbf{x}-\mathbf{b}\|^2$ | $2(A\mathbf{x}-\mathbf{b})^TA$ |
 | $\mathbf{a}^TX\mathbf{b}$ (with respect to the matrix $X$) | $\mathbf{a}\mathbf{b}^T$ |
-| $\operatorname{tr}(AX)$ (with respect to $X$) | $A^T$ |
+| $\mathop{\mathrm{tr}}(AX)$ (with respect to $X$) | $A^T$ |
 
 In the last two, the answer has the same shape as $X$.
 
@@ -213,7 +213,7 @@ A step against the gradient raises the second score and lowers the others, each 
 | $\mathbf{a}^T\mathbf{x}$, $A\mathbf{x}$ | $\mathbf{a}^T$, $\;A$ |
 | $\mathbf{x}^TB\mathbf{x}$ | $\mathbf{x}^T(B+B^T)$ |
 | $\|A\mathbf{x}-\mathbf{b}\|^2$ | $2(A\mathbf{x}-\mathbf{b})^TA$ |
-| $\mathbf{a}^TX\mathbf{b}$, $\;\operatorname{tr}(AX)$ | $\mathbf{a}\mathbf{b}^T$, $\;A^T$ |
+| $\mathbf{a}^TX\mathbf{b}$, $\;\mathop{\mathrm{tr}}(AX)$ | $\mathbf{a}\mathbf{b}^T$, $\;A^T$ |
 | Matrix by matrix | four indices; work entry by entry |
 | Backprop | forward: store values; backward: sum over users of (their gradient × local derivative) |
 
@@ -231,7 +231,7 @@ Work on paper, then open the [solutions](U08_Gradients_Backprop_Solutions.md).
 ### Medium
 4. Find the gradients. (i) Ridge regression: $L(\mathbf{w})=\|X\mathbf{w}-\mathbf{y}\|^2+\lambda\|\mathbf{w}\|^2$ with respect to $\mathbf{w}$. Then set it to zero. (ii) $g(\mathbf{x})=\|A^T\mathbf{x}\|^2+(\mathbf{b}^T\mathbf{x})^2$ with respect to $\mathbf{x}$.
 5. **A robot's distance sensor.** A beacon is at the origin, and the sensor reports $h(x,y)=\sqrt{x^2+y^2}$. (a) Find the Jacobian at $(3,4)$. (b) Use it to estimate the reading at $(3.1,4)$ and compare with the exact value. (c) In which direction can the robot move without the reading changing (to first order)?
-6. A tiny network: $z=w_1x+b$, $\;a=\operatorname{ReLU}(z)$, $\;\hat y=w_2a$, $\;L=(\hat y-y)^2$. With $x=2,\;y=2,\;w_1=0.5,\;b=0,\;w_2=3$, find $\dfrac{\partial L}{\partial w_1},\dfrac{\partial L}{\partial w_2},\dfrac{\partial L}{\partial b}$ by backpropagation.
+6. A tiny network: $z=w_1x+b$, $\;a=\mathop{\mathrm{ReLU}}(z)$, $\;\hat y=w_2a$, $\;L=(\hat y-y)^2$. With $x=2,\;y=2,\;w_1=0.5,\;b=0,\;w_2=3$, find $\dfrac{\partial L}{\partial w_1},\dfrac{\partial L}{\partial w_2},\dfrac{\partial L}{\partial b}$ by backpropagation.
 
 ### Challenge
 7. **Softmax (AI).** Let $p_i=e^{z_i}/S$ with $S=\sum_je^{z_j}$. (a) Show that $\dfrac{\partial p_i}{\partial z_j}=p_i(\delta_{ij}-p_j)$, where $\delta_{ij}$ is 1 if $i=j$ and 0 otherwise. (b) Write the Jacobian as a matrix. Why does every row add up to 0? (c) For $L=-\ln p_c$, show that $\dfrac{\partial L}{\partial z_j}=p_j-\delta_{jc}$.

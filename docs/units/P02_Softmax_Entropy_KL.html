@@ -10,7 +10,7 @@
 <ul><li>How do raw scores become probabilities? With the <strong>softmax</strong>.</li><li>How unsure is the model? That is its <strong>entropy</strong>.</li><li>How wrong was it, as one number that can be minimised? That is the <strong>cross-entropy</strong>, and the part you can actually improve is the <strong>KL divergence</strong>.</li></ul>
 <p>All three rest on one idea: the <strong>surprise</strong> of an event.</p>
 <h2 id="2-the-idea-turning-the-temperature">2. The idea: turning the temperature</h2>
-<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 270" role="img" aria-label="Bar charts of the same three scores after softmax at temperatures 0.5, 1 and 2">
+<figure><svg xmlns="http://www.w3.org/2000/svg" width="720" height="270" viewBox="0 0 720 270" role="img" aria-label="Bar charts of the same three scores after softmax at temperatures 0.5, 1 and 2">
 
 <g class="ax"><path d="M40 220H230M280 220H470M520 220H710"/></g>
 <g style="fill:var(--acc);stroke:none"><rect x="55" y="64" width="44" height="156"/><rect x="115" y="198.9" width="44" height="21.1"/><rect x="175" y="217.1" width="44" height="2.9"/><rect x="295" y="100.3" width="44" height="119.7"/><rect x="355" y="176" width="44" height="44"/><rect x="415" y="203.8" width="44" height="16.2"/><rect x="535" y="128.8" width="44" height="91.2"/><rect x="595" y="164.7" width="44" height="55.3"/><rect x="655" y="186.5" width="44" height="33.5"/></g>

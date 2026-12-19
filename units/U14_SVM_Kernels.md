@@ -259,7 +259,7 @@ With a few thousand examples and good features, a kernel SVM trains in seconds a
 | Check | $\sum\alpha_i=\|\mathbf{w}\|^2$ (hard margin) |
 | Hinge loss | $\max(0,1-y_if(\mathbf{x}_i))$ |
 | Soft margin dual | the same, with $0\le\alpha_i\le C$ |
-| Kernel prediction | $\operatorname{sign}\left(\sum\alpha_iy_iK(\mathbf{x}_i,\mathbf{x})+b\right)$ |
+| Kernel prediction | $\mathop{\mathrm{sign}}\left(\sum\alpha_iy_iK(\mathbf{x}_i,\mathbf{x})+b\right)$ |
 | Valid kernel | symmetric, every Gram matrix positive semidefinite |
 
 **Blank-page test.** Without looking, write: why the margin is $2/\|\mathbf{w}\|$; the primal; the Lagrangian and the two conditions it gives; the dual; why only support vectors matter; where $\alpha_i\le C$ comes from; the feature map of $(1+\mathbf{x}^T\mathbf{z})^2$.

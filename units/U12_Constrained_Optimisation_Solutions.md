@@ -47,7 +47,7 @@ $$\boldsymbol\delta=\varepsilon\,\frac{\mathbf{g}}{\|\mathbf{g}\|},\qquad\text{d
 
 This is the steepest-ascent direction of [Unit 8](U08_Gradients_Backprop.md), now found with a multiplier.
 
-**With $|\delta_i|\le\varepsilon$** the pixels are independent. Each one goes to its limit in the direction that hurts: $\delta_i=\varepsilon\operatorname{sign}(g_i)$. The damage is $\varepsilon\sum|g_i|$. This is the *fast gradient sign method*. With a million pixels, tiny changes that nobody can see add up to a wrong answer.
+**With $|\delta_i|\le\varepsilon$** the pixels are independent. Each one goes to its limit in the direction that hurts: $\delta_i=\varepsilon\mathop{\mathrm{sign}}(g_i)$. The damage is $\varepsilon\sum|g_i|$. This is the *fast gradient sign method*. With a million pixels, tiny changes that nobody can see add up to a wrong answer.
 
 ### Problem 5
 **Start:** $\mathcal L=\sum I_k^2R_k+\nu\left(\sum I_k-7\right)$.

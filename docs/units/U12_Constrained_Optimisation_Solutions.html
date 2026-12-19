@@ -27,7 +27,7 @@
 <p>$\lambda=0$ would need $\mathbf{g}=\mathbf{0}$, so $\lambda&gt;0$ and the rule is tight. $\boldsymbol\delta$ is a positive multiple of $\mathbf{g}$ with length $\varepsilon$:</p>
 <div>$$\boldsymbol\delta=\varepsilon\,\frac{\mathbf{g}}{\|\mathbf{g}\|},\qquad\text{damage }\varepsilon\|\mathbf{g}\|$$</div>
 <p>This is the steepest-ascent direction of <a href="U08_Gradients_Backprop.html">Unit 8</a>, now found with a multiplier.</p>
-<p><strong>With $|\delta_i|\le\varepsilon$</strong> the pixels are independent. Each one goes to its limit in the direction that hurts: $\delta_i=\varepsilon\operatorname{sign}(g_i)$. The damage is $\varepsilon\sum|g_i|$. This is the <em>fast gradient sign method</em>. With a million pixels, tiny changes that nobody can see add up to a wrong answer.</p>
+<p><strong>With $|\delta_i|\le\varepsilon$</strong> the pixels are independent. Each one goes to its limit in the direction that hurts: $\delta_i=\varepsilon\mathop{\mathrm{sign}}(g_i)$. The damage is $\varepsilon\sum|g_i|$. This is the <em>fast gradient sign method</em>. With a million pixels, tiny changes that nobody can see add up to a wrong answer.</p>
 <h3 id="problem-5">Problem 5</h3>
 <p><strong>Start:</strong> $\mathcal L=\sum I_k^2R_k+\nu\left(\sum I_k-7\right)$.</p>
 <p>$2I_kR_k+\nu=0$ for every $k$, so $I_kR_k=-\tfrac\nu2$ is <strong>the same for all three</strong>. That is Ohm's law for parallel resistors: $I_kR_k$ is the voltage $V$.</p>

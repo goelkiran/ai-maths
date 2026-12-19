@@ -81,9 +81,9 @@ Suppose $[A\mid\mathbf{b}]$ is in REF. Trouble only comes from a row like $[\,0\
 
 | Compare | Solutions |
 |---|---|
-| $\operatorname{rank}(A)<\operatorname{rank}[A\mid\mathbf{b}]$ | none |
-| $\operatorname{rank}(A)=\operatorname{rank}[A\mid\mathbf{b}]=n$ | exactly one |
-| $\operatorname{rank}(A)=\operatorname{rank}[A\mid\mathbf{b}]<n$ | infinitely many, with $n-r$ free variables |
+| $\mathop{\mathrm{rank}}(A)<\mathop{\mathrm{rank}}[A\mid\mathbf{b}]$ | none |
+| $\mathop{\mathrm{rank}}(A)=\mathop{\mathrm{rank}}[A\mid\mathbf{b}]=n$ | exactly one |
+| $\mathop{\mathrm{rank}}(A)=\mathop{\mathrm{rank}}[A\mid\mathbf{b}]<n$ | infinitely many, with $n-r$ free variables |
 
 Compare the rank with $n$, the number of **unknowns**, not with the number of equations.
 
@@ -230,7 +230,7 @@ Real data has noise, so it is nearly always the second case. Then you stop askin
 |---|---|
 | Allowed moves | swap; multiply by $k\ne0$; add a multiple of another row |
 | Rank $r$ | number of pivots = non-zero rows in REF |
-| No solution | $\operatorname{rank}(A)<\operatorname{rank}[A\mid\mathbf{b}]$ |
+| No solution | $\mathop{\mathrm{rank}}(A)<\mathop{\mathrm{rank}}[A\mid\mathbf{b}]$ |
 | One solution | both ranks equal $n$ |
 | Infinitely many | ranks equal and less than $n$ |
 | Free variables | $n-r$ |

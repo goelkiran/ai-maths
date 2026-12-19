@@ -106,6 +106,6 @@ Swapping the roles of $A$ and $A^T$ gives the other direction. $\blacksquare$
 
 **(b)** The right-hand side changed by 0.001 in one entry. The answer jumped from $(2,0)$ to $(1,1)$. That is a completely different solution.
 
-**(c)** $\operatorname{tr}(A^TA)=\sigma_1^2+\sigma_2^2=1+1+1+1.002\approx4$, so $\sigma_1\approx2$. And $\sigma_1\sigma_2=|\det A|=0.001$, so $\sigma_2\approx0.0005$. The condition number is $\sigma_1/\sigma_2\approx\mathbf{4000}$.
+**(c)** $\mathop{\mathrm{tr}}(A^TA)=\sigma_1^2+\sigma_2^2=1+1+1+1.002\approx4$, so $\sigma_1\approx2$. And $\sigma_1\sigma_2=|\det A|=0.001$, so $\sigma_2\approx0.0005$. The condition number is $\sigma_1/\sigma_2\approx\mathbf{4000}$.
 
 $A$ almost flattens the plane onto a line. Undoing that means multiplying by $1/\sigma_2=2000$ in one direction, and any error in the data is multiplied too. Two nearly identical features in a regression do exactly this to the weights. Ridge regression ([Unit 4](U04_Norms_Orthogonality.md), problem 8) is the usual cure.

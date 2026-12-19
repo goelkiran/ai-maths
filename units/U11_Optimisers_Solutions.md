@@ -40,7 +40,7 @@ So weight 2 gets about 7.5 times as far, because its steps agree, not because th
 ## Medium
 
 ### Problem 4
-**Start:** Adam's first step is $\alpha\cdot\operatorname{sign}(g)$.
+**Start:** Adam's first step is $\alpha\cdot\mathop{\mathrm{sign}}(g)$.
 
 | | $g=1000$ | $g=0.001$ |
 |---|---|---|

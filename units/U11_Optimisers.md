@@ -71,7 +71,7 @@ $$A\leftarrow A+\mathbf{g}^2,\qquad\mathbf{w}\leftarrow\mathbf{w}-\frac\alpha{\s
 
 A small $\epsilon$, about $10^{-8}$, is added to $A$ to avoid dividing by 0.
 
-- **The scale of the gradient cancels.** The very first step is $\alpha\mathbf{g}/\sqrt{\mathbf{g}^2}=\alpha\cdot\operatorname{sign}(\mathbf{g})$: every weight moves by exactly $\alpha$, however large or small its gradient.
+- **The scale of the gradient cancels.** The very first step is $\alpha\mathbf{g}/\sqrt{\mathbf{g}^2}=\alpha\cdot\mathop{\mathrm{sign}}(\mathbf{g})$: every weight moves by exactly $\alpha$, however large or small its gradient.
 - **The weakness:** $A$ only grows. For a steady gradient the step after $t$ rounds is $\alpha/\sqrt t$, so progress fades away, perhaps before the minimum is reached.
 
 ### 3.4 RMSProp
@@ -98,7 +98,7 @@ Usual values: $\rho_f=0.9$, $\rho=0.999$, $\alpha=0.001$. (PyTorch calls the fir
 
 As $t$ grows, $\rho^t$ and $\rho_f^t$ tend to 0 and $\alpha_t\to\alpha$: the correction switches itself off.
 
-**First step:** $\hat F=\mathbf{g}$ and $\hat A=\mathbf{g}^2$, so again the step is $\alpha\cdot\operatorname{sign}(\mathbf{g})$.
+**First step:** $\hat F=\mathbf{g}$ and $\hat A=\mathbf{g}^2$, so again the step is $\alpha\cdot\mathop{\mathrm{sign}}(\mathbf{g})$.
 
 ## 4. Worked example
 

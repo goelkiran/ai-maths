@@ -9,7 +9,7 @@
 <p>Real data has many columns, and many of them say nearly the same thing. Height, weight and shoe size rise together, so three numbers per person carry little more than one number's worth of information. PCA finds the few directions that carry most of the information, so you can plot, store or model the data with far fewer numbers.</p>
 <p>It uses almost everything so far: projections, eigenvectors, the SVD and Lagrange multipliers all meet here.</p>
 <h2 id="2-the-idea-look-along-the-direction-where-the-data-spreads-most">2. The idea: look along the direction where the data spreads most</h2>
-<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" role="img" aria-label="The same eight points projected onto two different lines">
+<figure><svg xmlns="http://www.w3.org/2000/svg" width="720" height="320" viewBox="0 0 720 320" role="img" aria-label="The same eight points projected onto two different lines">
 
 <g class="l1"><path d="M52.0 266.0L308.0 74.0"/></g>
 <g class="ax"><path d="M87.2 259.6L77.6 246.8M84.0 202.0L103.2 227.6M160.8 224.4L141.6 198.8M157.6 166.8L167.2 179.6M183.2 147.6L192.8 160.4M237.6 166.8L218.4 141.2M237.6 86.8L256.8 112.4M292.0 106.0L282.4 93.2"/></g><circle cx="87.2" cy="259.6" r="4"/><circle cx="77.6" cy="246.8" r="4" style="fill:var(--acc)"/><circle cx="84.0" cy="202.0" r="4"/><circle cx="103.2" cy="227.6" r="4" style="fill:var(--acc)"/><circle cx="160.8" cy="224.4" r="4"/><circle cx="141.6" cy="198.8" r="4" style="fill:var(--acc)"/><circle cx="157.6" cy="166.8" r="4"/><circle cx="167.2" cy="179.6" r="4" style="fill:var(--acc)"/><circle cx="183.2" cy="147.6" r="4"/><circle cx="192.8" cy="160.4" r="4" style="fill:var(--acc)"/><circle cx="237.6" cy="166.8" r="4"/><circle cx="218.4" cy="141.2" r="4" style="fill:var(--acc)"/><circle cx="237.6" cy="86.8" r="4"/><circle cx="256.8" cy="112.4" r="4" style="fill:var(--acc)"/><circle cx="292.0" cy="106.0" r="4"/><circle cx="282.4" cy="93.2" r="4" style="fill:var(--acc)"/>
@@ -39,12 +39,12 @@
 <p>It is like having $M$ coins to place on the eigenvalues, at most one on each. The best you can do is to cover the $M$ largest. So the answer is the <strong>top $M$ eigenvectors</strong>, and the variance kept is $\lambda_1+\dots+\lambda_M$. $\blacksquare$</p>
 <p>You can also find them one at a time: remove $\mathbf{b}_1$ from the data, then find the best direction of what is left. Removing it leaves the other eigenvectors alone and turns $\lambda_1$ into 0.</p>
 <p><strong>Share of variance kept:</strong></p>
-<div>$$\frac{\lambda_1+\dots+\lambda_M}{\lambda_1+\dots+\lambda_D},\qquad\lambda_1+\dots+\lambda_D=\operatorname{tr}(S)=\text{the sum of the feature variances}$$</div>
+<div>$$\frac{\lambda_1+\dots+\lambda_M}{\lambda_1+\dots+\lambda_D},\qquad\lambda_1+\dots+\lambda_D=\mathop{\mathrm{tr}}(S)=\text{the sum of the feature variances}$$</div>
 <h3 id="3-4-the-other-view-the-smallest-rebuilding-error">3.4 The other view: the smallest rebuilding error</h3>
 <p>Put the chosen directions in the columns of $B=[\mathbf{b}_1,\dots,\mathbf{b}_M]$.</p>
 <div>$$\text{code: }\mathbf{z}=B^T\mathbf{x}\;(M\text{ numbers}),\qquad\text{rebuilt: }\tilde{\mathbf{x}}=B\mathbf{z}=BB^T\mathbf{x}$$</div>
 <p>$BB^T$ is an orthogonal projection, so by Pythagoras $\|\mathbf{x}\|^2=\|\mathbf{z}\|^2+\|\mathbf{x}-\tilde{\mathbf{x}}\|^2$. Average over the data:</p>
-<div>$$\underbrace{\operatorname{tr}(S)}_{\text{fixed}}=\text{variance kept}+\text{average squared error}$$</div>
+<div>$$\underbrace{\mathop{\mathrm{tr}}(S)}_{\text{fixed}}=\text{variance kept}+\text{average squared error}$$</div>
 <p>The left side never changes. So the <strong>most variance</strong> and the <strong>least error</strong> are the same goal, and</p>
 <div>$$\boxed{\text{average squared error}=\lambda_{M+1}+\dots+\lambda_D}\qquad\blacksquare$$</div>
 <h3 id="3-5-pca-from-the-svd">3.5 PCA from the SVD</h3>
@@ -70,7 +70,7 @@
 <div>$$S=\tfrac14\begin{bmatrix}20&amp;12\\12&amp;20\end{bmatrix}=\begin{bmatrix}5&amp;3\\3&amp;5\end{bmatrix}$$</div>
 <p><strong>Step 3: eigenvalues and eigenvectors.</strong> $(5-\lambda)^2=9$ gives $\lambda_1=8$, $\lambda_2=2$.</p>
 <div>$$\mathbf{b}_1=\tfrac1{\sqrt2}\begin{bmatrix}1\\1\end{bmatrix},\qquad\mathbf{b}_2=\tfrac1{\sqrt2}\begin{bmatrix}1\\-1\end{bmatrix}$$</div>
-<p><em>Check:</em> $8+2=10=\operatorname{tr}(S)$ ✓</p>
+<p><em>Check:</em> $8+2=10=\mathop{\mathrm{tr}}(S)$ ✓</p>
 <p><strong>Step 4: project.</strong> We project onto the line through the mean in the direction $(1,1)$. With $z=\tfrac1{\sqrt2}(x+y)$ on the centred points:</p>
 <div>$$z=-\tfrac4{\sqrt2},\;-\tfrac4{\sqrt2},\;\tfrac4{\sqrt2},\;\tfrac4{\sqrt2}\;\approx\;-2.83,\;-2.83,\;2.83,\;2.83$$</div>
 <p><em>Check:</em> the variance of $z$ is $\tfrac{16}2=8=\lambda_1$ ✓</p>
@@ -110,7 +110,7 @@ print("from the SVD", (s**2 / len(X)).round(3))</code></pre>
 <h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2>
 <ol><li><strong>Not doing what was asked.</strong> If you are asked to project the original data, do that, and mention the standardised version separately. Say which data you use.</li><li><strong>No sanity checks.</strong> The projections of centred data must add up to 0. Standardised data must give exactly 1 on the diagonal of $S$. The eigenvalues must add up to the trace.</li><li>Forgetting to centre the data. Without it, $\tfrac1NXX^T$ isn't the covariance matrix, and the first direction may simply point at the mean.</li><li>Building $S$ with the wrong shape. It must be features × features.</li><li>Not making eigenvectors unit length. The codes are then stretched, and their variance isn't $\lambda$.</li><li>Forgetting the $\tfrac1N$ in $\lambda=\sigma^2/N$.</li><li>Saying "PCA selects features". Each component is a <em>mixture</em> of all the features.</li><li>Expecting PCA to separate classes. It never looks at labels (problem 5).</li><li>Worrying about signs. $\mathbf{b}$ and $-\mathbf{b}$ are both right.</li></ol>
 <h2 id="7-formula-card">7. Formula card</h2>
-<div class="scroll"><table><thead class="empty"><tr><th></th><th></th></tr></thead><tbody><tr><td>Covariance</td><td>$S=\tfrac1N\sum\mathbf{x}_n\mathbf{x}_n^T$, centred data, features × features</td></tr><tr><td>Variance along unit $\mathbf{b}$</td><td>$\mathbf{b}^TS\mathbf{b}$</td></tr><tr><td>Principal components</td><td>unit eigenvectors of $S$, largest $\lambda$ first</td></tr><tr><td>Code and rebuild</td><td>$\mathbf{z}=B^T\mathbf{x}$, $\;\tilde{\mathbf{x}}=BB^T\mathbf{x}$, then add the mean</td></tr><tr><td>Share kept</td><td>$\sum_{m\le M}\lambda_m/\operatorname{tr}(S)$</td></tr><tr><td>Average squared error</td><td>$\lambda_{M+1}+\dots+\lambda_D$</td></tr><tr><td>From the SVD</td><td>$\lambda_m=\sigma_m^2/N$</td></tr><tr><td>$N&lt;D$</td><td>eigenvector $\mathbf{c}$ of $\tfrac1NX^TX$, then $X\mathbf{c}/\|X\mathbf{c}\|$</td></tr><tr><td>Two standardised features</td><td>$\lambda=1\pm\rho$, $\;\mathbf{b}=\tfrac1{\sqrt2}(1,\pm1)$</td></tr></tbody></table></div>
+<div class="scroll"><table><thead class="empty"><tr><th></th><th></th></tr></thead><tbody><tr><td>Covariance</td><td>$S=\tfrac1N\sum\mathbf{x}_n\mathbf{x}_n^T$, centred data, features × features</td></tr><tr><td>Variance along unit $\mathbf{b}$</td><td>$\mathbf{b}^TS\mathbf{b}$</td></tr><tr><td>Principal components</td><td>unit eigenvectors of $S$, largest $\lambda$ first</td></tr><tr><td>Code and rebuild</td><td>$\mathbf{z}=B^T\mathbf{x}$, $\;\tilde{\mathbf{x}}=BB^T\mathbf{x}$, then add the mean</td></tr><tr><td>Share kept</td><td>$\sum_{m\le M}\lambda_m/\mathop{\mathrm{tr}}(S)$</td></tr><tr><td>Average squared error</td><td>$\lambda_{M+1}+\dots+\lambda_D$</td></tr><tr><td>From the SVD</td><td>$\lambda_m=\sigma_m^2/N$</td></tr><tr><td>$N&lt;D$</td><td>eigenvector $\mathbf{c}$ of $\tfrac1NX^TX$, then $X\mathbf{c}/\|X\mathbf{c}\|$</td></tr><tr><td>Two standardised features</td><td>$\lambda=1\pm\rho$, $\;\mathbf{b}=\tfrac1{\sqrt2}(1,\pm1)$</td></tr></tbody></table></div>
 <p><strong>Blank-page test.</strong> Without looking, write: why $V=\mathbf{b}^TS\mathbf{b}$; the Lagrange argument that gives $S\mathbf{b}=\lambda\mathbf{b}$; why the most variance and the least error are the same goal; the five steps in practice; the trick for $N&lt;D$.</p>
 <h2 id="8-practice">8. Practice</h2>
 <p>Work on paper, then open the <a href="U13_PCA_Solutions.html">solutions</a>.</p>

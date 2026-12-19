@@ -33,9 +33,9 @@ $$\text{minors }=\begin{bmatrix}-3&-3&6\\-2&-1&2\\2&1&-5\end{bmatrix},\qquad C=\
 
 **Determinant** along row 1: $1(-3)+2(3)+0(6)=3$. It isn't 0, so the inverse exists.
 
-$$\operatorname{adj}A=C^T=\begin{bmatrix}-3&2&2\\3&-1&-1\\6&-2&-5\end{bmatrix},\qquad A^{-1}=\frac13\begin{bmatrix}-3&2&2\\3&-1&-1\\6&-2&-5\end{bmatrix}$$
+$$\mathop{\mathrm{adj}}A=C^T=\begin{bmatrix}-3&2&2\\3&-1&-1\\6&-2&-5\end{bmatrix},\qquad A^{-1}=\frac13\begin{bmatrix}-3&2&2\\3&-1&-1\\6&-2&-5\end{bmatrix}$$
 
-**Check** row 2 of $A$ times column 2 of $\operatorname{adj}A$: $3(2)+1(-1)+1(-2)=3=\det A$ ✓
+**Check** row 2 of $A$ times column 2 of $\mathop{\mathrm{adj}}A$: $3(2)+1(-1)+1(-2)=3=\det A$ ✓
 
 ## Medium
 

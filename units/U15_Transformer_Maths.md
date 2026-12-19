@@ -55,7 +55,7 @@ Three learned matrices make queries, keys and values from the same input:
 
 $$Q=XW_Q,\qquad K=XW_K,\qquad V=XW_V$$
 
-$$\boxed{\operatorname{Attention}(Q,K,V)=\operatorname{softmax}\!\left(\frac{QK^T}{\sqrt{d_k}}\right)V}$$
+$$\boxed{\mathop{\mathrm{Attention}}(Q,K,V)=\mathop{\mathrm{softmax}}\!\left(\frac{QK^T}{\sqrt{d_k}}\right)V}$$
 
 Read it from the inside out:
 
@@ -80,7 +80,7 @@ In code, $W_Q$, $W_K$, $W_V$ and $W_O$ are four $d\times d$ matrices for all hea
 
 After the words have exchanged information, each is processed on its own, with the same small network:
 
-$$\operatorname{FFN}(\mathbf{x})=W_2\,\phi(W_1\mathbf{x}),\qquad d\to4d\to d$$
+$$\mathop{\mathrm{FFN}}(\mathbf{x})=W_2\,\phi(W_1\mathbf{x}),\qquad d\to4d\to d$$
 
 $\phi$ is a smooth relative of ReLU. That is **$8d^2$** weights, twice as many as in attention. Without $\phi$, the two matrices would collapse into one.
 
@@ -94,7 +94,7 @@ The lone $I$ is a direct route from the loss to every layer. Without it, the pro
 
 **Layer normalisation** rescales each word's vector separately:
 
-$$\operatorname{LN}(\mathbf{x})=\boldsymbol\gamma\odot\frac{\mathbf{x}-\mu}{\sigma}+\boldsymbol\beta,\qquad\mu,\sigma^2=\text{mean and variance of the }d\text{ entries}$$
+$$\mathop{\mathrm{LN}}(\mathbf{x})=\boldsymbol\gamma\odot\frac{\mathbf{x}-\mu}{\sigma}+\boldsymbol\beta,\qquad\mu,\sigma^2=\text{mean and variance of the }d\text{ entries}$$
 
 $\odot$ means entry by entry, and $\boldsymbol\gamma,\boldsymbol\beta$ are learned. Before $\boldsymbol\gamma$ and $\boldsymbol\beta$ act, the result always has length $\sqrt d$. So no vector can grow out of control. (Many newer models use *RMSNorm*, which skips the mean. Most also normalise *before* each block instead of after it.)
 
@@ -102,7 +102,7 @@ $\odot$ means entry by entry, and $\boldsymbol\gamma,\boldsymbol\beta$ are learn
 
 The final vector of a word is compared with every row of the embedding matrix: $\mathbf{z}=E\,\mathbf{h}$. The word whose embedding fits best gets the highest score. (Using the same $E$ at both ends is called *weight tying*.) Then softmax, and the loss $-\ln p_{\text{right}}$.
 
-Backwards, the gradient starts as $\mathbf{p}-\mathbf{y}$ and passes through every block by the rules of [Unit 8](U08_Gradients_Backprop.md). For one output of attention, $\mathbf{o}=\sum_iw_i\mathbf{v}_i$ with $\mathbf{w}=\operatorname{softmax}(\mathbf{s})$, there is a pretty result (problem 9):
+Backwards, the gradient starts as $\mathbf{p}-\mathbf{y}$ and passes through every block by the rules of [Unit 8](U08_Gradients_Backprop.md). For one output of attention, $\mathbf{o}=\sum_iw_i\mathbf{v}_i$ with $\mathbf{w}=\mathop{\mathrm{softmax}}(\mathbf{s})$, there is a pretty result (problem 9):
 
 $$\frac{\partial\mathbf{o}}{\partial s_j}=w_j\,(\mathbf{v}_j-\mathbf{o})$$
 
@@ -118,7 +118,7 @@ Raising the score of word $j$ pulls the output towards its value, and by more if
 
 One attention head, a residual, a normalisation, a prediction, a loss and a learning step. The text is "the cat sat", and the next word is "the" (… *the mat*). The vocabulary is just $\{$the, cat, sat$\}$, with $d=4$. To keep the numbers friendly, there is no feed-forward network, and positions are left out.
 
-$$E=X=\begin{bmatrix}1&0&1&0\\0&1&0&1\\1&1&0&0\end{bmatrix}\begin{matrix}\text{the}\\\text{cat}\\\text{sat}\end{matrix},\qquad W_Q=\operatorname{diag}(2,1,1,1),\qquad W_K=W_V=I$$
+$$E=X=\begin{bmatrix}1&0&1&0\\0&1&0&1\\1&1&0&0\end{bmatrix}\begin{matrix}\text{the}\\\text{cat}\\\text{sat}\end{matrix},\qquad W_Q=\mathop{\mathrm{diag}}(2,1,1,1),\qquad W_K=W_V=I$$
 
 **Step 1: the query of "sat".** $\mathbf{q}=(1,1,0,0)W_Q=(2,1,0,0)$. Keys and values are the rows of $X$.
 
@@ -237,7 +237,7 @@ That is the true size of the smallest GPT-2, down to the last weight. You can no
 | | |
 |---|---|
 | Queries, keys, values | $Q=XW_Q$, $\;K=XW_K$, $\;V=XW_V$ |
-| Attention | $\operatorname{softmax}\left(QK^T/\sqrt{d_k}\right)V$, along each row |
+| Attention | $\mathop{\mathrm{softmax}}\left(QK^T/\sqrt{d_k}\right)V$, along each row |
 | Mask | scores of later words $=-\infty$ before the softmax |
 | Heads | $d_k=d/h$; put side by side, then $\times W_O$ |
 | Feed-forward | $W_2\,\phi(W_1\mathbf{x})$, $\;d\to4d\to d$ |
@@ -267,7 +267,7 @@ Work on paper, then open the [solutions](U15_Transformer_Maths_Solutions.md).
 ### Challenge
 7. **Sharper attention.** In the worked example, multiply $W_Q$ by 10. Find the new weights of "sat". What happens to the gradient $\partial\mathbf{o}/\partial s_j$? Connect this to the factor $\tfrac1{\sqrt{d_k}}$.
 8. **Why residuals? (AI and physics)** Reduce each layer to one number: its derivative is $\epsilon=0.1$. (a) By what factor is the gradient multiplied through 10 layers, without and with residual connections? (b) What about $\epsilon=-0.1$? (c) Which law of growth from physics or finance does $(1+\epsilon)^N$ remind you of?
-9. Let $\mathbf{o}=\sum_iw_i\mathbf{v}_i$ with $\mathbf{w}=\operatorname{softmax}(\mathbf{s})$. Show that $\dfrac{\partial\mathbf{o}}{\partial s_j}=w_j(\mathbf{v}_j-\mathbf{o})$. When is this $\mathbf{0}$? Check it for the first score of the worked example.
+9. Let $\mathbf{o}=\sum_iw_i\mathbf{v}_i$ with $\mathbf{w}=\mathop{\mathrm{softmax}}(\mathbf{s})$. Show that $\dfrac{\partial\mathbf{o}}{\partial s_j}=w_j(\mathbf{v}_j-\mathbf{o})$. When is this $\mathbf{0}$? Check it for the first score of the worked example.
 10. **The price of long texts.** (a) By what factor does the attention table grow from 1000 to 100 000 tokens? (b) A model has 32 layers and $d=4096$, and stores $K$ and $V$ with 2 bytes per number. How large is the KV cache for 8192 tokens? (c) Some models let several heads share the same $K$ and $V$. With 32 heads for $Q$ but only 8 for $K$ and $V$, how large is it then?
 
 ## 9. Read more

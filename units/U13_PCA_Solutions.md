@@ -42,7 +42,7 @@ It approaches the direction $(1,1)$, the eigenvector for $\lambda_1=3$.
 ## Medium
 
 ### Problem 4
-**Start:** uncorrelated means that $S=\operatorname{diag}(9,4,2,1)$.
+**Start:** uncorrelated means that $S=\mathop{\mathrm{diag}}(9,4,2,1)$.
 
 **(a)** The eigenvectors of a diagonal matrix are $\mathbf{e}_1,\dots,\mathbf{e}_4$. So the components *are* the sensors, in the order of their variances.
 
@@ -58,12 +58,12 @@ It approaches the direction $(1,1)$, the eigenvector for $\lambda_1=3$.
 - class A: $(-10,1),(0,1),(10,1)$
 - class B: $(-10,-1),(0,-1),(10,-1)$
 
-The mean is $\mathbf{0}$ and $S=\operatorname{diag}\left(\tfrac{200}3,1\right)$. The first component is $(1,0)$. Both classes project onto $-10,0,10$, so no threshold can tell them apart. The *second* component separates them perfectly.
+The mean is $\mathbf{0}$ and $S=\mathop{\mathrm{diag}}\left(\tfrac{200}3,1\right)$. The first component is $(1,0)$. Both classes project onto $-10,0,10$, so no threshold can tell them apart. The *second* component separates them perfectly.
 
 PCA never sees the labels. High variance doesn't mean useful for classification.
 
 ### Problem 6
-**Start:** let $A=\operatorname{diag}(\alpha_1,\dots,\alpha_D)$. The new points are $A\mathbf{x}$.
+**Start:** let $A=\mathop{\mathrm{diag}}(\alpha_1,\dots,\alpha_D)$. The new points are $A\mathbf{x}$.
 
 $$S'=\tfrac1N\sum(A\mathbf{x}_n)(A\mathbf{x}_n)^T=ASA$$
 
@@ -86,7 +86,7 @@ It does work in special cases: when all the $|\alpha_i|$ are equal, because then
 
 **(b)** The distance of $\mathbf{x}$ from the axis along $\mathbf{b}$ is the leftover of the projection, so its square is $\|\mathbf{x}\|^2-(\mathbf{b}^T\mathbf{x})^2$. Add over the $N=4$ masses:
 
-$$I_{\mathbf{b}}=N\left(\operatorname{tr}S-\mathbf{b}^TS\mathbf{b}\right)$$
+$$I_{\mathbf{b}}=N\left(\mathop{\mathrm{tr}}S-\mathbf{b}^TS\mathbf{b}\right)$$
 
 - About $\mathbf{b}_1$: $4(5-4.5)=\mathbf2$ kg·m²
 - About $\mathbf{b}_2$: $4(5-0.5)=\mathbf{18}$ kg·m²

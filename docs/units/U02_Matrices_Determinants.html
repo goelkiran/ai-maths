@@ -10,7 +10,7 @@
 <p>For a square matrix, one number answers that: the <strong>determinant</strong>. If it is not zero, $A$ can be undone and $A^{-1}$ exists. If it is zero, information has been lost and nothing can bring it back.</p>
 <h2 id="2-the-idea-a-matrix-moves-space">2. The idea: a matrix moves space</h2>
 <p>Feed the unit square into a $2\times2$ matrix. The corner $(1,0)$ goes to the first column, and $(0,1)$ goes to the second. The square becomes a parallelogram.</p>
-<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 250" role="img" aria-label="A unit square, the same square stretched into a parallelogram of area 5, and the square flattened onto a line">
+<figure><svg xmlns="http://www.w3.org/2000/svg" width="720" height="250" viewBox="0 0 720 250" role="img" aria-label="A unit square, the same square stretched into a parallelogram of area 5, and the square flattened onto a line">
 
 <g class="ax"><path d="M30 210H200M50 230V40M270 210H460M290 230V40M530 210H710M550 230V40"/></g>
 <g class="l1"><path d="M50 210H85V175H50Z"/><path d="M290 210L395 175L430 105L325 140Z"/></g>
@@ -47,15 +47,15 @@
 <p><strong>Why adding a multiple changes nothing.</strong> Expand along the changed row. The result splits into $\det A$ plus $c$ times the determinant of a matrix with two equal rows, and that is 0. $\blacksquare$</p>
 <h3 id="3-5-what-the-determinant-tells-you">3.5 What the determinant tells you</h3>
 <p>For an $n\times n$ matrix these all say the same thing:</p>
-<ul><li>$\det A\neq0$</li><li>$A^{-1}$ exists</li><li>$\operatorname{rank}(A)=n$</li><li>$A\mathbf{x}=\mathbf{0}$ has only the solution $\mathbf{x}=\mathbf{0}$</li><li>$A\mathbf{x}=\mathbf{b}$ has exactly one solution for every $\mathbf{b}$</li></ul>
+<ul><li>$\det A\neq0$</li><li>$A^{-1}$ exists</li><li>$\mathop{\mathrm{rank}}(A)=n$</li><li>$A\mathbf{x}=\mathbf{0}$ has only the solution $\mathbf{x}=\mathbf{0}$</li><li>$A\mathbf{x}=\mathbf{b}$ has exactly one solution for every $\mathbf{b}$</li></ul>
 <p><strong>Why.</strong> Elimination takes $A$ to $U$ and never turns a non-zero determinant into zero. $\det U$ is the product of the diagonal, so it is non-zero exactly when there are $n$ pivots. The rest is Unit 1. $\blacksquare$</p>
 <p>Useful rules:</p>
 <div>$$\det(AB)=\det A\,\det B,\quad \det A^T=\det A,\quad \det A^{-1}=\frac1{\det A},\quad \det(cA)=c^{n}\det A$$</div>
 <p>The last one has $c^n$ because <strong>every one of the $n$ rows</strong> is multiplied by $c$. There is no rule for $\det(A+B)$.</p>
 <h3 id="3-6-the-inverse-by-the-adjoint">3.6 The inverse by the adjoint</h3>
-<p>Put every cofactor in place and transpose. That is the <strong>adjoint</strong>, $\operatorname{adj}A=C^T$, and</p>
-<div>$$A\,\operatorname{adj}A=(\det A)\,I\quad\Longrightarrow\quad A^{-1}=\frac{\operatorname{adj}A}{\det A},\quad\text{only if }\det A\neq0.$$</div>
-<p><strong>Why it works.</strong> The $(i,i)$ entry of $A\operatorname{adj}A$ is row $i$ times its own cofactors, which is $\det A$. The $(i,j)$ entry with $i\ne j$ is row $i$ times the cofactors of row $j$. That is the determinant of a matrix whose rows $i$ and $j$ are equal, so it is 0. $\blacksquare$</p>
+<p>Put every cofactor in place and transpose. That is the <strong>adjoint</strong>, $\mathop{\mathrm{adj}}A=C^T$, and</p>
+<div>$$A\,\mathop{\mathrm{adj}}A=(\det A)\,I\quad\Longrightarrow\quad A^{-1}=\frac{\mathop{\mathrm{adj}}A}{\det A},\quad\text{only if }\det A\neq0.$$</div>
+<p><strong>Why it works.</strong> The $(i,i)$ entry of $A\mathop{\mathrm{adj}}A$ is row $i$ times its own cofactors, which is $\det A$. The $(i,j)$ entry with $i\ne j$ is row $i$ times the cofactors of row $j$. That is the determinant of a matrix whose rows $i$ and $j$ are equal, so it is 0. $\blacksquare$</p>
 <p>For $2\times2$: swap the diagonal, change the sign of the other two, divide by the determinant.</p>
 <div>$$\begin{bmatrix}a&amp;b\\c&amp;d\end{bmatrix}^{-1}=\frac1{ad-bc}\begin{bmatrix}d&amp;-b\\-c&amp;a\end{bmatrix}$$</div>
 <p>For $3\times3$ the adjoint and $[A\mid I]$ (Unit 1) take similar effort. From $4\times4$ up, use $[A\mid I]$.</p>
@@ -79,7 +79,7 @@
 <div>$$C=\begin{bmatrix}-2&amp;3&amp;1\\-2&amp;-2&amp;2\\2&amp;-1&amp;-1\end{bmatrix}$$</div>
 <p>For example, $C_{12}=-(1\cdot5-2\cdot4)=3$.</p>
 <p><strong>Step 4: transpose, then divide by 2.</strong></p>
-<div>$$\operatorname{adj}A=\begin{bmatrix}-2&amp;-2&amp;2\\3&amp;-2&amp;-1\\1&amp;2&amp;-1\end{bmatrix},\qquad A^{-1}=\begin{bmatrix}-1&amp;-1&amp;1\\1.5&amp;-1&amp;-0.5\\0.5&amp;1&amp;-0.5\end{bmatrix}$$</div>
+<div>$$\mathop{\mathrm{adj}}A=\begin{bmatrix}-2&amp;-2&amp;2\\3&amp;-2&amp;-1\\1&amp;2&amp;-1\end{bmatrix},\qquad A^{-1}=\begin{bmatrix}-1&amp;-1&amp;1\\1.5&amp;-1&amp;-0.5\\0.5&amp;1&amp;-0.5\end{bmatrix}$$</div>
 <p><strong>Always check</strong> one row of $AA^{-1}$. Row 1 times column 1: $2(-1)+1(1.5)+3(0.5)=1$ ✓</p>
 <h3 id="the-same-thing-in-numpy">The same thing in NumPy</h3>
 <pre><code>import numpy as np
@@ -97,7 +97,7 @@ print((r.T @ r).shape, (r @ r.T).shape)        # (1, 1) (3, 3)</code></pre>
 <div>$$R(\theta)=\begin{bmatrix}\cos\theta&amp;-\sin\theta\\\sin\theta&amp;\cos\theta\end{bmatrix},\qquad\det R=\cos^2\theta+\sin^2\theta=1$$</div>
 <p>The determinant is 1 because a rotation changes no areas. A mirror, $\begin{bmatrix}1&amp;0\\0&amp;-1\end{bmatrix}$, has determinant $-1$: the area stays the same, but left and right are exchanged.</p>
 <p><strong>The order matters.</strong> Rotate the point $(1,0)$ by 90° and then mirror it: $(1,0)\to(0,1)\to(0,-1)$. Mirror first and then rotate: $(1,0)\to(1,0)\to(0,1)$. So $AB\neq BA$ isn't a technicality. A robot arm that applies its joint rotations in the wrong order reaches the wrong place.</p>
-<p><strong>Stretching a solid.</strong> Heat a block so that it grows by 1%, 2% and 3% along its three axes. The volume is multiplied by $\det\operatorname{diag}(1.01,1.02,1.03)\approx1.061$. The determinant <em>is</em> the volume factor.</p>
+<p><strong>Stretching a solid.</strong> Heat a block so that it grows by 1%, 2% and 3% along its three axes. The volume is multiplied by $\det\mathop{\mathrm{diag}}(1.01,1.02,1.03)\approx1.061$. The determinant <em>is</em> the volume factor.</p>
 <h3 id="ai-ml-shapes-inside-a-network">AI/ML: shapes inside a network</h3>
 <p>A layer turns a batch of inputs into outputs: $Y=XW$. With 32 examples, 768 inputs and 3072 outputs:</p>
 <div>$$\underbrace{Y}_{32\times3072}=\underbrace{X}_{32\times768}\;\underbrace{W}_{768\times3072}$$</div>
@@ -110,8 +110,8 @@ print((r.T @ r).shape, (r @ r.T).shape)        # (1, 1) (3, 3)</code></pre>
 <h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2>
 <ol><li><strong>Reading an outer product as a number.</strong> $\mathbf{r}\mathbf{r}^T$ is a $k\times k$ matrix. $\mathbf{r}^T\mathbf{r}$ is a number. Write the shapes underneath and you will never mix them up (problem 9).</li><li><strong>Dividing by a determinant without a condition.</strong> Whenever you do it, write "if $\det\neq0$" next to it.</li><li><strong>Output shapes that don't fit.</strong> If $A$ is $m\times n$, then $A\mathbf{x}$ is in $\mathbb{R}^m$, not $\mathbb{R}^n$.</li><li>Writing $\det(2A)=2\det A$. For $3\times3$ it is $8\det A$.</li><li>Forgetting to transpose the cofactors, or forgetting the chessboard signs.</li><li>Scaling a row during elimination and not correcting the determinant.</li><li>Cancelling: $AB=AC$ does <strong>not</strong> give $B=C$ unless $A$ is invertible.</li></ol>
 <h2 id="7-formula-card">7. Formula card</h2>
-<div class="scroll"><table><thead class="empty"><tr><th></th><th></th></tr></thead><tbody><tr><td>Shapes</td><td>$(m\times p)(p\times n)=m\times n$</td></tr><tr><td>Reverse the order</td><td>$(AB)^T=B^TA^T$, $\;(AB)^{-1}=B^{-1}A^{-1}$</td></tr><tr><td>Cofactor</td><td>$C_{ij}=(-1)^{i+j}M_{ij}$</td></tr><tr><td>Fast determinant</td><td>$(-1)^{\text{swaps}}\times$ product of pivots (no row scaling)</td></tr><tr><td>Row moves</td><td>swap: $\times(-1)$; scale by $k$: $\times k$; add multiple: no change</td></tr><tr><td>Rules</td><td>$\det(AB)=\det A\det B$, $\;\det A^T=\det A$, $\;\det(cA)=c^n\det A$</td></tr><tr><td>Inverse</td><td>$\operatorname{adj}A/\det A$, with $\operatorname{adj}A=C^T$</td></tr><tr><td>Invertible when</td><td>$\det\ne0$, same as $n$ pivots, same as $A\mathbf{x}=\mathbf{0}$ only for $\mathbf{x}=\mathbf{0}$</td></tr><tr><td>$LU$</td><td>$U$ from elimination; multipliers go in $L$</td></tr></tbody></table></div>
-<p><strong>Blank-page test.</strong> Without looking, write: the three row-move effects; why two equal rows give 0; why $A\operatorname{adj}A=(\det A)I$; the five statements that mean "invertible".</p>
+<div class="scroll"><table><thead class="empty"><tr><th></th><th></th></tr></thead><tbody><tr><td>Shapes</td><td>$(m\times p)(p\times n)=m\times n$</td></tr><tr><td>Reverse the order</td><td>$(AB)^T=B^TA^T$, $\;(AB)^{-1}=B^{-1}A^{-1}$</td></tr><tr><td>Cofactor</td><td>$C_{ij}=(-1)^{i+j}M_{ij}$</td></tr><tr><td>Fast determinant</td><td>$(-1)^{\text{swaps}}\times$ product of pivots (no row scaling)</td></tr><tr><td>Row moves</td><td>swap: $\times(-1)$; scale by $k$: $\times k$; add multiple: no change</td></tr><tr><td>Rules</td><td>$\det(AB)=\det A\det B$, $\;\det A^T=\det A$, $\;\det(cA)=c^n\det A$</td></tr><tr><td>Inverse</td><td>$\mathop{\mathrm{adj}}A/\det A$, with $\mathop{\mathrm{adj}}A=C^T$</td></tr><tr><td>Invertible when</td><td>$\det\ne0$, same as $n$ pivots, same as $A\mathbf{x}=\mathbf{0}$ only for $\mathbf{x}=\mathbf{0}$</td></tr><tr><td>$LU$</td><td>$U$ from elimination; multipliers go in $L$</td></tr></tbody></table></div>
+<p><strong>Blank-page test.</strong> Without looking, write: the three row-move effects; why two equal rows give 0; why $A\mathop{\mathrm{adj}}A=(\det A)I$; the five statements that mean "invertible".</p>
 <h2 id="8-practice">8. Practice</h2>
 <p>Work on paper, then open the <a href="U02_Matrices_Determinants_Solutions.html">solutions</a>.</p>
 <h3 id="easy">Easy</h3>

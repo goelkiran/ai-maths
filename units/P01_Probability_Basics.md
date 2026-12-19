@@ -83,27 +83,27 @@ The second rule holds always, even when $X$ and $Y$ depend on each other.
 
 ### 3.6 Variance
 
-$$\operatorname{Var}(X)=E[(X-\mu)^2],\qquad\text{standard deviation }\sigma=\sqrt{\operatorname{Var}(X)}$$
+$$\mathop{\mathrm{Var}}(X)=E[(X-\mu)^2],\qquad\text{standard deviation }\sigma=\sqrt{\mathop{\mathrm{Var}}(X)}$$
 
 **The quick formula.** Expand the square and use linearity:
 
-$$E[X^2-2\mu X+\mu^2]=E[X^2]-2\mu\cdot\mu+\mu^2\quad\Longrightarrow\quad\boxed{\operatorname{Var}(X)=E[X^2]-\mu^2}\qquad\blacksquare$$
+$$E[X^2-2\mu X+\mu^2]=E[X^2]-2\mu\cdot\mu+\mu^2\quad\Longrightarrow\quad\boxed{\mathop{\mathrm{Var}}(X)=E[X^2]-\mu^2}\qquad\blacksquare$$
 
-**Shifting and scaling:** $\operatorname{Var}(aX+b)=a^2\operatorname{Var}(X)$. A shift moves everything and changes no spread. A scale is squared.
+**Shifting and scaling:** $\mathop{\mathrm{Var}}(aX+b)=a^2\mathop{\mathrm{Var}}(X)$. A shift moves everything and changes no spread. A scale is squared.
 
 ### 3.7 Covariance
 
-$$\operatorname{Cov}(X,Y)=E[(X-\mu_X)(Y-\mu_Y)]=E[XY]-\mu_X\mu_Y$$
+$$\mathop{\mathrm{Cov}}(X,Y)=E[(X-\mu_X)(Y-\mu_Y)]=E[XY]-\mu_X\mu_Y$$
 
 Positive: they tend to rise together. Negative: one rises as the other falls. Dividing by both standard deviations gives the **correlation** $\rho$, which always lies between $-1$ and $1$.
 
-$$\operatorname{Var}(X+Y)=\operatorname{Var}(X)+\operatorname{Var}(Y)+2\operatorname{Cov}(X,Y)$$
+$$\mathop{\mathrm{Var}}(X+Y)=\mathop{\mathrm{Var}}(X)+\mathop{\mathrm{Var}}(Y)+2\mathop{\mathrm{Cov}}(X,Y)$$
 
 **Independent** means $P(X\in A,\,Y\in B)=P(X\in A)P(Y\in B)$ for all choices of $A$ and $B$. Independent variables have covariance 0. **The reverse is false** (problem 7): covariance only sees straight-line relationships.
 
 **The covariance matrix** of a random vector $\mathbf{x}$ collects all the pairs: $\Sigma=E[(\mathbf{x}-\boldsymbol\mu)(\mathbf{x}-\boldsymbol\mu)^T]$. The diagonal holds the variances. For any fixed vector $\mathbf{b}$,
 
-$$\boxed{\operatorname{Var}(\mathbf{b}^T\mathbf{x})=\mathbf{b}^T\Sigma\mathbf{b}}$$
+$$\boxed{\mathop{\mathrm{Var}}(\mathbf{b}^T\mathbf{x})=\mathbf{b}^T\Sigma\mathbf{b}}$$
 
 This is the formula that PCA maximises. Because a variance can't be negative, it also proves that every covariance matrix is positive semidefinite.
 
@@ -111,7 +111,7 @@ This is the formula that PCA maximises. Because a variance can't be negative, it
 
 With $n$ observations, each gets weight $\tfrac1n$:
 
-$$\bar x=\tfrac1n\sum x_i,\qquad\sigma^2=\tfrac1n\sum x_i^2-\bar x^2,\qquad\operatorname{cov}=\tfrac1n\sum(x_i-\bar x)(y_i-\bar y)$$
+$$\bar x=\tfrac1n\sum x_i,\qquad\sigma^2=\tfrac1n\sum x_i^2-\bar x^2,\qquad\mathop{\mathrm{cov}}=\tfrac1n\sum(x_i-\bar x)(y_i-\bar y)$$
 
 Many tools divide by $n-1$ instead. That corrects the estimate when the data is a sample from a larger population. These units use $n$. Say which one you use, and check your software: `np.var` divides by $n$, while `np.cov` and pandas divide by $n-1$.
 
@@ -141,7 +141,7 @@ $$E[X]=\tfrac29\int_0^3x^2\,dx=\tfrac29\left[\tfrac{x^3}3\right]_0^3=\tfrac29\cd
 
 $$E[X^2]=\tfrac29\int_0^3x^3\,dx=\tfrac29\left[\tfrac{x^4}4\right]_0^3=\tfrac29\cdot20.25=4.5$$
 
-**Step 4: variance.** $\operatorname{Var}(X)=4.5-2^2=\mathbf{0.5}$, so $\sigma\approx0.71$ cm.
+**Step 4: variance.** $\mathop{\mathrm{Var}}(X)=4.5-2^2=\mathbf{0.5}$, so $\sigma\approx0.71$ cm.
 
 **Step 5: meaning.** On average a particle lands 2 cm from the centre, and a typical one is about 0.7 cm nearer or further. The mean is above the middle of the range (1.5), because there is more room near the rim.
 
@@ -171,7 +171,7 @@ print("simulated", sample.mean().round(2), sample.var().round(2))
 
 ### Physics: how fast is the air around you?
 
-The speed of a gas molecule along one axis is random. It follows a Gaussian with mean 0 and variance $\sigma^2=kT/m$, where $k$ is Boltzmann's constant, $T$ the temperature and $m$ the mass. The *average velocity* is 0, because the air in the room isn't going anywhere. But the molecules aren't still. Use $E[v^2]=\operatorname{Var}+\text{mean}^2$ for all three axes:
+The speed of a gas molecule along one axis is random. It follows a Gaussian with mean 0 and variance $\sigma^2=kT/m$, where $k$ is Boltzmann's constant, $T$ the temperature and $m$ the mass. The *average velocity* is 0, because the air in the room isn't going anywhere. But the molecules aren't still. Use $E[v^2]=\mathop{\mathrm{Var}}+\text{mean}^2$ for all three axes:
 
 $$E[v_x^2+v_y^2+v_z^2]=3\,\frac{kT}m\qquad\Longrightarrow\qquad\tfrac12m\,E[v^2]=\tfrac32kT$$
 
@@ -183,9 +183,9 @@ $$E[v_x^2+v_y^2+v_z^2]=3\,\frac{kT}m\qquad\Longrightarrow\qquad\tfrac12m\,E[v^2]
 
 A transformer scores how well a query $\mathbf{q}$ matches a key $\mathbf{k}$ with a dot product of length $d_k$. Suppose that all their entries are independent with mean 0 and variance 1. Each product $q_ik_i$ then has mean 0 and variance $E[q_i^2]E[k_i^2]=1$. Variances of independent terms add up:
 
-$$\operatorname{Var}(\mathbf{q}^T\mathbf{k})=d_k$$
+$$\mathop{\mathrm{Var}}(\mathbf{q}^T\mathbf{k})=d_k$$
 
-For $d_k=64$ the scores have a standard deviation of 8. Scores that far apart make the softmax put nearly all its weight on one word, and its gradient almost vanishes. Divide by $\sqrt{d_k}=8$, and by the rule $\operatorname{Var}(aX)=a^2\operatorname{Var}(X)$ the variance is 1 again, for *every* size of model. One line of probability explains one of the best-known formulas in AI.
+For $d_k=64$ the scores have a standard deviation of 8. Scores that far apart make the softmax put nearly all its weight on one word, and its gradient almost vanishes. Divide by $\sqrt{d_k}=8$, and by the rule $\mathop{\mathrm{Var}}(aX)=a^2\mathop{\mathrm{Var}}(X)$ the variance is 1 again, for *every* size of model. One line of probability explains one of the best-known formulas in AI.
 
 ### AI/ML: dropout
 
@@ -205,8 +205,8 @@ During training, dropout keeps each activation with probability $p$ and divides 
 2. Treating a density value as a probability.
 3. Confusing $E[X^2]$ with $(E[X])^2$. The difference between them *is* the variance.
 4. A **negative variance**: you subtracted in the wrong order, or made an arithmetic slip.
-5. Writing $\operatorname{Var}(aX)=a\operatorname{Var}(X)$. It is $a^2$.
-6. Adding variances when the variables are related. You need the $2\operatorname{Cov}$ term.
+5. Writing $\mathop{\mathrm{Var}}(aX)=a\mathop{\mathrm{Var}}(X)$. It is $a^2$.
+6. Adding variances when the variables are related. You need the $2\mathop{\mathrm{Cov}}$ term.
 7. Concluding "independent" from covariance 0.
 8. Giving the variance as a spread in the original units. Its unit is *squared* (cm²). Use $\sigma$ to describe the spread.
 9. Mixing up $P(A\mid B)$ and $P(B\mid A)$. "Most positive tests come from sick people" and "most sick people test positive" are different claims.
@@ -219,12 +219,12 @@ During training, dropout keeps each activation with probability $p$ and divides 
 | Bayes | $P(A\mid B)=P(B\mid A)P(A)/P(B)$ |
 | Integral | $\int_a^bf=F(b)-F(a)$ with $F'=f$; $\;\int x^n=\tfrac{x^{n+1}}{n+1}$ |
 | Mean | $\sum xp(x)$ or $\int xf(x)dx$; $\;E[aX+b]=aE[X]+b$ |
-| Variance | $E[X^2]-\mu^2$; $\;\operatorname{Var}(aX+b)=a^2\operatorname{Var}(X)$ |
+| Variance | $E[X^2]-\mu^2$; $\;\mathop{\mathrm{Var}}(aX+b)=a^2\mathop{\mathrm{Var}}(X)$ |
 | Covariance | $E[XY]-\mu_X\mu_Y$ |
-| Sum | $\operatorname{Var}(X+Y)=\operatorname{Var}X+\operatorname{Var}Y+2\operatorname{Cov}$ |
-| Vector | $\operatorname{Var}(\mathbf{b}^T\mathbf{x})=\mathbf{b}^T\Sigma\mathbf{b}$ |
+| Sum | $\mathop{\mathrm{Var}}(X+Y)=\mathop{\mathrm{Var}}X+\mathop{\mathrm{Var}}Y+2\mathop{\mathrm{Cov}}$ |
+| Vector | $\mathop{\mathrm{Var}}(\mathbf{b}^T\mathbf{x})=\mathbf{b}^T\Sigma\mathbf{b}$ |
 
-**Blank-page test.** Without looking, write: the conditions for a pmf and a pdf; why an integral reverses a derivative; the proof that $\operatorname{Var}(X)=E[X^2]-\mu^2$; what happens to mean and variance under $aX+b$; an example with covariance 0 but not independent; Bayes' rule.
+**Blank-page test.** Without looking, write: the conditions for a pmf and a pdf; why an integral reverses a derivative; the proof that $\mathop{\mathrm{Var}}(X)=E[X^2]-\mu^2$; what happens to mean and variance under $aX+b$; an example with covariance 0 but not independent; Bayes' rule.
 
 ## 8. Practice
 
@@ -246,12 +246,12 @@ Work on paper, then open the [solutions](P01_Probability_Basics_Solutions.md).
 4. In problem 1, every call takes 5 seconds plus 2 seconds for each repeat. Find the mean, the variance and the standard deviation of the total time.
 5. $f(x)=c\,x(2-x)$ on $[0,2]$ and 0 elsewhere. Find $c$, the mean, the variance and $P(X\le\tfrac12)$.
 6. For the data $(1,2),(3,3),(4,7),(8,8)$, find the covariance matrix (divide by $n$) and the correlation.
-7. $X$ is $-1$, $0$ or $1$, each with probability $\tfrac13$, and $Y=X^2$. Find $\operatorname{Cov}(X,Y)$. Are they independent?
+7. $X$ is $-1$, $0$ or $1$, each with probability $\tfrac13$, and $Y=X^2$. Find $\mathop{\mathrm{Cov}}(X,Y)$. Are they independent?
 
 ### Challenge
 8. **Combining sensors (physics).** Two independent sensors measure the same distance without bias. Their variances are 4 and 1. You combine them as $Z=wX_1+(1-w)X_2$. Which $w$ gives the smallest variance, and what is it?
 9. **A robot and a door (AI).** A robot believes that a door is open with probability 0.5. Its sensor says "open" with probability 0.6 if the door is open and 0.3 if it is closed. It says "open". What should the robot believe now? It senses again, independently, and gets "open" again. And now?
-10. $\varepsilon$ has mean 0 and variance 1, and $X=\mu+\sigma\varepsilon$. (a) Find the mean and variance of $X$. (b) Find $E[X^2]$. (c) Prove that $\operatorname{Var}(\mathbf{b}^T\mathbf{x})=\mathbf{b}^T\Sigma\mathbf{b}$ for a random vector $\mathbf{x}$ with covariance matrix $\Sigma$.
+10. $\varepsilon$ has mean 0 and variance 1, and $X=\mu+\sigma\varepsilon$. (a) Find the mean and variance of $X$. (b) Find $E[X^2]$. (c) Prove that $\mathop{\mathrm{Var}}(\mathbf{b}^T\mathbf{x})=\mathbf{b}^T\Sigma\mathbf{b}$ for a random vector $\mathbf{x}$ with covariance matrix $\Sigma$.
 
 ## 9. Read more
 

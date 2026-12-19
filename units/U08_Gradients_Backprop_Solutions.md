@@ -85,7 +85,7 @@ If $i\neq j$: $\dfrac{0\cdot S-e^{z_i}e^{z_j}}{S^2}=-p_ip_j$.
 
 Both are $p_i(\delta_{ij}-p_j)$. $\blacksquare$
 
-**(b)** $J=\operatorname{diag}(\mathbf{p})-\mathbf{p}\mathbf{p}^T$. Row $i$ adds up to $p_i-p_i\sum_jp_j=p_i-p_i=0$. Reason: adding the same number to all scores changes no probability.
+**(b)** $J=\mathop{\mathrm{diag}}(\mathbf{p})-\mathbf{p}\mathbf{p}^T$. Row $i$ adds up to $p_i-p_i\sum_jp_j=p_i-p_i=0$. Reason: adding the same number to all scores changes no probability.
 
 **(c)** $\dfrac{\partial L}{\partial z_j}=-\dfrac1{p_c}\cdot p_c(\delta_{cj}-p_j)=p_j-\delta_{cj}$. $\blacksquare$
 

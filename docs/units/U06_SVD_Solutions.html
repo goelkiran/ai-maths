@@ -60,7 +60,7 @@
 <p><strong>Start:</strong> subtract the two rows: $0.001x_2=b_2-b_1$.</p>
 <p><strong>(a)</strong> For $(2,2)$: $x_2=0$, $x_1=2$. For $(2,2.001)$: $x_2=1$, $x_1=1$.</p>
 <p><strong>(b)</strong> The right-hand side changed by 0.001 in one entry. The answer jumped from $(2,0)$ to $(1,1)$. That is a completely different solution.</p>
-<p><strong>(c)</strong> $\operatorname{tr}(A^TA)=\sigma_1^2+\sigma_2^2=1+1+1+1.002\approx4$, so $\sigma_1\approx2$. And $\sigma_1\sigma_2=|\det A|=0.001$, so $\sigma_2\approx0.0005$. The condition number is $\sigma_1/\sigma_2\approx\mathbf{4000}$.</p>
+<p><strong>(c)</strong> $\mathop{\mathrm{tr}}(A^TA)=\sigma_1^2+\sigma_2^2=1+1+1+1.002\approx4$, so $\sigma_1\approx2$. And $\sigma_1\sigma_2=|\det A|=0.001$, so $\sigma_2\approx0.0005$. The condition number is $\sigma_1/\sigma_2\approx\mathbf{4000}$.</p>
 <p>$A$ almost flattens the plane onto a line. Undoing that means multiplying by $1/\sigma_2=2000$ in one direction, and any error in the data is multiplied too. Two nearly identical features in a regression do exactly this to the weights. Ridge regression (<a href="U04_Norms_Orthogonality.html">Unit 4</a>, problem 8) is the usual cure.</p>
 <nav class="pager"><a href="U06_SVD.html">Back to the unit</a></nav>
 </main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>

@@ -23,7 +23,7 @@
 <p>So weight 2 gets about 7.5 times as far, because its steps agree, not because they are larger.</p>
 <h2 id="medium">Medium</h2>
 <h3 id="problem-4">Problem 4</h3>
-<p><strong>Start:</strong> Adam's first step is $\alpha\cdot\operatorname{sign}(g)$.</p>
+<p><strong>Start:</strong> Adam's first step is $\alpha\cdot\mathop{\mathrm{sign}}(g)$.</p>
 <div class="scroll"><table><thead><tr><th></th><th>$g=1000$</th><th>$g=0.001$</th></tr></thead><tbody><tr><td>Gradient descent</td><td>10</td><td>0.00001</td></tr><tr><td>Adam</td><td>0.01</td><td>0.01</td></tr></tbody></table></div>
 <p><strong>Adam's advantage:</strong> neither weight explodes and neither stands still, so one learning rate suits layers with very different gradients.</p>
 <p><strong>Gradient descent's advantage:</strong> near a minimum the gradients fade, and so do its steps. Adam keeps taking steps of about $\alpha$ as long as the gradients agree in sign, even when they are tiny. So Adam needs a learning rate that decays.</p>

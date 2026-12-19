@@ -86,7 +86,7 @@ Vectors are **orthogonal** when $\langle\mathbf{x},\mathbf{y}\rangle=0$. **This 
 
 The shadow of $\mathbf{u}$ on $\mathbf{v}$ is $\alpha\mathbf{v}$, with $\alpha$ chosen so that the leftover is perpendicular to $\mathbf{v}$:
 
-$$(\mathbf{u}-\alpha\mathbf{v})^T\mathbf{v}=0\quad\Longrightarrow\quad\operatorname{proj}_{\mathbf{v}}\mathbf{u}=\frac{\mathbf{u}^T\mathbf{v}}{\mathbf{v}^T\mathbf{v}}\,\mathbf{v}$$
+$$(\mathbf{u}-\alpha\mathbf{v})^T\mathbf{v}=0\quad\Longrightarrow\quad\mathop{\mathrm{proj}}_{\mathbf{v}}\mathbf{u}=\frac{\mathbf{u}^T\mathbf{v}}{\mathbf{v}^T\mathbf{v}}\,\mathbf{v}$$
 
 **Onto a whole subspace.** Put a basis in the columns of $A$. The projection of $\mathbf{b}$ is $A\mathbf{c}$, and the leftover must be perpendicular to every column: $A^T(\mathbf{b}-A\mathbf{c})=\mathbf{0}$. This gives the **normal equations**
 
@@ -244,7 +244,7 @@ Work on paper, then open the [solutions](U04_Norms_Orthogonality_Solutions.md).
 ### Medium
 4. Which of these are norms on $\mathbb{R}^2$? For each one that isn't, name a rule that fails. (a) $\max(|x_1|,|x_2|)$ (b) $|x_1|$ (c) $x_1^2+x_2^2$ (d) the number of non-zero entries
 5. Let $\langle\mathbf{x},\mathbf{y}\rangle=x_1y_1+x_1y_2+x_2y_1+3x_2y_2$. Is it an inner product on $\mathbb{R}^2$? If so, are $(1,0)$ and $(0,1)$ orthogonal under it?
-6. Find the point of $\operatorname{span}\{(1,1,0),(1,0,1)\}$ closest to $\mathbf{b}=(1,2,3)$, and how far away it is.
+6. Find the point of $\mathop{\mathrm{span}}\{(1,1,0),(1,0,1)\}$ closest to $\mathbf{b}=(1,2,3)$, and how far away it is.
 
 ### Challenge
 7. **A mirror (physics).** Light with direction $\mathbf{d}$ hits a mirror whose normal is the unit vector $\mathbf{n}$. It leaves in the direction $R\mathbf{d}$ with $R=I-2\mathbf{n}\mathbf{n}^T$. (a) Show that $R$ is symmetric and orthogonal. (b) Find $R^2$ and say what it means. (c) Reflect $\mathbf{d}=(1,-2,2)$ in a mirror with normal $(0,0,1)$. (d) What goes wrong if $\mathbf{n}$ doesn't have length 1?

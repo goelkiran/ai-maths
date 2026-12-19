@@ -8,7 +8,7 @@
 
 Applying the same matrix again and again is common: a Markov chain stepping forward, a recurrent network, the power method. Working out $A^{100}$ by multiplying is hopeless by hand and tells you nothing.
 
-But a **diagonal** matrix is easy: $\operatorname{diag}(2,3)^{100}=\operatorname{diag}(2^{100},3^{100})$. So the question is: *can I look at $A$ from a direction in which it acts like a diagonal matrix?* Those directions are the eigenvectors.
+But a **diagonal** matrix is easy: $\mathop{\mathrm{diag}}(2,3)^{100}=\mathop{\mathrm{diag}}(2^{100},3^{100})$. So the question is: *can I look at $A$ from a direction in which it acts like a diagonal matrix?* Those directions are the eigenvectors.
 
 ## 2. The idea: directions that don't turn
 
@@ -39,7 +39,7 @@ Rewrite it as $(A-\lambda I)\mathbf{x}=\mathbf{0}$. This has a non-zero solution
 
 For $2\times2$ you can write the equation straight down:
 
-$$\lambda^2-(\operatorname{tr}A)\,\lambda+\det A=0$$
+$$\lambda^2-(\mathop{\mathrm{tr}}A)\,\lambda+\det A=0$$
 
 Don't stop after step 1. The characteristic equation is only a tool.
 
@@ -47,7 +47,7 @@ Don't stop after step 1. The characteristic equation is only a tool.
 
 The **trace** is the sum of the diagonal entries.
 
-$$\boxed{\;\lambda_1+\dots+\lambda_n=\operatorname{tr}A\qquad\qquad\lambda_1\lambda_2\cdots\lambda_n=\det A\;}$$
+$$\boxed{\;\lambda_1+\dots+\lambda_n=\mathop{\mathrm{tr}}A\qquad\qquad\lambda_1\lambda_2\cdots\lambda_n=\det A\;}$$
 
 **Why.** Write $p(\lambda)=\det(A-\lambda I)=(\lambda_1-\lambda)\cdots(\lambda_n-\lambda)$. Put $\lambda=0$: $\det A=\lambda_1\cdots\lambda_n$. For the trace, compare the $\lambda^{n-1}$ terms. On the right the coefficient is $(-1)^{n-1}\sum\lambda_i$. On the left, only the product of the diagonal, $(a_{11}-\lambda)\cdots(a_{nn}-\lambda)$, reaches that power, which gives $(-1)^{n-1}\sum a_{ii}$. $\blacksquare$
 
@@ -66,7 +66,7 @@ If $A\mathbf{x}=\lambda\mathbf{x}$, then with the **same** $\mathbf{x}$:
 
 Combine the first row with 3.3:
 
-$$\operatorname{tr}(A^k)=\sum\lambda_i^k,\qquad\det(A^k)=(\det A)^k$$
+$$\mathop{\mathrm{tr}}(A^k)=\sum\lambda_i^k,\qquad\det(A^k)=(\det A)^k$$
 
 $A^T$ has the same eigenvalues as $A$, because $\det(A^T-\lambda I)=\det(A-\lambda I)$, but usually different eigenvectors. **Similar** matrices $A$ and $P^{-1}AP$ also share their eigenvalues.
 
@@ -130,7 +130,7 @@ If a square root of a negative number or zero appears, $A$ was not positive defi
 
 For $A=\begin{bmatrix}1&4\\2&3\end{bmatrix}$ find the eigenvalues, the eigenvectors, the diagonalisation and a formula for $A^k$.
 
-**Step 1.** $\operatorname{tr}A=4$ and $\det A=3-8=-5$, so
+**Step 1.** $\mathop{\mathrm{tr}}A=4$ and $\det A=3-8=-5$, so
 
 $$\lambda^2-4\lambda-5=(\lambda-5)(\lambda+1)=0\quad\Longrightarrow\quad\lambda=5,\;-1$$
 
@@ -220,7 +220,7 @@ A tiny difference in $\lambda$ decides between a gradient that explodes and one 
 
 ## 6. Mistakes to avoid
 
-1. **Inventing a rule for the trace of a power.** $\operatorname{tr}(A^k)$ is the **sum** $\sum\lambda_i^k$. It isn't $\operatorname{tr}(A)$ times something.
+1. **Inventing a rule for the trace of a power.** $\mathop{\mathrm{tr}}(A^k)$ is the **sum** $\sum\lambda_i^k$. It isn't $\mathop{\mathrm{tr}}(A)$ times something.
 2. **Stopping at the characteristic equation.** Solve it. For $3\times3$, try small whole numbers that divide the determinant.
 3. **An eigenvector of the wrong size.** For a $k\times k$ matrix it has $k$ entries.
 4. Giving $\mathbf{0}$ as an eigenvector. If you only find $\mathbf{0}$, your $\lambda$ is wrong.
@@ -234,10 +234,10 @@ A tiny difference in $\lambda$ decides between a gradient that explodes and one 
 | | |
 |---|---|
 | Definition | $A\mathbf{x}=\lambda\mathbf{x}$, $\mathbf{x}\neq\mathbf{0}$ |
-| Find $\lambda$ | $\det(A-\lambda I)=0$; for $2\times2$: $\lambda^2-\operatorname{tr}\lambda+\det=0$ |
+| Find $\lambda$ | $\det(A-\lambda I)=0$; for $2\times2$: $\lambda^2-\mathop{\mathrm{tr}}\lambda+\det=0$ |
 | Find $\mathbf{x}$ | null space of $A-\lambda I$ |
-| Checks | $\sum\lambda_i=\operatorname{tr}A$, $\;\prod\lambda_i=\det A$ |
-| Powers | $A^k$ has $\lambda^k$; $\operatorname{tr}A^k=\sum\lambda_i^k$ |
+| Checks | $\sum\lambda_i=\mathop{\mathrm{tr}}A$, $\;\prod\lambda_i=\det A$ |
+| Powers | $A^k$ has $\lambda^k$; $\mathop{\mathrm{tr}}A^k=\sum\lambda_i^k$ |
 | Inverse, shift | $1/\lambda$; $\;\lambda+c$ |
 | Diagonalise | $A=PDP^{-1}$ when there are $n$ independent eigenvectors |
 | Distinct eigenvalues | always diagonalisable |
@@ -253,7 +253,7 @@ Work on paper, then open the [solutions](U05_Eigenvalues_Solutions.md).
 
 ### Easy
 1. Find the eigenvalues and eigenvectors of $\begin{bmatrix}4&1\\2&3\end{bmatrix}$ and check the trace and determinant.
-2. A $3\times3$ matrix $A$ has eigenvalues $2,3,-1$. Find $\operatorname{tr}A$, $\det A$, and the eigenvalues of $A^2$, $A^{-1}$ and $A+2I$. Is $A$ invertible? Is it diagonalisable?
+2. A $3\times3$ matrix $A$ has eigenvalues $2,3,-1$. Find $\mathop{\mathrm{tr}}A$, $\det A$, and the eigenvalues of $A^2$, $A^{-1}$ and $A+2I$. Is $A$ invertible? Is it diagonalisable?
 3. Find the $2\times2$ matrix that has eigenvector $(1,1)$ with eigenvalue 4 and eigenvector $(1,-1)$ with eigenvalue $-2$.
 
 ### Medium
@@ -263,7 +263,7 @@ Work on paper, then open the [solutions](U05_Eigenvalues_Solutions.md).
 
 ### Challenge
 7. A matrix has three different real eigenvalues and size $3\times3$. Must it be (a) invertible, (b) diagonalisable? Give a proof or a counterexample for each.
-8. Without multiplying matrices, find (i) $\operatorname{tr}(C^7)$ and (ii) $\det(C^6)$.
+8. Without multiplying matrices, find (i) $\mathop{\mathrm{tr}}(C^7)$ and (ii) $\det(C^6)$.
    $$C=\begin{bmatrix}11&-6&3\\5&0&-1\\-8&8&-6\end{bmatrix}$$
 9. **A tiny recurrent network (AI).** $\mathbf{h}_t=W\mathbf{h}_{t-1}$ with $W=\begin{bmatrix}1&0.1\\0.1&1\end{bmatrix}$ and $\mathbf{h}_0=(1,0)$. (a) Find the eigenvalues and eigenvectors. (b) Find $\mathbf{h}_{50}$. (c) Why does an orthogonal $W$ avoid the problem?
 10. **Three masses (physics).** Three equal masses and four equal springs between two walls give $K=\begin{bmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{bmatrix}$. Find the three modes and their frequencies. Describe each motion in words.

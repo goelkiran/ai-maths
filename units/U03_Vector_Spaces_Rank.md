@@ -109,7 +109,7 @@ Let $A$ be $m\times n$ with rank $r$. Reduce it once:
 
 The fourth answer is the rank itself. Two facts follow straight away:
 
-$$\boxed{\;\operatorname{rank}(A)=\operatorname{rank}(A^T)\;}\qquad\boxed{\;\operatorname{rank}(A)+\dim(\text{null space})=n\;}$$
+$$\boxed{\;\mathop{\mathrm{rank}}(A)=\mathop{\mathrm{rank}}(A^T)\;}\qquad\boxed{\;\mathop{\mathrm{rank}}(A)+\dim(\text{null space})=n\;}$$
 
 **Why.** Every pivot sits in one row and one column, so both counts give $r$. And every column is either a pivot column ($r$ of them) or a free one ($n-r$). $\blacksquare$
 
@@ -182,7 +182,7 @@ A layer of a language model has a weight matrix $W$ of size $4096\times4096$, al
 $$\underbrace{\Delta W}_{4096\times4096}=\underbrace{B}_{4096\times8}\;\underbrace{A}_{8\times4096}$$
 
 - **Numbers to train:** $2\cdot4096\cdot8=65\,536$. That is 256 times fewer.
-- **Price:** every column of $BA$ is a mix of the 8 columns of $B$, so $\operatorname{rank}(\Delta W)\le8$. The change can push outputs only within an 8-dimensional space.
+- **Price:** every column of $BA$ is a mix of the 8 columns of $B$, so $\mathop{\mathrm{rank}}(\Delta W)\le8$. The change can push outputs only within an 8-dimensional space.
 - **Why it works anyway:** adapting a trained model to one task seems to need only a few directions.
 
 ### AI/ML: redundant features
@@ -217,7 +217,7 @@ A table has height in centimetres, height in inches and weight. One column is a 
 | Row space basis | non-zero rows of the RREF |
 | Null space basis | one vector per free variable |
 | Rank–nullity | $r+\dim(\text{null space})=n$ (columns) |
-| Row rank = column rank | $\operatorname{rank}(A)=\operatorname{rank}(A^T)\le\min(m,n)$ |
+| Row rank = column rank | $\mathop{\mathrm{rank}}(A)=\mathop{\mathrm{rank}}(A^T)\le\min(m,n)$ |
 | Too many vectors | more than $n$ in $\mathbb{R}^n$: always dependent |
 
 **Blank-page test.** Without looking, write: the subspace test; the definition of independence and why it means "no free variables"; why coordinates are unique; the table of three spaces; rank–nullity and why it is true.

@@ -114,7 +114,7 @@ $$\mathbf{x}_1=(4-1.6,\;1-1.6)=(2.4,\,-0.6)$$
 
 $f$ drops from 10 to $\tfrac12(5.76+1.44)=3.6$.
 
-**Check with the formula.** $A=\operatorname{diag}(1,4)$: $\dfrac{\mathbf{g}^T\mathbf{g}}{\mathbf{g}^TA\mathbf{g}}=\dfrac{32}{16+64}=0.4$ ✓
+**Check with the formula.** $A=\mathop{\mathrm{diag}}(1,4)$: $\dfrac{\mathbf{g}^T\mathbf{g}}{\mathbf{g}^TA\mathbf{g}}=\dfrac{32}{16+64}=0.4$ ✓
 
 **Check the right angle.** The new gradient is $(2.4,-2.4)$, and $4\cdot2.4-4\cdot2.4=0$ ✓
 

@@ -58,7 +58,7 @@ You can also find them one at a time: remove $\mathbf{b}_1$ from the data, then 
 
 **Share of variance kept:**
 
-$$\frac{\lambda_1+\dots+\lambda_M}{\lambda_1+\dots+\lambda_D},\qquad\lambda_1+\dots+\lambda_D=\operatorname{tr}(S)=\text{the sum of the feature variances}$$
+$$\frac{\lambda_1+\dots+\lambda_M}{\lambda_1+\dots+\lambda_D},\qquad\lambda_1+\dots+\lambda_D=\mathop{\mathrm{tr}}(S)=\text{the sum of the feature variances}$$
 
 ### 3.4 The other view: the smallest rebuilding error
 
@@ -68,7 +68,7 @@ $$\text{code: }\mathbf{z}=B^T\mathbf{x}\;(M\text{ numbers}),\qquad\text{rebuilt:
 
 $BB^T$ is an orthogonal projection, so by Pythagoras $\|\mathbf{x}\|^2=\|\mathbf{z}\|^2+\|\mathbf{x}-\tilde{\mathbf{x}}\|^2$. Average over the data:
 
-$$\underbrace{\operatorname{tr}(S)}_{\text{fixed}}=\text{variance kept}+\text{average squared error}$$
+$$\underbrace{\mathop{\mathrm{tr}}(S)}_{\text{fixed}}=\text{variance kept}+\text{average squared error}$$
 
 The left side never changes. So the **most variance** and the **least error** are the same goal, and
 
@@ -124,7 +124,7 @@ $$S=\tfrac14\begin{bmatrix}20&12\\12&20\end{bmatrix}=\begin{bmatrix}5&3\\3&5\end
 
 $$\mathbf{b}_1=\tfrac1{\sqrt2}\begin{bmatrix}1\\1\end{bmatrix},\qquad\mathbf{b}_2=\tfrac1{\sqrt2}\begin{bmatrix}1\\-1\end{bmatrix}$$
 
-*Check:* $8+2=10=\operatorname{tr}(S)$ ✓
+*Check:* $8+2=10=\mathop{\mathrm{tr}}(S)$ ✓
 
 **Step 4: project.** We project onto the line through the mean in the direction $(1,1)$. With $z=\tfrac1{\sqrt2}(x+y)$ on the centred points:
 
@@ -204,7 +204,7 @@ An autoencoder squeezes the input through a narrow layer and tries to rebuild it
 | Variance along unit $\mathbf{b}$ | $\mathbf{b}^TS\mathbf{b}$ |
 | Principal components | unit eigenvectors of $S$, largest $\lambda$ first |
 | Code and rebuild | $\mathbf{z}=B^T\mathbf{x}$, $\;\tilde{\mathbf{x}}=BB^T\mathbf{x}$, then add the mean |
-| Share kept | $\sum_{m\le M}\lambda_m/\operatorname{tr}(S)$ |
+| Share kept | $\sum_{m\le M}\lambda_m/\mathop{\mathrm{tr}}(S)$ |
 | Average squared error | $\lambda_{M+1}+\dots+\lambda_D$ |
 | From the SVD | $\lambda_m=\sigma_m^2/N$ |
 | $N<D$ | eigenvector $\mathbf{c}$ of $\tfrac1NX^TX$, then $X\mathbf{c}/\|X\mathbf{c}\|$ |

@@ -29,7 +29,7 @@ With 0 instead of $-\infty$, the exponentials would be $2.718,\;7.389,\;1$, and 
 ### Problem 3
 **Start:** mean 5, variance $\tfrac{9+1+1+9}4=5$.
 
-$$\operatorname{LN}(\mathbf{x})=\tfrac1{\sqrt5}(-3,-1,1,3)\approx(-1.342,\,-0.447,\,0.447,\,1.342)$$
+$$\mathop{\mathrm{LN}}(\mathbf{x})=\tfrac1{\sqrt5}(-3,-1,1,3)\approx(-1.342,\,-0.447,\,0.447,\,1.342)$$
 
 $10\mathbf{x}+3$ has the mean 53 and the standard deviation $10\sqrt5$, and gives **exactly the same result**. Layer normalisation ignores shifts and positive scaling. Only the pattern counts.
 

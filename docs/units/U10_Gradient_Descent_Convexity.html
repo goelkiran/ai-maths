@@ -9,7 +9,7 @@
 <p>Unit 9 found minima by solving $\nabla f=\mathbf{0}$. For most machine-learning losses nobody can solve that equation. <strong>Gradient descent</strong> gets there by walking: look at the slope, take a step downhill, repeat.</p>
 <p>Two questions follow at once. <em>How big should the step be?</em> And <em>when I stop, is this really the lowest point?</em> The second has a clean answer for one special family of functions: the <strong>convex</strong> ones.</p>
 <h2 id="2-the-idea-walking-down-a-valley">2. The idea: walking down a valley</h2>
-<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" role="img" aria-label="Elliptical contours with a zigzag path of gradient descent steps towards the centre">
+<figure><svg xmlns="http://www.w3.org/2000/svg" width="720" height="340" viewBox="0 0 720 340" role="img" aria-label="Elliptical contours with a zigzag path of gradient descent steps towards the centre">
 
 <defs><marker id="f1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--two);stroke:none"/></marker></defs>
 <g style="fill:none;stroke:var(--mut);stroke-width:1.5"><ellipse cx="340" cy="170" rx="313" ry="156.5"/><ellipse cx="340" cy="170" rx="187.8" ry="93.9"/><ellipse cx="340" cy="170" rx="112.7" ry="56.3"/><ellipse cx="340" cy="170" rx="67.6" ry="33.8"/></g>
@@ -61,7 +61,7 @@
 <p><strong>Step 4: move.</strong></p>
 <div>$$\mathbf{x}_1=(4-1.6,\;1-1.6)=(2.4,\,-0.6)$$</div>
 <p>$f$ drops from 10 to $\tfrac12(5.76+1.44)=3.6$.</p>
-<p><strong>Check with the formula.</strong> $A=\operatorname{diag}(1,4)$: $\dfrac{\mathbf{g}^T\mathbf{g}}{\mathbf{g}^TA\mathbf{g}}=\dfrac{32}{16+64}=0.4$ ✓</p>
+<p><strong>Check with the formula.</strong> $A=\mathop{\mathrm{diag}}(1,4)$: $\dfrac{\mathbf{g}^T\mathbf{g}}{\mathbf{g}^TA\mathbf{g}}=\dfrac{32}{16+64}=0.4$ ✓</p>
 <p><strong>Check the right angle.</strong> The new gradient is $(2.4,-2.4)$, and $4\cdot2.4-4\cdot2.4=0$ ✓</p>
 <p><strong>What a fixed step would do:</strong> $\lambda_{\max}=4$, so any fixed $\alpha\ge\tfrac12$ fails to converge.</p>
 <h3 id="the-same-thing-in-numpy">The same thing in NumPy</h3>

@@ -11,7 +11,7 @@
 <p>Each method in this unit repairs one of these. Adam puts the repairs together, and that is why it is the usual default.</p>
 <div class="scroll"><table><thead><tr><th>Method</th><th>Repairs</th><th>How</th></tr></thead><tbody><tr><td>SGD, mini-batch</td><td>cost</td><td>estimate the gradient from a few examples</td></tr><tr><td>Momentum</td><td>zigzag</td><td>remember the recent direction</td></tr><tr><td>AdaGrad</td><td>one rate for all</td><td>divide by the size of all past gradients</td></tr><tr><td>RMSProp</td><td>AdaGrad slowing to a stop</td><td>forget old gradients</td></tr><tr><td>Adam</td><td>all of these</td><td>momentum + RMSProp + a correction for the start</td></tr></tbody></table></div>
 <h2 id="2-the-idea-a-ball-with-memory">2. The idea: a ball with memory</h2>
-<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" role="img" aria-label="Two paths in a narrow valley: gradient descent bounces between the walls, momentum settles and moves along the valley">
+<figure><svg xmlns="http://www.w3.org/2000/svg" width="720" height="260" viewBox="0 0 720 260" role="img" aria-label="Two paths in a narrow valley: gradient descent bounces between the walls, momentum settles and moves along the valley">
 
 <g style="fill:none;stroke:var(--mut);stroke-width:1.2"><ellipse cx="100" cy="130" rx="560" ry="114.8"/><ellipse cx="100" cy="130" rx="380" ry="77.9"/><ellipse cx="100" cy="130" rx="200" ry="41"/></g>
 <path d="M640.0 47.5L590.3 199.3L545.2 71.8L504.3 178.9L467.1 88.9L433.3 164.5L402.6 101.0L374.8 154.3L349.5 109.6L326.6 147.2L305.7 115.6L286.8 142.1L269.6 119.8L254.0 138.6L239.8 122.8" style="fill:none;stroke:var(--two);stroke-width:2"/>
@@ -40,7 +40,7 @@
 <p>Keep a running total of squared gradients for each weight, and divide by its root:</p>
 <div>$$A\leftarrow A+\mathbf{g}^2,\qquad\mathbf{w}\leftarrow\mathbf{w}-\frac\alpha{\sqrt{A}}\,\mathbf{g}$$</div>
 <p>A small $\epsilon$, about $10^{-8}$, is added to $A$ to avoid dividing by 0.</p>
-<ul><li><strong>The scale of the gradient cancels.</strong> The very first step is $\alpha\mathbf{g}/\sqrt{\mathbf{g}^2}=\alpha\cdot\operatorname{sign}(\mathbf{g})$: every weight moves by exactly $\alpha$, however large or small its gradient.</li><li><strong>The weakness:</strong> $A$ only grows. For a steady gradient the step after $t$ rounds is $\alpha/\sqrt t$, so progress fades away, perhaps before the minimum is reached.</li></ul>
+<ul><li><strong>The scale of the gradient cancels.</strong> The very first step is $\alpha\mathbf{g}/\sqrt{\mathbf{g}^2}=\alpha\cdot\mathop{\mathrm{sign}}(\mathbf{g})$: every weight moves by exactly $\alpha$, however large or small its gradient.</li><li><strong>The weakness:</strong> $A$ only grows. For a steady gradient the step after $t$ rounds is $\alpha/\sqrt t$, so progress fades away, perhaps before the minimum is reached.</li></ul>
 <h3 id="3-4-rmsprop">3.4 RMSProp</h3>
 <p>Replace the total by a <strong>fading average</strong>:</p>
 <div>$$A\leftarrow\rho A+(1-\rho)\mathbf{g}^2,\qquad\mathbf{w}\leftarrow\mathbf{w}-\frac\alpha{\sqrt{A}}\,\mathbf{g}$$</div>
@@ -53,7 +53,7 @@
 <p>Usual values: $\rho_f=0.9$, $\rho=0.999$, $\alpha=0.001$. (PyTorch calls the first two $\beta_1$ and $\beta_2$.)</p>
 <p><strong>Where the correction comes from.</strong> For a steady gradient $\mathbf{g}$, after $t$ steps $F=(1-\rho_f^t)\mathbf{g}$ and $A=(1-\rho^t)\mathbf{g}^2$. (Add up the geometric series.) Both are too small by a known factor. Dividing those factors out gives $\hat F=F/(1-\rho_f^t)$ and $\hat A=A/(1-\rho^t)$. The update $\alpha\hat F/\sqrt{\hat A}$ is the formula above. $\blacksquare$</p>
 <p>As $t$ grows, $\rho^t$ and $\rho_f^t$ tend to 0 and $\alpha_t\to\alpha$: the correction switches itself off.</p>
-<p><strong>First step:</strong> $\hat F=\mathbf{g}$ and $\hat A=\mathbf{g}^2$, so again the step is $\alpha\cdot\operatorname{sign}(\mathbf{g})$.</p>
+<p><strong>First step:</strong> $\hat F=\mathbf{g}$ and $\hat A=\mathbf{g}^2$, so again the step is $\alpha\cdot\mathop{\mathrm{sign}}(\mathbf{g})$.</p>
 <h2 id="4-worked-example">4. Worked example</h2>
 <p>Minimise $J(w)=w^2$ from $w_0=1$ with $\alpha=0.1$. Do two steps of each method. The gradient is $g=2w$.</p>
 <p><strong>Momentum, $\beta=0.9$.</strong></p>

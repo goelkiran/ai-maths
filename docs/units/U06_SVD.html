@@ -9,7 +9,7 @@
 <p>Diagonalisation is powerful but picky. The matrix must be square, it needs enough eigenvectors, and those eigenvectors may not be perpendicular. Real data is usually a tall rectangle: 10,000 customers by 50 features.</p>
 <p>The <strong>singular value decomposition</strong> works for <strong>every</strong> matrix, of any shape, and always gives perpendicular directions. It also ranks those directions by importance, so you can keep the first few and drop the rest. That is why it sits behind PCA, image compression and recommender systems.</p>
 <h2 id="2-the-idea-every-matrix-turns-a-circle-into-an-ellipse">2. The idea: every matrix turns a circle into an ellipse</h2>
-<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 270" role="img" aria-label="A unit circle with two perpendicular directions v1 and v2, and the ellipse they become, with perpendicular axes along u1 and u2">
+<figure><svg xmlns="http://www.w3.org/2000/svg" width="720" height="270" viewBox="0 0 720 270" role="img" aria-label="A unit circle with two perpendicular directions v1 and v2, and the ellipse they become, with perpendicular axes along u1 and u2">
 
 <defs><marker id="d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--acc);stroke:none"/></marker><marker id="d2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--two);stroke:none"/></marker></defs>
 <g class="ax"><path d="M60 130H260M160 230V30M400 130H640M520 240V20"/></g>

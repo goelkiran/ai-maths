@@ -92,7 +92,7 @@ For an $n\times n$ matrix these all say the same thing:
 
 - $\det A\neq0$
 - $A^{-1}$ exists
-- $\operatorname{rank}(A)=n$
+- $\mathop{\mathrm{rank}}(A)=n$
 - $A\mathbf{x}=\mathbf{0}$ has only the solution $\mathbf{x}=\mathbf{0}$
 - $A\mathbf{x}=\mathbf{b}$ has exactly one solution for every $\mathbf{b}$
 
@@ -106,11 +106,11 @@ The last one has $c^n$ because **every one of the $n$ rows** is multiplied by $c
 
 ### 3.6 The inverse by the adjoint
 
-Put every cofactor in place and transpose. That is the **adjoint**, $\operatorname{adj}A=C^T$, and
+Put every cofactor in place and transpose. That is the **adjoint**, $\mathop{\mathrm{adj}}A=C^T$, and
 
-$$A\,\operatorname{adj}A=(\det A)\,I\quad\Longrightarrow\quad A^{-1}=\frac{\operatorname{adj}A}{\det A},\quad\text{only if }\det A\neq0.$$
+$$A\,\mathop{\mathrm{adj}}A=(\det A)\,I\quad\Longrightarrow\quad A^{-1}=\frac{\mathop{\mathrm{adj}}A}{\det A},\quad\text{only if }\det A\neq0.$$
 
-**Why it works.** The $(i,i)$ entry of $A\operatorname{adj}A$ is row $i$ times its own cofactors, which is $\det A$. The $(i,j)$ entry with $i\ne j$ is row $i$ times the cofactors of row $j$. That is the determinant of a matrix whose rows $i$ and $j$ are equal, so it is 0. $\blacksquare$
+**Why it works.** The $(i,i)$ entry of $A\mathop{\mathrm{adj}}A$ is row $i$ times its own cofactors, which is $\det A$. The $(i,j)$ entry with $i\ne j$ is row $i$ times the cofactors of row $j$. That is the determinant of a matrix whose rows $i$ and $j$ are equal, so it is 0. $\blacksquare$
 
 For $2\times2$: swap the diagonal, change the sign of the other two, divide by the determinant.
 
@@ -161,7 +161,7 @@ For example, $C_{12}=-(1\cdot5-2\cdot4)=3$.
 
 **Step 4: transpose, then divide by 2.**
 
-$$\operatorname{adj}A=\begin{bmatrix}-2&-2&2\\3&-2&-1\\1&2&-1\end{bmatrix},\qquad A^{-1}=\begin{bmatrix}-1&-1&1\\1.5&-1&-0.5\\0.5&1&-0.5\end{bmatrix}$$
+$$\mathop{\mathrm{adj}}A=\begin{bmatrix}-2&-2&2\\3&-2&-1\\1&2&-1\end{bmatrix},\qquad A^{-1}=\begin{bmatrix}-1&-1&1\\1.5&-1&-0.5\\0.5&1&-0.5\end{bmatrix}$$
 
 **Always check** one row of $AA^{-1}$. Row 1 times column 1: $2(-1)+1(1.5)+3(0.5)=1$ ✓
 
@@ -192,7 +192,7 @@ The determinant is 1 because a rotation changes no areas. A mirror, $\begin{bmat
 
 **The order matters.** Rotate the point $(1,0)$ by 90° and then mirror it: $(1,0)\to(0,1)\to(0,-1)$. Mirror first and then rotate: $(1,0)\to(1,0)\to(0,1)$. So $AB\neq BA$ isn't a technicality. A robot arm that applies its joint rotations in the wrong order reaches the wrong place.
 
-**Stretching a solid.** Heat a block so that it grows by 1%, 2% and 3% along its three axes. The volume is multiplied by $\det\operatorname{diag}(1.01,1.02,1.03)\approx1.061$. The determinant *is* the volume factor.
+**Stretching a solid.** Heat a block so that it grows by 1%, 2% and 3% along its three axes. The volume is multiplied by $\det\mathop{\mathrm{diag}}(1.01,1.02,1.03)\approx1.061$. The determinant *is* the volume factor.
 
 ### AI/ML: shapes inside a network
 
@@ -234,11 +234,11 @@ $S$ has one score for every *pair* of words. That is why the memory for attentio
 | Fast determinant | $(-1)^{\text{swaps}}\times$ product of pivots (no row scaling) |
 | Row moves | swap: $\times(-1)$; scale by $k$: $\times k$; add multiple: no change |
 | Rules | $\det(AB)=\det A\det B$, $\;\det A^T=\det A$, $\;\det(cA)=c^n\det A$ |
-| Inverse | $\operatorname{adj}A/\det A$, with $\operatorname{adj}A=C^T$ |
+| Inverse | $\mathop{\mathrm{adj}}A/\det A$, with $\mathop{\mathrm{adj}}A=C^T$ |
 | Invertible when | $\det\ne0$, same as $n$ pivots, same as $A\mathbf{x}=\mathbf{0}$ only for $\mathbf{x}=\mathbf{0}$ |
 | $LU$ | $U$ from elimination; multipliers go in $L$ |
 
-**Blank-page test.** Without looking, write: the three row-move effects; why two equal rows give 0; why $A\operatorname{adj}A=(\det A)I$; the five statements that mean "invertible".
+**Blank-page test.** Without looking, write: the three row-move effects; why two equal rows give 0; why $A\mathop{\mathrm{adj}}A=(\det A)I$; the five statements that mean "invertible".
 
 ## 8. Practice
 

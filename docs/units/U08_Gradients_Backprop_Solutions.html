@@ -46,7 +46,7 @@
 <p><strong>(a)</strong> If $i=j$: $\dfrac{e^{z_i}S-e^{z_i}e^{z_i}}{S^2}=p_i-p_i^2=p_i(1-p_i)$.</p>
 <p>If $i\neq j$: $\dfrac{0\cdot S-e^{z_i}e^{z_j}}{S^2}=-p_ip_j$.</p>
 <p>Both are $p_i(\delta_{ij}-p_j)$. $\blacksquare$</p>
-<p><strong>(b)</strong> $J=\operatorname{diag}(\mathbf{p})-\mathbf{p}\mathbf{p}^T$. Row $i$ adds up to $p_i-p_i\sum_jp_j=p_i-p_i=0$. Reason: adding the same number to all scores changes no probability.</p>
+<p><strong>(b)</strong> $J=\mathop{\mathrm{diag}}(\mathbf{p})-\mathbf{p}\mathbf{p}^T$. Row $i$ adds up to $p_i-p_i\sum_jp_j=p_i-p_i=0$. Reason: adding the same number to all scores changes no probability.</p>
 <p><strong>(c)</strong> $\dfrac{\partial L}{\partial z_j}=-\dfrac1{p_c}\cdot p_c(\delta_{cj}-p_j)=p_j-\delta_{cj}$. $\blacksquare$</p>
 <p>The factor $p_c$ cancels. That is why softmax and the logarithm belong together: the gradient stays useful even if $p_c$ is tiny.</p>
 <h3 id="problem-8">Problem 8</h3>

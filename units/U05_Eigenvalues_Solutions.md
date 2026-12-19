@@ -5,7 +5,7 @@ Back to the [unit](U05_Eigenvalues.md). Try each problem on paper first. If you 
 ## Easy
 
 ### Problem 1
-**Start:** $\operatorname{tr}=7$, $\det=12-2=10$, so $\lambda^2-7\lambda+10=0$.
+**Start:** $\mathop{\mathrm{tr}}=7$, $\det=12-2=10$, so $\lambda^2-7\lambda+10=0$.
 
 $(\lambda-5)(\lambda-2)=0$ gives $\lambda=5$ and $\lambda=2$.
 
@@ -19,7 +19,7 @@ $(\lambda-5)(\lambda-2)=0$ gives $\lambda=5$ and $\lambda=2$.
 
 | | Answer |
 |---|---|
-| $\operatorname{tr}A$ | $2+3-1=4$ |
+| $\mathop{\mathrm{tr}}A$ | $2+3-1=4$ |
 | $\det A$ | $2\cdot3\cdot(-1)=-6$ |
 | $A^2$ | $4,9,1$ |
 | $A^{-1}$ | $\tfrac12,\tfrac13,-1$ |
@@ -28,7 +28,7 @@ $(\lambda-5)(\lambda-2)=0$ gives $\lambda=5$ and $\lambda=2$.
 **Invertible:** yes, 0 is not an eigenvalue. **Diagonalisable:** yes, the three eigenvalues are different.
 
 ### Problem 3
-**Start:** build $A=PDP^{-1}$ with $P=\begin{bmatrix}1&1\\1&-1\end{bmatrix}$ and $D=\operatorname{diag}(4,-2)$.
+**Start:** build $A=PDP^{-1}$ with $P=\begin{bmatrix}1&1\\1&-1\end{bmatrix}$ and $D=\mathop{\mathrm{diag}}(4,-2)$.
 
 $P^{-1}=\tfrac12\begin{bmatrix}1&1\\1&-1\end{bmatrix}$, so
 
@@ -39,7 +39,7 @@ $$A=\tfrac12\begin{bmatrix}4&-2\\4&2\end{bmatrix}\begin{bmatrix}1&1\\1&-1\end{bm
 ## Medium
 
 ### Problem 4
-**Start:** $\operatorname{tr}A=0$ and $\det A=-5$, so $\lambda=\pm\sqrt5$.
+**Start:** $\mathop{\mathrm{tr}}A=0$ and $\det A=-5$, so $\lambda=\pm\sqrt5$.
 
 Then $D^2=5I$, so $A^2=PD^2P^{-1}=5I$. This gives
 
@@ -52,7 +52,7 @@ $$A^9=(A^2)^4A=5^4A=\begin{bmatrix}625&1250\\1250&-625\end{bmatrix}$$
 
 **(a)** $A=\begin{bmatrix}0.9&0.2\\0.1&0.8\end{bmatrix}$
 
-**(b)** $\operatorname{tr}=1.7$ and $\det=0.72-0.02=0.7$, so $\lambda^2-1.7\lambda+0.7=(\lambda-1)(\lambda-0.7)=0$. The eigenvalues are **1 and 0.7**.
+**(b)** $\mathop{\mathrm{tr}}=1.7$ and $\det=0.72-0.02=0.7$, so $\lambda^2-1.7\lambda+0.7=(\lambda-1)(\lambda-0.7)=0$. The eigenvalues are **1 and 0.7**.
 
 **(c)** For $\lambda=1$: $-0.1x_1+0.2x_2=0$, so $x_1=2x_2$. The shares are **two thirds and one third**, whatever the start.
 
@@ -76,16 +76,16 @@ $$L=\begin{bmatrix}2&0&0\\1&2&0\\-1&1&2\end{bmatrix}$$
 ### Problem 7
 **Start:** treat the two claims separately. They are about different things.
 
-**(a) No.** One of the three eigenvalues could be 0. Then $\det A=\prod\lambda_i=0$. Example: $\operatorname{diag}(2,1,0)$.
+**(a) No.** One of the three eigenvalues could be 0. Then $\det A=\prod\lambda_i=0$. Example: $\mathop{\mathrm{diag}}(2,1,0)$.
 
 **(b) Yes.** Eigenvectors for different eigenvalues are independent (3.5). So a $3\times3$ matrix with 3 different eigenvalues has 3 independent eigenvectors. Put them in $P$: then $P$ is invertible, $AP=PD$, and $A=PDP^{-1}$. $\blacksquare$
 
 ### Problem 8
 **Start:** you need the eigenvalues, so build the characteristic equation from three numbers.
 
-For $3\times3$ the equation is $\lambda^3-(\operatorname{tr})\lambda^2+(m)\lambda-\det=0$, where $m$ is the sum of the three $2\times2$ determinants centred on the diagonal.
+For $3\times3$ the equation is $\lambda^3-(\mathop{\mathrm{tr}})\lambda^2+(m)\lambda-\det=0$, where $m$ is the sum of the three $2\times2$ determinants centred on the diagonal.
 
-- $\operatorname{tr}C=11+0-6=5$
+- $\mathop{\mathrm{tr}}C=11+0-6=5$
 - $m=(0+30)+(-66+24)+(0+8)=-4$
 - $\det C=11(0+8)+6(-30-8)+3(40-0)=88-228+120=-20$
 
@@ -93,7 +93,7 @@ $$\lambda^3-5\lambda^2-4\lambda+20=\lambda^2(\lambda-5)-4(\lambda-5)=(\lambda-5)
 
 So $\lambda=5,\;2,\;-2$.
 
-**(i)** $\operatorname{tr}(C^7)=5^7+2^7+(-2)^7=5^7=\mathbf{78\,125}$. The 2 and $-2$ cancel because 7 is odd.
+**(i)** $\mathop{\mathrm{tr}}(C^7)=5^7+2^7+(-2)^7=5^7=\mathbf{78\,125}$. The 2 and $-2$ cancel because 7 is odd.
 
 **(ii)** $\det(C^6)=(\det C)^6=(-20)^6=\mathbf{64\,000\,000}$. This part needs no eigenvalues at all.
 

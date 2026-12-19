@@ -27,7 +27,7 @@
 <p><strong>It fails</strong> from $(1,-1)$, or any multiple of it: that start has no part along $(1,1)$, and it stays where it is. In practice rounding errors supply a tiny part, and it grows.</p>
 <h2 id="medium">Medium</h2>
 <h3 id="problem-4">Problem 4</h3>
-<p><strong>Start:</strong> uncorrelated means that $S=\operatorname{diag}(9,4,2,1)$.</p>
+<p><strong>Start:</strong> uncorrelated means that $S=\mathop{\mathrm{diag}}(9,4,2,1)$.</p>
 <p><strong>(a)</strong> The eigenvectors of a diagonal matrix are $\mathbf{e}_1,\dots,\mathbf{e}_4$. So the components <em>are</em> the sensors, in the order of their variances.</p>
 <p><strong>(b)</strong> The total is 16. One keeps $\tfrac9{16}=56\%$, two keep $\tfrac{13}{16}=81\%$. So <strong>two</strong>.</p>
 <p><strong>(c)</strong> An eigenvalue of 0 means no variance along some direction $\mathbf{b}$: $\mathbf{b}^T\mathbf{x}$ is the same for every measurement. So one sensor is an <strong>exact linear combination</strong> of the others and adds nothing. The determinant is the product of the eigenvalues, so it is 0, and the matrix has <strong>no inverse</strong>.</p>
@@ -35,10 +35,10 @@
 <p><strong>Start:</strong> make the classes differ in a direction where the data hardly spreads.</p>
 <p><strong>No.</strong> Take</p>
 <ul><li>class A: $(-10,1),(0,1),(10,1)$</li><li>class B: $(-10,-1),(0,-1),(10,-1)$</li></ul>
-<p>The mean is $\mathbf{0}$ and $S=\operatorname{diag}\left(\tfrac{200}3,1\right)$. The first component is $(1,0)$. Both classes project onto $-10,0,10$, so no threshold can tell them apart. The <em>second</em> component separates them perfectly.</p>
+<p>The mean is $\mathbf{0}$ and $S=\mathop{\mathrm{diag}}\left(\tfrac{200}3,1\right)$. The first component is $(1,0)$. Both classes project onto $-10,0,10$, so no threshold can tell them apart. The <em>second</em> component separates them perfectly.</p>
 <p>PCA never sees the labels. High variance doesn't mean useful for classification.</p>
 <h3 id="problem-6">Problem 6</h3>
-<p><strong>Start:</strong> let $A=\operatorname{diag}(\alpha_1,\dots,\alpha_D)$. The new points are $A\mathbf{x}$.</p>
+<p><strong>Start:</strong> let $A=\mathop{\mathrm{diag}}(\alpha_1,\dots,\alpha_D)$. The new points are $A\mathbf{x}$.</p>
 <div>$$S'=\tfrac1N\sum(A\mathbf{x}_n)(A\mathbf{x}_n)^T=ASA$$</div>
 <p>The data is still centred, because $A\mathbf{0}=\mathbf{0}$.</p>
 <p><strong>(a) No.</strong> The proposal is that $A\mathbf{b}$ is an eigenvector of $S'$. But $S'(A\mathbf{b})=ASA^2\mathbf{b}$, and the $A^2$ in the middle normally stops $S$ from meeting $\mathbf{b}$.</p>
@@ -50,7 +50,7 @@
 <p><strong>Start:</strong> the centre of mass is at the origin, so the points are already centred.</p>
 <p><strong>(a)</strong> $\sum x^2=\sum y^2=10$ and $\sum xy=8$, so $S=\begin{bmatrix}2.5&amp;2\\2&amp;2.5\end{bmatrix}$ with $\lambda_1=4.5$ and $\lambda_2=0.5$. The principal axes are $\mathbf{b}_1=\tfrac1{\sqrt2}(1,1)$ and $\mathbf{b}_2=\tfrac1{\sqrt2}(1,-1)$.</p>
 <p><strong>(b)</strong> The distance of $\mathbf{x}$ from the axis along $\mathbf{b}$ is the leftover of the projection, so its square is $\|\mathbf{x}\|^2-(\mathbf{b}^T\mathbf{x})^2$. Add over the $N=4$ masses:</p>
-<div>$$I_{\mathbf{b}}=N\left(\operatorname{tr}S-\mathbf{b}^TS\mathbf{b}\right)$$</div>
+<div>$$I_{\mathbf{b}}=N\left(\mathop{\mathrm{tr}}S-\mathbf{b}^TS\mathbf{b}\right)$$</div>
 <ul><li>About $\mathbf{b}_1$: $4(5-4.5)=\mathbf2$ kg·m²</li><li>About $\mathbf{b}_2$: $4(5-0.5)=\mathbf{18}$ kg·m²</li></ul>
 <p>In two dimensions, the moment about one axis is $N$ times the <em>other</em> eigenvalue. The axis with the largest variance has the <strong>smallest</strong> moment of inertia. Physicists ask for the axis with the least inertia, data scientists for the line with the least rebuilding error, and it is the same line.</p>
 <h2 id="challenge">Challenge</h2>
