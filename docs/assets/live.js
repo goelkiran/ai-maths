@@ -64,7 +64,7 @@
       F.svg.append(t1, t2, sv('text', { x: 188, y: 48, 'text-anchor': 'end', text: 'believe q, truth p' }), sv('text', { x: 188, y: 98, 'text-anchor': 'end', text: 'believe p, truth q' }), sv('rect', { x: 200, y: 134, width: 16, height: 16, class: 'fill-a' }), sv('text', { x: 224, y: 148, text: 'unavoidable: the entropy' }), sv('rect', { x: 200, y: 168, width: 16, height: 16, class: 'fill-b' }), sv('text', { x: 224, y: 182, text: 'extra: the KL divergence' }));
       const sp = F.slider('p', 'Truth p: chance of heads', 0.02, 0.98, 0.01, 0.5), sq = F.slider('q', 'Belief q: chance of heads', 0.02, 0.98, 0.01, 0.9);
       F.buttons([['Believe the truth', () => sq(F.values.p)], ['Fair coin, belief 0.9', () => { sp(0.5); sq(0.9); }], ['Swap the two', () => { const { p, q } = F.values; sp(q); sq(p); }]]);
-      const kl = (p, q) => p * Math.log(p / q) + (1 - p) * Math.log((1 - p) / (1 - q)), W = 88;
+      const kl = (p, q) => p * Math.log(p / q) + (1 - p) * Math.log((1 - p) / (1 - q)), W = 76;
       F.onchange(() => {
         const { p, q } = F.values, put = (a, b, t, x, k) => { const w = W * x, e = W * Math.max(k, 0); a.setAttribute('width', w); b.setAttribute('x', 200 + w); b.setAttribute('width', e); t.setAttribute('x', 208 + w + e); t.textContent = f(x) + ' + ' + f(k); };
         const k1 = kl(p, q), k2 = kl(q, p); put(a1, b1, t1, entropy([p, 1 - p]), k1); put(a2, b2, t2, entropy([q, 1 - q]), k2);
