@@ -1,14 +1,16 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 5: Eigenvalues, diagonalisation and Cholesky</title>
-<meta name="description" content="Unit 5: Eigenvalues, diagonalisation and Cholesky"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<meta name="description" content="Unit 5: Eigenvalues, diagonalisation and Cholesky"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-5-eigenvalues-diagonalisation-and-cholesky">Unit 5: Eigenvalues, diagonalisation and Cholesky</h1>
 <nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-directions-that-don-t-turn">The idea: directions that don't turn</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
+
 <p><strong>You need first:</strong> determinants from <a href="U02_Matrices_Determinants.html">Unit 2</a>, null spaces from <a href="U03_Vector_Spaces_Rank.html">Unit 3</a>, orthogonal matrices from <a href="U04_Norms_Orthogonality.html">Unit 4</a>.<br><strong>After this unit you can:</strong> find eigenvalues and eigenvectors, take a matrix to a high power, decide whether a matrix can be diagonalised, and factor a positive definite matrix as $LL^T$.<br><strong>Time:</strong> about 3 hours with the practice.</p>
-<h2 id="1-why-this-exists">1. Why this exists</h2>
+<details class="sec" open><summary><h2 id="1-why-this-exists">1. Why this exists</h2></summary>
 <p>Applying the same matrix again and again is common: a Markov chain stepping forward, a recurrent network, the power method. Working out $A^{100}$ by multiplying is hopeless by hand and tells you nothing.</p>
 <p>But a <strong>diagonal</strong> matrix is easy: $\mathop{\mathrm{diag}}(2,3)^{100}=\mathop{\mathrm{diag}}(2^{100},3^{100})$. So the question is: <em>can I look at $A$ from a direction in which it acts like a diagonal matrix?</em> Those directions are the eigenvectors.</p>
-<h2 id="2-the-idea-directions-that-don-t-turn">2. The idea: directions that don't turn</h2>
+</details>
+<details class="sec" open><summary><h2 id="2-the-idea-directions-that-don-t-turn">2. The idea: directions that don't turn</h2></summary>
 <figure><svg xmlns="http://www.w3.org/2000/svg" width="720" height="270" viewBox="0 0 720 270" role="img" aria-label="The matrix stretches (1,1) to (3,3), keeps (1,-1) fixed, and turns (1,0) to (2,1)">
 
 <defs><marker id="c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--acc);stroke:none"/></marker><marker id="c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--two);stroke:none"/></marker></defs>
@@ -21,7 +23,8 @@
 <figcaption>Before (blue) and after (orange) applying A = [2 1; 1 2]. The first two directions are eigenvectors; the third isn't.</figcaption></figure>
 <div>$$\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix}\begin{bmatrix}1\\1\end{bmatrix}=3\begin{bmatrix}1\\1\end{bmatrix},\qquad\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix}\begin{bmatrix}1\\-1\end{bmatrix}=1\begin{bmatrix}1\\-1\end{bmatrix}$$</div>
 <p>Along an eigenvector, the whole matrix behaves like a single number. Any other vector can be split into eigenvector pieces, and each piece just gets scaled.</p>
-<h2 id="3-the-maths">3. The maths</h2>
+</details>
+<details class="sec" open><summary><h2 id="3-the-maths">3. The maths</h2></summary>
 <h3 id="3-1-definition">3.1 Definition</h3>
 <p>For a square matrix $A$, a number $\lambda$ is an <strong>eigenvalue</strong> with <strong>eigenvector</strong> $\mathbf{x}$ if</p>
 <div>$$A\mathbf{x}=\lambda\mathbf{x},\qquad\mathbf{x}\neq\mathbf{0}.$$</div>
@@ -68,7 +71,8 @@
 <div>$$\ell_{11}=\sqrt{a_{11}},\quad\ell_{21}=\frac{a_{21}}{\ell_{11}},\quad\ell_{31}=\frac{a_{31}}{\ell_{11}}$$</div>
 <div>$$\ell_{22}=\sqrt{a_{22}-\ell_{21}^2},\quad\ell_{32}=\frac{a_{32}-\ell_{31}\ell_{21}}{\ell_{22}},\quad\ell_{33}=\sqrt{a_{33}-\ell_{31}^2-\ell_{32}^2}$$</div>
 <p>If a square root of a negative number or zero appears, $A$ was not positive definite. That makes this the quickest test on a computer.</p>
-<h2 id="4-worked-example">4. Worked example</h2>
+</details>
+<details class="sec" open><summary><h2 id="4-worked-example">4. Worked example</h2></summary>
 <p>For $A=\begin{bmatrix}1&amp;4\\2&amp;3\end{bmatrix}$ find the eigenvalues, the eigenvectors, the diagonalisation and a formula for $A^k$.</p>
 <p><strong>Step 1.</strong> $\mathop{\mathrm{tr}}A=4$ and $\det A=3-8=-5$, so</p>
 <div>$$\lambda^2-4\lambda-5=(\lambda-5)(\lambda+1)=0\quad\Longrightarrow\quad\lambda=5,\;-1$$</div>
@@ -94,7 +98,8 @@ S = np.array([[4, 2, -2], [2, 5, 1], [-2, 1, 6]], float)          # symmetric
 print(np.all(np.linalg.eigvalsh(S) &gt; 0))           # True, so positive definite
 print(np.round(np.linalg.cholesky(S), 6).tolist()) # [[2.0, 0.0, 0.0], [1.0, 2.0, 0.0], [-1.0, 1.0, 2.0]]</code></pre>
 <p>For symmetric matrices use <code>eigh</code> or <code>eigvalsh</code>. They are faster and always return real values.</p>
-<h2 id="5-scenarios">5. Scenarios</h2>
+</details>
+<details class="sec" open><summary><h2 id="5-scenarios">5. Scenarios</h2></summary>
 <h3 id="physics-two-masses-and-three-springs">Physics: two masses and three springs</h3>
 <p>Two masses of 1 kg sit between two walls, joined by three equal springs of stiffness $k=1$. Let $x_1$ and $x_2$ be their distances from rest. Each spring pulls in proportion to how far it is stretched:</p>
 <div>$$\begin{aligned}\ddot x_1&amp;=-2x_1+x_2\\\ddot x_2&amp;=x_1-2x_2\end{aligned}\qquad\text{or}\qquad\ddot{\mathbf{x}}=-K\mathbf{x},\quad K=\begin{bmatrix}2&amp;-1\\-1&amp;2\end{bmatrix}$$</div>
@@ -114,12 +119,15 @@ print(np.round(np.linalg.cholesky(S), 6).tolist()) # [[2.0, 0.0, 0.0], [1.0, 2.0
 <p>A tiny difference in $\lambda$ decides between a gradient that explodes and one that disappears. Gates (LSTM), residual connections, orthogonal initialisation and gradient clipping are all answers to this one fact.</p>
 <h3 id="where-this-comes-back">Where this comes back</h3>
 <ul><li><strong>PCA</strong> (<a href="U13_PCA.html">Unit 13</a>): the principal components are the eigenvectors of the covariance matrix.</li><li><strong>The SVD</strong> (<a href="U06_SVD.html">Unit 6</a>) is built from the eigenvectors of $A^TA$.</li><li><strong>Minimum, maximum or saddle</strong> (<a href="U09_Taylor_Hessian.html">Unit 9</a>): the signs of the eigenvalues of the Hessian decide.</li><li><strong>Gradient descent</strong> (<a href="U10_Gradient_Descent_Convexity.html">Unit 10</a>): the largest eigenvalue of the Hessian limits the learning rate.</li><li><strong>Sampling from a Gaussian:</strong> if $\Sigma=LL^T$ and $\mathbf{z}$ is standard normal, then $L\mathbf{z}$ has covariance $\Sigma$.</li></ul>
-<h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2>
+</details>
+<details class="sec" open><summary><h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2></summary>
 <ol><li><strong>Inventing a rule for the trace of a power.</strong> $\mathop{\mathrm{tr}}(A^k)$ is the <strong>sum</strong> $\sum\lambda_i^k$. It isn't $\mathop{\mathrm{tr}}(A)$ times something.</li><li><strong>Stopping at the characteristic equation.</strong> Solve it. For $3\times3$, try small whole numbers that divide the determinant.</li><li><strong>An eigenvector of the wrong size.</strong> For a $k\times k$ matrix it has $k$ entries.</li><li>Giving $\mathbf{0}$ as an eigenvector. If you only find $\mathbf{0}$, your $\lambda$ is wrong.</li><li>Columns of $P$ in a different order from the entries of $D$.</li><li>Using $P^T$ instead of $P^{-1}$ when $A$ isn't symmetric.</li><li>Concluding "repeated eigenvalue, so not diagonalisable". The identity matrix disproves it.</li><li><strong>"The rank is the number of non-zero eigenvalues."</strong> This is false in general: $\begin{bmatrix}0&amp;1\\0&amp;0\end{bmatrix}$ has rank 1 and no non-zero eigenvalue. It is true for diagonalisable matrices, which includes all symmetric ones.</li></ol>
-<h2 id="7-formula-card">7. Formula card</h2>
+</details>
+<details class="sec" open><summary><h2 id="7-formula-card">7. Formula card</h2></summary>
 <div class="scroll"><table><thead class="empty"><tr><th></th><th></th></tr></thead><tbody><tr><td>Definition</td><td>$A\mathbf{x}=\lambda\mathbf{x}$, $\mathbf{x}\neq\mathbf{0}$</td></tr><tr><td>Find $\lambda$</td><td>$\det(A-\lambda I)=0$; for $2\times2$: $\lambda^2-\mathop{\mathrm{tr}}\lambda+\det=0$</td></tr><tr><td>Find $\mathbf{x}$</td><td>null space of $A-\lambda I$</td></tr><tr><td>Checks</td><td>$\sum\lambda_i=\mathop{\mathrm{tr}}A$, $\;\prod\lambda_i=\det A$</td></tr><tr><td>Powers</td><td>$A^k$ has $\lambda^k$; $\mathop{\mathrm{tr}}A^k=\sum\lambda_i^k$</td></tr><tr><td>Inverse, shift</td><td>$1/\lambda$; $\;\lambda+c$</td></tr><tr><td>Diagonalise</td><td>$A=PDP^{-1}$ when there are $n$ independent eigenvectors</td></tr><tr><td>Distinct eigenvalues</td><td>always diagonalisable</td></tr><tr><td>Invertible</td><td>0 is not an eigenvalue</td></tr><tr><td>Symmetric</td><td>real $\lambda$, orthonormal eigenvectors, $A=Q\Lambda Q^T$</td></tr><tr><td>Positive definite</td><td>symmetric with all $\lambda_i&gt;0$; $A=LL^T$</td></tr></tbody></table></div>
 <p><strong>Blank-page test.</strong> Without looking, write: why $\det(A-\lambda I)=0$; the trace and determinant rules; why $A^k=PD^kP^{-1}$; why a symmetric matrix has perpendicular eigenvectors; one matrix that is invertible but not diagonalisable, and one the other way round.</p>
-<h2 id="8-practice">8. Practice</h2>
+</details>
+<details class="sec" open><summary><h2 id="8-practice">8. Practice</h2></summary>
 <p>Work on paper, then open the <a href="U05_Eigenvalues_Solutions.html">solutions</a>.</p>
 <h3 id="easy">Easy</h3>
 <ol><li>Find the eigenvalues and eigenvectors of $\begin{bmatrix}4&amp;1\\2&amp;3\end{bmatrix}$ and check the trace and determinant.</li><li>A $3\times3$ matrix $A$ has eigenvalues $2,3,-1$. Find $\mathop{\mathrm{tr}}A$, $\det A$, and the eigenvalues of $A^2$, $A^{-1}$ and $A+2I$. Is $A$ invertible? Is it diagonalisable?</li><li>Find the $2\times2$ matrix that has eigenvector $(1,1)$ with eigenvalue 4 and eigenvector $(1,-1)$ with eigenvalue $-2$.</li></ol>
@@ -128,7 +136,9 @@ print(np.round(np.linalg.cholesky(S), 6).tolist()) # [[2.0, 0.0, 0.0], [1.0, 2.0
 <h3 id="challenge">Challenge</h3>
 <ol start="7"><li>A matrix has three different real eigenvalues and size $3\times3$. Must it be (a) invertible, (b) diagonalisable? Give a proof or a counterexample for each.</li><li>Without multiplying matrices, find (i) $\mathop{\mathrm{tr}}(C^7)$ and (ii) $\det(C^6)$.
 $$C=\begin{bmatrix}11&amp;-6&amp;3\\5&amp;0&amp;-1\\-8&amp;8&amp;-6\end{bmatrix}$$</li><li><strong>A tiny recurrent network (AI).</strong> $\mathbf{h}_t=W\mathbf{h}_{t-1}$ with $W=\begin{bmatrix}1&amp;0.1\\0.1&amp;1\end{bmatrix}$ and $\mathbf{h}_0=(1,0)$. (a) Find the eigenvalues and eigenvectors. (b) Find $\mathbf{h}_{50}$. (c) Why does an orthogonal $W$ avoid the problem?</li><li><strong>Three masses (physics).</strong> Three equal masses and four equal springs between two walls give $K=\begin{bmatrix}2&amp;-1&amp;0\\-1&amp;2&amp;-1\\0&amp;-1&amp;2\end{bmatrix}$. Find the three modes and their frequencies. Describe each motion in words.</li><li><strong>One training example (AI).</strong> One step of gradient descent on the loss $\tfrac12(\mathbf{w}^T\mathbf{x}-y)^2$ multiplies the error in $\mathbf{w}$ by $M=I-\eta\,\mathbf{x}\mathbf{x}^T$. Here $\mathbf{x}\in\mathbb{R}^n$ isn't $\mathbf{0}$. (a) Find all eigenvalues of $\mathbf{x}\mathbf{x}^T$, and then those of $M$. (b) For which learning rates $\eta$ does no part of the error grow? (c) Which parts of the error never change, and why?</li></ol>
-<h2 id="9-read-more">9. Read more</h2>
+</details>
+<details class="sec" open><summary><h2 id="9-read-more">9. Read more</h2></summary>
 <ul><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> sections 4.1 to 4.4 (trace, eigenvalues, Cholesky, diagonalisation).</li><li><strong>Strang, <em>Introduction to Linear Algebra</em>:</strong> the chapter on eigenvalues, including systems of differential equations and symmetric matrices.</li><li><strong>Kreyszig, <em>Advanced Engineering Mathematics</em>:</strong> matrix eigenvalue problems, with vibrating systems.</li><li><strong>Hoffman &amp; Kunze, <em>Linear Algebra</em>:</strong> a full proof of the spectral theorem.</li></ul>
+</details>
 <nav class="pager"><a href="U04_Norms_Orthogonality.html">Previous<br>Unit 4: Norms, inner products and orthogonality</a><a href="U06_SVD.html">Next<br>Unit 6: Singular value decomposition</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/page.js"></script></body></html>

@@ -22,30 +22,96 @@ All three rest on one idea: the **surprise** of an event.
 
 ## 3. The maths
 
-### 3.1 Softmax
+<details><summary>Symbols in this unit, and why these letters</summary>
 
-For scores (*logits*) $`z_1,\dots,z_n`$ and a temperature $`T>0`$:
+| Symbol | Say | What it is | Why this letter |
+|---|---|---|---|
+| $`z_i`$ | "z i" | the raw score of option $`i`$, also called a *logit* | only habit |
+| $`p_i`$ | "p i" | the probability of outcome $`i`$ | **p**robability |
+| $`\mathbf{q}`$ | "q" | a second set of probabilities, usually what the model believes | the letter after p |
+| $`T`$ | "T" | temperature: how evenly the choice is spread | borrowed from physics |
+| $`H`$ | "H" | entropy, the average surprise | Shannon took it from Boltzmann's *H-theorem* (see the story in 3.3) |
+| $`L`$ | "L" | the loss, the number that training makes small | **l**oss |
+| $`D_{\mathrm{KL}}`$ | "the KL divergence" | extra surprise from wrong beliefs | **d**ivergence, by **K**ullback and **L**eibler |
+| $`\sum`$ | "the sum over" | add up one term for each outcome | a Greek capital S, for *sum* |
+| $`\ln`$ | "log" | the natural logarithm | Latin *logarithmus naturalis* |
+| $`\Vert`$ | "from" or "relative to" | separates the truth from the belief in $`D_{\mathrm{KL}}`$ | only a separator |
+
+**Bold means a whole list.** $`\mathbf{p}`$ is all the probabilities together. $`p_i`$ is one of them.
+
+**Watch out:** letters are reused. In [Unit 9](U09_Taylor_Hessian.md) $`H`$ is the Hessian matrix, not an entropy. In [Unit 2](U02_Matrices_Determinants.md) $`L`$ is a triangular matrix, and in [Unit 12](U12_Constrained_Optimisation.md) a curly $`\mathcal{L}`$ is the Lagrangian. The surrounding text tells you which one is meant.
+
+</details>
+
+### 3.1 Softmax: from scores to shares
 
 ```math
 \boxed{p_i=\frac{e^{z_i/T}}{\sum_je^{z_j/T}}}
 ```
 
-The exponential makes everything positive, and the division makes the sum 1. Four facts:
+> **Say it:** Every option turns its score into a positive strength. Its probability is its share of the total strength. The temperature decides how much a lead in score is worth.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`z_i/T`$ | the score, stretched or squeezed | a small $`T`$ exaggerates the differences, a large $`T`$ plays them down |
+| $`e^{\,\cdots}`$ | turn it into a strength above 0 | scores can be negative, probabilities can't |
+| $`\sum_je^{z_j/T}`$ | everybody's strength together | so that all the shares add up to 1 |
+| the fraction | my part of the whole | this makes it a probability |
+
+$`i`$ is the option you ask about. $`j`$ walks through *all* options, including $`i`$. Two letters are needed because two different things are going on.
+
+</details>
+
+<!-- live:softmax -->
+
+Four facts:
 
 - **Only differences count.** Add $`c`$ to every score: top and bottom are both multiplied by $`e^{c/T}`$, which cancels.
-- **Ratios are exponential:** $`\dfrac{p_i}{p_j}=e^{(z_i-z_j)/T}`$.
-- **Limits:** for $`T\to0`$ the highest score gets everything ("argmax"). For $`T\to\infty`$ all get $`\tfrac1n`$.
-- **Two classes give the sigmoid:** $`p_1=\dfrac1{1+e^{-(z_1-z_2)}}`$ for $`T=1`$.
+- **A lead multiplies.** $`\dfrac{p_i}{p_j}=e^{(z_i-z_j)/T}`$: each extra point of lead multiplies the odds by the same factor, about 2.7 for $`T=1`$.
+- **Extremes:** for $`T\to0`$ the highest score gets everything. For $`T\to\infty`$ all get the same share, $`\tfrac1n`$.
+- **Two options give the sigmoid:** $`p_1=\dfrac1{1+e^{-(z_1-z_2)}}`$ for $`T=1`$.
 
-### 3.2 Surprise
+<details><summary>Story: an old formula with a new name</summary>
 
-How surprised are you when something with probability $`p`$ happens? We want a certain event to give 0, rarer events to give more, and the surprises of independent events to **add up**. Probabilities of independent events multiply, so we need a function that turns products into sums. That is the logarithm:
+Physicists had used this formula for gas molecules since the 19th century (section 5). The name *softmax* came much later. John Bridle, who worked on speech recognition at a British research laboratory, introduced it for neural networks around 1989–90. The name is a good memory hook: it is a *soft* version of "take the maximum". The largest score gets the most, but not everything.
+
+Source: [Softmax function, Wikipedia](https://en.wikipedia.org/wiki/Softmax_function), which cites Bridle's papers.
+
+</details>
+
+### 3.2 Surprise: what a probability feels like
 
 ```math
 \text{surprise}=-\ln p
 ```
 
+> **Say it:** The less likely you thought something was, the more it surprises you when it happens. Something certain doesn't surprise you at all.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`p`$ | how likely you thought it was | between 0 and 1 |
+| $`\ln p`$ | how many times you must multiply to get there | turns "and then this also happened" from multiplying into adding |
+| the minus sign | flip it to a positive number | the log of a number below 1 is negative |
+
+</details>
+
+**Why a logarithm?** You toss two coins and both show heads. The probabilities multiply, $`\tfrac12\cdot\tfrac12`$. But the surprises should **add up**: two surprising things are twice as surprising as one. The logarithm is the function that turns products into sums.
+
+**A picture to keep:** an alarm that rings every day tells you nothing. An alarm that has been silent for ten years tells you a lot. Same sound, different probability, different information.
+
 With $`\ln`$ the unit is the *nat*, with $`\log_2`$ it is the *bit*. One bit is the surprise of a fair coin toss. (1 nat ≈ 1.443 bits.)
+
+<details><summary>Story: where the word "bit" comes from</summary>
+
+In 1948 Claude Shannon needed a name for the unit of information in base 2. He called the units "binary digits, or more briefly *bits*, a word suggested by J. W. Tukey". Tukey was a statistician, and the suggestion is now in every computer manual. Shannon's example was practical: a relay or a switch with two stable positions can store one bit, and $`N`$ of them can store $`N`$.
+
+Source: [Shannon (1948), *A Mathematical Theory of Communication*](https://people.csail.mit.edu/dmoshkov/courses/codes/shannon1948.pdf), introduction.
+
+</details>
 
 ### 3.3 Entropy: the average surprise
 
@@ -53,25 +119,66 @@ With $`\ln`$ the unit is the *nat*, with $`\log_2`$ it is the *bit*. One bit is 
 H(\mathbf{p})=-\sum_ip_i\ln p_i
 ```
 
-(Use $`0\ln0=0`$.) It is 0 if one outcome is certain, and largest, $`\ln n`$, if all $`n`$ outcomes are equally likely (problem 8).
+> **Say it:** Entropy is the average surprise. Take how surprising each outcome is, weight it by how often that outcome happens, and add it all up.
 
-In bits, entropy has a concrete meaning: it is the smallest average number of yes/no questions you need to find out what happened. No lossless compression can do better on average.
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words | Why it is there |
+|---|---|---|
+| $`-\ln p_i`$ | how surprising outcome $`i`$ is | the surprise of 3.2; the minus sign was moved to the front |
+| $`p_i`$ in front | how often you meet that surprise | rare events are shocking, but they rarely happen |
+| $`\sum_i`$ | over all outcomes | a weighted sum is an average, as in [Unit P1](P01_Probability_Basics.md) |
+| $`H(\mathbf{p})`$ | one number for the whole list | large means hard to predict |
+
+Read it from the inside out: *surprise, weighted, summed*.
+
+</details>
+
+(Use $`0\ln0=0`$.) Entropy is 0 if one outcome is certain. It is largest, $`\ln n`$, if all $`n`$ outcomes are equally likely (problem 8).
+
+In bits it has a very practical meaning: it is the smallest average number of yes/no questions you need to find out what happened. No lossless compression can do better on average. That is why a text file shrinks a lot when you zip it, and a file of random numbers doesn't shrink at all.
+
+<details><summary>Story: why the letter H, and a famous quote that may not be true</summary>
+
+Shannon wrote down three things that any measure of uncertainty should satisfy, and found that only one formula does. He called it $`H`$ and said why: the same form was known from statistical mechanics, where $`H`$ is "the H in Boltzmann's famous H theorem". So the letter has nothing to do with the word *entropy*. It is a quiet bow to physics.
+
+There is a better-known story. John von Neumann is said to have told Shannon to call it entropy, because nobody knows what entropy really is, so in a debate he would always have the advantage. The story goes back to Myron Tribus, who talked to Shannon in 1961. But in a later interview Shannon said that he didn't think von Neumann had suggested it. Enjoy it, but don't quote it as a fact.
+
+Sources: [Shannon (1948)](https://people.csail.mit.edu/dmoshkov/courses/codes/shannon1948.pdf), section 6; on the quote, [*Entropy? Honest!*](https://arxiv.org/pdf/1705.02223) and [a 2025 paper that calls it unconfirmed](https://arxiv.org/pdf/2503.10145).
+
+</details>
 
 ### 3.4 Cross-entropy: surprise with the wrong expectations
-
-Events follow $`\mathbf{p}`$, but you expect $`\mathbf{q}`$. Your average surprise is
 
 ```math
 H(\mathbf{p},\mathbf{q})=-\sum_ip_i\ln q_i
 ```
 
-**In training,** $`\mathbf{p}`$ is the truth and $`\mathbf{q}`$ is the model. If the right answer is class $`c`$, then $`\mathbf{p}`$ is 1 at $`c`$ and 0 elsewhere, and only one term is left:
+> **Say it:** Cross-entropy is your average surprise when the world follows p but you believe q.
+
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words |
+|---|---|
+| $`-\ln q_i`$ | how surprised **you** are: that depends on what you **believe** |
+| $`p_i`$ in front | how often it really happens: that depends on the **world** |
+| $`\sum_i`$ | average over everything that can happen |
+
+It is the entropy formula with one change: inside the logarithm, the truth was replaced by the belief.
+
+</details>
+
+**In training,** $`\mathbf{p}`$ is the truth and $`\mathbf{q}`$ is the model. Usually there is one right answer, class $`c`$. Then $`p_c=1`$, all other $`p_i`$ are 0, and only one term is left:
 
 ```math
 \boxed{L=-\ln q_c}
 ```
 
-The loss is the model's surprise at the truth. Averaged over all examples, minimising it is the same as **maximising the likelihood**: the product of the probabilities that the model gave to what really happened.
+> **Say it:** The loss is how surprised the model is by the right answer.
+
+<!-- live:surprise -->
+
+Averaged over all examples, making this small is the same as **maximising the likelihood**: the product of the probabilities that the model gave to what really happened.
 
 ### 3.5 KL divergence: the avoidable part
 
@@ -79,19 +186,57 @@ The loss is the model's surprise at the truth. Averaged over all examples, minim
 D_{\mathrm{KL}}(\mathbf{p}\,\Vert \,\mathbf{q})=\sum_ip_i\ln\frac{p_i}{q_i}=H(\mathbf{p},\mathbf{q})-H(\mathbf{p})
 ```
 
-In words: total surprise = unavoidable surprise (the world is random) + extra surprise (your model is wrong). $`H(\mathbf{p})`$ doesn't depend on the model. So minimising the cross-entropy *is* minimising the KL divergence.
+> **Say it:** The KL divergence is the extra surprise you pay, on average, for believing q when the truth is p.
 
-**It is never negative.** Use $`\ln x\le x-1`$, where equality holds only at $`x=1`$ (the curve $`\ln x`$ lies below its tangent at 1):
+<details open><summary>Piece by piece</summary>
+
+| Piece | In plain words |
+|---|---|
+| $`\dfrac{p_i}{q_i}`$ | how many times more often it happens than you expected |
+| $`\ln\dfrac{p_i}{q_i}`$ | the extra surprise for this outcome: 0 if you were right, positive if you had underestimated it |
+| $`p_i`$ in front | weighted by how often it really happens |
+| $`H(\mathbf{p},\mathbf{q})-H(\mathbf{p})`$ | the total surprise minus the part that nobody can avoid |
+
+</details>
+
+<!-- live:kl -->
+
+So: **total surprise = unavoidable surprise** (the world is random) **+ extra surprise** (your model is wrong). $`H(\mathbf{p})`$ doesn't depend on the model. So minimising the cross-entropy *is* minimising the KL divergence.
+
+**It is never negative.** In words: no belief, on average, leaves you less surprised than the truth does. It is 0 exactly when $`\mathbf{q}=\mathbf{p}`$.
+
+<details><summary>Why it is true (proof)</summary>
+
+The curve $`\ln x`$ lies below its tangent at 1, so $`\ln x\le x-1`$, with equality only at $`x=1`$. Use it with $`x=q_i/p_i`$:
 
 ```math
 -D_{\mathrm{KL}}(\mathbf{p}\,\Vert \,\mathbf{q})=\sum_ip_i\ln\frac{q_i}{p_i}\le\sum_ip_i\left(\frac{q_i}{p_i}-1\right)=\sum_iq_i-\sum_ip_i\le0
 ```
 
-(The sums run over outcomes with $`p_i>0`$.) So $`D_{\mathrm{KL}}\ge0`$, with equality exactly when $`\mathbf{q}=\mathbf{p}`$. $`\blacksquare`$
+| Step | What happens |
+|---|---|
+| first $`=`$ | turning the fraction over changes the sign of a logarithm |
+| $`\le`$ | each logarithm is replaced by something at least as large |
+| second $`=`$ | multiply out: $`p_i\cdot\tfrac{q_i}{p_i}=q_i`$ |
+| last $`\le0`$ | the $`p_i`$ add up to 1, and the $`q_i`$ to at most 1 |
 
-**It is not a distance.** $`D_{\mathrm{KL}}(\mathbf{p}\Vert \mathbf{q})\neq D_{\mathrm{KL}}(\mathbf{q}\Vert \mathbf{p})`$ in general (problem 4). If the model gives probability 0 to something that happens, the divergence is infinite: never say never.
+(The sums run over outcomes with $`p_i>0`$.) So $`D_{\mathrm{KL}}\ge0`$. Equality needs $`q_i=p_i`$ everywhere. $`\blacksquare`$
 
-### 3.6 The gradient
+</details>
+
+**It is not a distance.** Swapping the two gives a different number (problem 4). And if the model gives probability 0 to something that happens, the divergence is infinite: never say never.
+
+<details><summary>Story: two codebreakers and their measure</summary>
+
+Solomon Kullback and Richard Leibler didn't work at a university. They were mathematicians at the American code-breaking agency NSA and published their measure in 1951. Their question suits that job: *given the data, how well can I tell two explanations apart?* Their paper uses the word *divergence* for how far apart two populations are, which explains the $`D`$.
+
+That is also the best way to remember the order of the letters. $`\mathbf{p}`$ is what really sends the messages. $`\mathbf{q}`$ is the analyst's theory. The divergence says how quickly the messages will prove the theory wrong.
+
+Sources: [Richard Leibler, NSA](https://nsa.gov/About-Us/Current-Leadership/Article-View/Article/1643904/dr-richard-a-leibler); [Richard Leibler, Wikipedia](https://en.wikipedia.org/wiki/Richard_Leibler).
+
+</details>
+
+### 3.6 The gradient: what you said minus the truth
 
 With softmax and cross-entropy together ([Unit 8](U08_Gradients_Backprop.md), problem 7), for $`T=1`$:
 
@@ -99,19 +244,49 @@ With softmax and cross-entropy together ([Unit 8](U08_Gradients_Backprop.md), pr
 \frac{\partial L}{\partial\mathbf{z}}=\mathbf{q}-\mathbf{p}
 ```
 
-Prediction minus truth. The logarithm of the loss undoes the exponential of the softmax, so the gradient stays large as long as the model is badly wrong.
+> **Say it:** To see how the loss reacts to each score, compare what the model claimed with what was true. Claimed too much: push that score down. Claimed too little: pull it up.
 
-### 3.7 Perplexity
+<details open><summary>Piece by piece</summary>
 
-Language models are often judged by $`\text{perplexity}=e^{\text{average cross-entropy}}`$. A perplexity of 20 means: on average the model is as unsure as if it had to choose among 20 equally likely words.
+| Piece | In plain words |
+|---|---|
+| $`\dfrac{\partial L}{\partial\mathbf{z}}`$ | one slope for each score: how fast the loss changes if you nudge it |
+| $`\mathbf{q}`$ | what the model said |
+| $`\mathbf{p}`$ | what was true |
+
+The curly $`\partial`$ is said "partial" or simply "d". It warns you that there are several inputs and only one is being nudged.
+
+</details>
+
+The logarithm of the loss undoes the exponential of the softmax, so the gradient stays large as long as the model is badly wrong.
+
+### 3.7 Perplexity: a number you can picture
+
+```math
+\text{perplexity}=e^{\text{average loss}}
+```
+
+> **Say it:** The model is as unsure as if it had to pick among this many equally likely words.
+
+A perplexity of 20 means: as unsure as with a fair 20-sided die. The exponential undoes the logarithm and brings you back from "surprise" to "number of choices".
+
+<details><summary>Story: invented for machines that listen</summary>
+
+Perplexity wasn't invented for chatbots. Frederick Jelinek and his colleagues proposed it in 1977 for speech recognition. They wanted to say how hard a listening task is, and the size of the vocabulary turned out to be a poor measure. Out of 10 000 words, only a handful may fit after "good". What counts is how many words are *really* in play at each moment. Almost fifty years later, language models are still judged by the same number.
+
+Source: [Perplexity, Wikipedia](https://en.wikipedia.org/wiki/Perplexity), which cites the 1977 paper.
+
+</details>
 
 ### 3.8 Computing it safely
 
-$`e^{1000}`$ overflows in every floating-point format. Subtract the largest score first. By 3.1 that changes nothing:
+$`e^{1000}`$ is too large for any computer number. So subtract the largest score first. By 3.1 that changes nothing:
 
 ```math
 \ln\sum_je^{z_j}=m+\ln\sum_je^{z_j-m},\qquad m=\max_jz_j
 ```
+
+> **Say it:** Take the largest score out in front. Everything left in the exponent is zero or negative, so nothing can overflow.
 
 This is the *log-sum-exp trick*. It is the reason why libraries want the raw scores for the loss, and not your probabilities.
 
@@ -141,7 +316,7 @@ The maximum would be $`\ln4=1.386`$, so the model is fairly sure.
 
 **Step 5: the gradient in case (b).** $`\mathbf{q}-\mathbf{p}=(0.810,\;-0.890,\;0.040,\;0.040)`$. It adds up to 0 ✓. A step against it raises the second score and lowers the others.
 
-### The same thing in Python
+<details><summary>The same thing in Python</summary>
 
 ```python
 import numpy as np
@@ -160,6 +335,8 @@ for T in (0.5, 1, 2):
     print("T =", T, softmax([2, 1, 0], T).round(2))
 print("huge scores", softmax([1000, 1001]).round(3))
 ```
+
+</details>
 
 ## 5. Scenarios
 

@@ -1,14 +1,16 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 12: Constraints, Lagrange multipliers, duality and KKT</title>
-<meta name="description" content="Unit 12: Constraints, Lagrange multipliers, duality and KKT"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<meta name="description" content="Unit 12: Constraints, Lagrange multipliers, duality and KKT"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-12-constraints-lagrange-multipliers-duality-and-kkt">Unit 12: Constraints, Lagrange multipliers, duality and KKT</h1>
 <nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-the-slope-is-held-by-a-wall">The idea: the slope is held by a wall</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
+
 <p><strong>You need first:</strong> gradients from <a href="U08_Gradients_Backprop.html">Unit 8</a>, minima from <a href="U09_Taylor_Hessian.html">Unit 9</a>, convexity from <a href="U10_Gradient_Descent_Convexity.html">Unit 10</a>.<br><strong>After this unit you can:</strong> solve a minimum problem with equality or inequality constraints, write its dual, and use the KKT conditions.<br><strong>Time:</strong> about 3½ hours with the practice. This is the hardest unit so far. Split it over two days.</p>
-<h2 id="1-why-this-exists">1. Why this exists</h2>
+<details class="sec" open><summary><h2 id="1-why-this-exists">1. Why this exists</h2></summary>
 <p>Real problems come with rules. Build as much as possible, <em>but</em> stay inside the budget. Find the widest margin between two classes, <em>but</em> keep every point on its own side. At the best allowed point the slope is usually <strong>not</strong> zero: the function would like to go further, and a rule is in the way. So $\nabla f=\mathbf{0}$ no longer finds it.</p>
 <p>Lagrange's idea is to give every rule a price, and then solve a problem without rules.</p>
-<h2 id="2-the-idea-the-slope-is-held-by-a-wall">2. The idea: the slope is held by a wall</h2>
+</details>
+<details class="sec" open><summary><h2 id="2-the-idea-the-slope-is-held-by-a-wall">2. The idea: the slope is held by a wall</h2></summary>
 <figure><svg xmlns="http://www.w3.org/2000/svg" width="720" height="345" viewBox="0 0 720 345" role="img" aria-label="A wedge-shaped allowed region, with a circle around the origin touching it at one point">
 
 <defs><marker id="g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--two);stroke:none"/></marker><marker id="g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--acc);stroke:none"/></marker></defs>
@@ -23,7 +25,8 @@
 </svg>
 <figcaption>Find the allowed point nearest to the tower. Circles join points at equal distance. The best point is where a circle just touches the region. There, downhill (blue) points straight into the wall.</figcaption></figure>
 <p>At the best point you can't go lower without crossing the wall. So the downhill direction must point straight into the wall, with nothing left over <em>along</em> it. If there were a part along the wall, you could slide that way and improve. In symbols: $\nabla f$ and the gradient of the constraint lie on the same line.</p>
-<h2 id="3-the-maths">3. The maths</h2>
+</details>
+<details class="sec" open><summary><h2 id="3-the-maths">3. The maths</h2></summary>
 <h3 id="3-1-equality-constraints-lagrange-multipliers">3.1 Equality constraints: Lagrange multipliers</h3>
 <p>To minimise or maximise $f(\mathbf{x})$ subject to $h(\mathbf{x})=0$, form the <strong>Lagrangian</strong> and find where all its slopes vanish:</p>
 <div>$$\mathcal L(\mathbf{x},\nu)=f(\mathbf{x})+\nu\,h(\mathbf{x}),\qquad\nabla_{\mathbf{x}}\mathcal L=\mathbf{0},\qquad h(\mathbf{x})=0$$</div>
@@ -63,7 +66,8 @@
 <p>For a linear objective in two variables, draw the allowed region. If there is a best value, it occurs at a <strong>corner</strong>. So list the corners and compare. If the region is unbounded, also check that the objective can't keep improving in the open direction.</p>
 <h3 id="3-8-what-lambda-means">3.8 What $\lambda$ means</h3>
 <p>$\lambda_i$ is the <strong>shadow price</strong>: relax the rule from $g_i\le0$ to $g_i\le\epsilon$, and the best value of $f$ drops by about $\lambda_i\epsilon$. If $\lambda_i=0$, loosening that rule slightly gains nothing.</p>
-<h2 id="4-worked-example">4. Worked example</h2>
+</details>
+<details class="sec" open><summary><h2 id="4-worked-example">4. Worked example</h2></summary>
 <p>A signal tower is at $(0,0)$. The cost of a receiver at $(x,y)$ is the squared distance. The receiver must satisfy $3x+y\ge10$ and $x+y\le6$. Find the cheapest place.</p>
 <p><strong>Step 1: standard form.</strong> The first rule has the wrong direction, so flip it:</p>
 <div>$$\min x^2+y^2\quad\text{s.t.}\quad g_1=10-3x-y\le0,\qquad g_2=x+y-6\le0$$</div>
@@ -94,7 +98,8 @@ for tight in product([False, True], repeat=2):
     ok = np.all(G @ p &lt;= h + 1e-9) and np.all(lam &gt;= 0)
     print(tight, np.round(p, 3).tolist(), np.round(lam, 3).tolist(), "KKT" if ok else "rejected")</code></pre>
 <p>Exactly one of the four cases prints <code>KKT</code>: the point <code>[3.0, 1.0]</code> with the price <code>[2.0]</code>.</p>
-<h2 id="5-scenarios">5. Scenarios</h2>
+</details>
+<details class="sec" open><summary><h2 id="5-scenarios">5. Scenarios</h2></summary>
 <h3 id="physics-the-multiplier-is-a-force">Physics: the multiplier is a force</h3>
 <p>A ball of weight $mg$ hangs on a string of length $L$. It comes to rest where its potential energy $U=mgy$ is smallest, subject to $x^2+y^2=L^2$:</p>
 <div>$$\mathcal L=mgy+\nu(x^2+y^2-L^2),\qquad2\nu x=0,\qquad mg+2\nu y=0$$</div>
@@ -108,12 +113,15 @@ for tight in product([False, True], repeat=2):
 <p>That is the <strong>softmax with temperature $T$</strong>, used at the end of every language model and inside every attention layer. It isn't an arbitrary choice. It is the solution of a constrained problem. Physicists know the same formula as the <strong>Boltzmann distribution</strong>, with $z_i=-E_i$: the same mathematics decides how energy spreads among molecules.</p>
 <h3 id="where-this-comes-back">Where this comes back</h3>
 <ul><li><strong>PCA</strong> (<a href="U13_PCA.html">Unit 13</a>): maximise $\mathbf{b}^TS\mathbf{b}$ subject to $\Vert \mathbf{b}\Vert =1$. The multiplier turns out to be the eigenvalue.</li><li><strong>SVM</strong> (<a href="U14_SVM_Kernels.html">Unit 14</a>): a quadratic program. Complementary slackness explains support vectors.</li><li><strong>Weight decay</strong> is the price in "fit the data, but keep the weights small" (problem 10).</li><li><strong>Fine-tuning with feedback</strong> often improves a reward while limiting how far the model may move from the original, measured by the KL divergence. The penalty factor is a multiplier.</li></ul>
-<h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2>
+</details>
+<details class="sec" open><summary><h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2></summary>
 <ol><li><strong>Leaving out the $-\infty$ case.</strong> For a linear program, $D(\boldsymbol\lambda)=-\boldsymbol\lambda^T\mathbf{b}$ holds only when $\mathbf{c}+A^T\boldsymbol\lambda=\mathbf{0}$. Otherwise the minimum is $-\infty$.</li><li><strong>Losing the minus sign</strong> in $\mathbf{x}=-Q^{-1}(\mathbf{c}+A^T\boldsymbol\lambda)$.</li><li>Not converting $\ge$ to $\le$ before writing $\mathcal L$.</li><li>Accepting a case with a negative $\lambda$.</li><li>Requiring $\nu\ge0$ for equality constraints.</li><li>Assuming that Lagrange's method has found a minimum. It finds stationary points. Compare values and look at infinity (problem 8).</li><li>Quoting strong duality without checking convexity and Slater's condition. Equality constraints must be <strong>linear</strong>, not just convex.</li><li>Stopping at the algebra. Ask whether the answer makes sense: can the objective run off to $-\infty$?</li></ol>
-<h2 id="7-formula-card">7. Formula card</h2>
+</details>
+<details class="sec" open><summary><h2 id="7-formula-card">7. Formula card</h2></summary>
 <div class="scroll"><table><thead class="empty"><tr><th></th><th></th></tr></thead><tbody><tr><td>Standard form</td><td>$\min f$, $\;g_i\le0$, $\;h_j=0$</td></tr><tr><td>Lagrangian</td><td>$f+\sum\lambda_ig_i+\sum\nu_jh_j$, $\;\lambda\ge0$, $\nu$ free</td></tr><tr><td>KKT</td><td>stationarity; feasible; $\lambda\ge0$; $\lambda_ig_i=0$</td></tr><tr><td>Cases</td><td>each inequality: $\lambda_i=0$ or $g_i=0$; reject $g&gt;0$ or $\lambda&lt;0$</td></tr><tr><td>Dual</td><td>$\max_{\lambda\ge0,\nu}\min_{\mathbf{x}}\mathcal L$; always concave</td></tr><tr><td>Weak duality</td><td>dual value $\le$ primal value, always</td></tr><tr><td>Strong duality</td><td>convex + linear equalities + Slater</td></tr><tr><td>LP dual</td><td>$\max-\boldsymbol\lambda^T\mathbf{b}$, $\;\mathbf{c}+A^T\boldsymbol\lambda=\mathbf{0}$, $\;\boldsymbol\lambda\ge0$</td></tr><tr><td>QP</td><td>$\mathbf{x}=-Q^{-1}(\mathbf{c}+A^T\boldsymbol\lambda)$</td></tr><tr><td>Meaning of $\lambda$</td><td>how much the optimum improves per unit of relaxation</td></tr></tbody></table></div>
 <p><strong>Blank-page test.</strong> Without looking, write: why the gradients must be parallel; the four KKT conditions in words; the proof of weak duality; the conditions for strong duality; the dual of a linear program, including the $-\infty$ case.</p>
-<h2 id="8-practice">8. Practice</h2>
+</details>
+<details class="sec" open><summary><h2 id="8-practice">8. Practice</h2></summary>
 <p>Work on paper, then open the <a href="U12_Constrained_Optimisation_Solutions.html">solutions</a>.</p>
 <h3 id="easy">Easy</h3>
 <ol><li><strong>Scheduling.</strong> A cluster runs $x$ training jobs (value 4 each) and $y$ evaluation jobs (value 3 each). Maximise $Z=4x+3y$ subject to $2x+y\le10$ (GPU hours), $x+y\le7$ (slots) and $x,y\ge0$. Use the corner-point method.</li><li>Minimise $x^2+y^2$ subject to $x+y=2$.</li><li>Minimise $(x-2)^2$ subject to (a) $x\le1$ and (b) $x\le3$. Give $\lambda$ in each case and say what it means.</li></ol>
@@ -121,7 +129,9 @@ for tight in product([False, True], repeat=2):
 <ol start="4"><li><strong>Fooling a classifier (AI).</strong> You may change an image by a vector $\boldsymbol\delta$ with $\Vert \boldsymbol\delta\Vert ^2\le\varepsilon^2$. To first order the loss rises by $\mathbf{g}^T\boldsymbol\delta$, where $\mathbf{g}\neq\mathbf{0}$ is the gradient with respect to the image. Which $\boldsymbol\delta$ does the most damage, and how much? What changes if the rule is $|\delta_i|\le\varepsilon$ for every pixel?</li><li><strong>Nature is economical (physics).</strong> A current of 7 A splits among three parallel resistors of 1 Ω, 2 Ω and 4 Ω. Show that minimising the total heat $\sum I_k^2R_k$ subject to $\sum I_k=7$ gives the same currents as Ohm's law (the same voltage across each). What does the multiplier mean?</li><li>For $\min\tfrac12\Vert \mathbf{x}\Vert ^2$ subject to $A\mathbf{x}\le\mathbf{b}$, derive the dual function. Then use it to confirm that the closest point to the origin with $x_1+x_2\ge2$ has $\tfrac12\Vert \mathbf{x}\Vert ^2=1$.</li></ol>
 <h3 id="challenge">Challenge</h3>
 <ol start="7"><li><strong>The cheapest diet.</strong> Food 1 costs 2 per portion and food 2 costs 3. You need $x_1+x_2\ge4$ (protein), $x_1+2x_2\ge5$ (vitamins) and $x_1\ge0$. (a) Write it as $\min\mathbf{c}^T\mathbf{x}$, $A\mathbf{x}\le\mathbf{b}$. (b) Write the Lagrangian and its minimum over $\mathbf{x}$. (c) Write the dual problem and solve it. (d) Find the optimal diet and check strong duality. (e) What do $\lambda_1$ and $\lambda_2$ mean?</li><li>Use Lagrange multipliers for $f=x+2y$ on (a) the circle $x^2+y^2=5$ and (b) the hyperbola $xy=1$. Does the method settle the maximum and the minimum in each case?</li><li><strong>Water-filling (physics and communication).</strong> You split a power of 3 among three radio channels with noise levels $n=(1,2,5)$ to maximise $\sum\ln\left(1+\tfrac{p_i}{n_i}\right)$, with $p_i\ge0$ and $\sum p_i=3$. Use the KKT conditions. Where does the name come from?</li><li><strong>Weight budgets (AI).</strong> Without a budget, the best weights would be $\mathbf{a}$. With one, you minimise $\Vert \mathbf{w}-\mathbf{a}\Vert ^2$. (a) $\mathbf{a}=(3,4)$ with the budget $\Vert \mathbf{w}\Vert ^2\le1$. Find $\mathbf{w}$ and $\lambda$, and compare with ridge regression. (b) $\mathbf{a}=(3,1)$ with the budget $|w_1|+|w_2|\le1$. Show that $\mathbf{w}=(1,0)$. What is remarkable about that?</li></ol>
-<h2 id="9-read-more">9. Read more</h2>
+</details>
+<details class="sec" open><summary><h2 id="9-read-more">9. Read more</h2></summary>
 <ul><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> sections 7.2 (Lagrange multipliers) and 7.3 (linear and quadratic programs, duality).</li><li><strong>Boyd &amp; Vandenberghe, <em>Convex Optimization</em>:</strong> the standard reference on duality and KKT, including water-filling.</li><li><strong>Thomas &amp; Finney, <em>Calculus and Analytic Geometry</em>:</strong> Lagrange multipliers in two and three variables, with pictures.</li><li><strong>Aggarwal, <em>Linear Algebra and Optimization for Machine Learning</em>:</strong> constrained optimisation and duality for machine learning.</li></ul>
+</details>
 <nav class="pager"><a href="U11_Optimisers.html">Previous<br>Unit 11: SGD, momentum, AdaGrad, RMSProp and Adam</a><a href="U13_PCA.html">Next<br>Unit 13: Principal component analysis (PCA)</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/page.js"></script></body></html>

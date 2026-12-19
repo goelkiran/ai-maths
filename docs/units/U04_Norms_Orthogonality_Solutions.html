@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 4 solutions: Norms, inner products and orthogonality</title>
-<meta name="description" content="Unit 4 solutions: Norms, inner products and orthogonality"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<meta name="description" content="Unit 4 solutions: Norms, inner products and orthogonality"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-4-solutions-norms-inner-products-and-orthogonality">Unit 4 solutions: Norms, inner products and orthogonality</h1>
 <nav class="toc"><a href="#easy">Easy</a> <a href="#medium">Medium</a> <a href="#challenge">Challenge</a></nav>
+
 <p>Back to the <a href="U04_Norms_Orthogonality.html">unit</a>. Try each problem on paper first. If you get stuck, read only the first line of the solution, then go back.</p>
-<h2 id="easy">Easy</h2>
+<details class="sec" open><summary><h2 id="easy">Easy</h2></summary>
 <h3 id="problem-1">Problem 1</h3>
 <p><strong>Start:</strong> find $\mathbf{x}^T\mathbf{y}$, $\mathbf{x}^T\mathbf{x}$ and $\mathbf{y}^T\mathbf{y}$; everything else uses them.</p>
 <p>$\mathbf{x}^T\mathbf{y}=2-2+4=4$, $\;\mathbf{x}^T\mathbf{x}=9$, $\;\mathbf{y}^T\mathbf{y}=9$.</p>
@@ -20,7 +21,8 @@
 <p><strong>Elimination:</strong> with $A=\begin{bmatrix}2&amp;1\\1&amp;3\end{bmatrix}$,</p>
 <div>$$[A^TA\mid A^T]=\left[\begin{array}{rr|rr}5&amp;5&amp;2&amp;1\\5&amp;10&amp;1&amp;3\end{array}\right]\xrightarrow{R_2-R_1}\left[\begin{array}{rr|rr}5&amp;5&amp;2&amp;1\\0&amp;5&amp;-1&amp;2\end{array}\right]$$</div>
 <p>The rows on the right are $(2,1)$ and $(-1,2)$, the same answer. Dot product: $-2+2=0$ ✓</p>
-<h2 id="medium">Medium</h2>
+</details>
+<details class="sec" open><summary><h2 id="medium">Medium</h2></summary>
 <h3 id="problem-4">Problem 4</h3>
 <p><strong>Start:</strong> test each rule separately; one counterexample is enough to break a rule.</p>
 <p><strong>(a) A norm</strong> (the <em>max norm</em>, $\ell_\infty$). Scaling: $\max|\lambda x_i|=|\lambda|\max|x_i|$. Triangle: $|x_i+y_i|\le|x_i|+|y_i|\le\max|x_j|+\max|y_j|$ for each $i$. It is 0 only for $\mathbf{0}$.</p>
@@ -39,7 +41,8 @@
 <p><strong>Leftover:</strong> $(1,2,3)-\left(\tfrac73,\tfrac23,\tfrac53\right)=\left(-\tfrac43,\tfrac43,\tfrac43\right)$, with length $\tfrac43\sqrt3=\tfrac4{\sqrt3}\approx2.31$.</p>
 <p><strong>Check:</strong> the leftover is perpendicular to both vectors: $-\tfrac43+\tfrac43=0$ twice ✓</p>
 <p>This is a regression with three data points and two weights.</p>
-<h2 id="challenge">Challenge</h2>
+</details>
+<details class="sec" open><summary><h2 id="challenge">Challenge</h2></summary>
 <h3 id="problem-7">Problem 7</h3>
 <p><strong>Start:</strong> $(\mathbf{n}\mathbf{n}^T)^T=\mathbf{n}\mathbf{n}^T$ and $\mathbf{n}^T\mathbf{n}=1$.</p>
 <p><strong>(a)</strong> $R^T=R$, so it is symmetric. Then</p>
@@ -71,5 +74,6 @@
 <p><strong>(b)</strong></p>
 <div class="scroll"><table><thead><tr><th></th><th>Dot product</th><th>Cosine</th><th>Distance</th></tr></thead><tbody><tr><td>$\mathbf{k}_1=(1,1.2)$</td><td>2.2</td><td><strong>0.996</strong></td><td><strong>0.2</strong></td></tr><tr><td>$\mathbf{k}_2=(5,0)$</td><td><strong>5</strong></td><td>0.707</td><td>4.12</td></tr></tbody></table></div>
 <p>$\mathbf{k}_2$ wins by dot product only because it is long. By direction and by distance, $\mathbf{k}_1$ is clearly the better match. Without normalising, the choice of measure changes the result.</p>
+</details>
 <nav class="pager"><a href="U04_Norms_Orthogonality.html">Back to the unit</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/page.js"></script></body></html>

@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 8 solutions: Gradients, the chain rule and backpropagation</title>
-<meta name="description" content="Unit 8 solutions: Gradients, the chain rule and backpropagation"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<meta name="description" content="Unit 8 solutions: Gradients, the chain rule and backpropagation"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-8-solutions-gradients-the-chain-rule-and-backpropagation">Unit 8 solutions: Gradients, the chain rule and backpropagation</h1>
 <nav class="toc"><a href="#easy">Easy</a> <a href="#medium">Medium</a> <a href="#challenge">Challenge</a></nav>
+
 <p>Back to the <a href="U08_Gradients_Backprop.html">unit</a>. Try each problem on paper first. If you get stuck, read only the first line of the solution, then go back.</p>
-<h2 id="easy">Easy</h2>
+<details class="sec" open><summary><h2 id="easy">Easy</h2></summary>
 <h3 id="problem-1">Problem 1</h3>
 <p><strong>Start:</strong> hold $y$ constant for the first entry and $x$ for the second.</p>
 <p><strong>(a)</strong> $\nabla f=\big[\,2(2x+y^3)\cdot2,\;\;2(2x+y^3)\cdot3y^2\,\big]=\big[\,4(2x+y^3),\;\;6y^2(2x+y^3)\,\big]$</p>
@@ -20,7 +21,8 @@
 <ul><li>$\dfrac{\partial z}{\partial x}=2x$, $\qquad\dfrac{\partial z}{\partial y}=2y$</li><li>$\dfrac{dx}{dt}=e^t(\cos t-\sin t)$, $\qquad\dfrac{dy}{dt}=e^t(\sin t+\cos t)$</li></ul>
 <div>$$\frac{dz}{dt}=2e^{2t}\left[\cos t(\cos t-\sin t)+\sin t(\sin t+\cos t)\right]=2e^{2t}(\cos^2t+\sin^2t)=\boxed{2e^{2t}}$$</div>
 <p><strong>Check:</strong> substitute first: $z=e^{2t}(\cos^2t+\sin^2t)=e^{2t}$, so $z'=2e^{2t}$ ✓</p>
-<h2 id="medium">Medium</h2>
+</details>
+<details class="sec" open><summary><h2 id="medium">Medium</h2></summary>
 <h3 id="problem-4">Problem 4</h3>
 <p><strong>Start:</strong> use the identity for $\Vert A\mathbf{x}-\mathbf{b}\Vert ^2$, and treat each term separately.</p>
 <p><strong>(i)</strong> $\nabla L=2(X\mathbf{w}-\mathbf{y})^TX+2\lambda\mathbf{w}^T$. Set it to zero and transpose:</p>
@@ -40,7 +42,8 @@
 <p><strong>Backward:</strong></p>
 <div class="scroll"><table><thead><tr><th>Quantity</th><th>Calculation</th><th>Value</th></tr></thead><tbody><tr><td>$\partial L/\partial\hat y$</td><td>$2(\hat y-y)$</td><td>2</td></tr><tr><td>$\partial L/\partial w_2$</td><td>$2\cdot a$</td><td><strong>2</strong></td></tr><tr><td>$\partial L/\partial a$</td><td>$2\cdot w_2$</td><td>6</td></tr><tr><td>$\partial L/\partial z$</td><td>$6\cdot1$ (ReLU slope, since $z&gt;0$)</td><td>6</td></tr><tr><td>$\partial L/\partial w_1$</td><td>$6\cdot x$</td><td><strong>12</strong></td></tr><tr><td>$\partial L/\partial b$</td><td>$6\cdot1$</td><td><strong>6</strong></td></tr></tbody></table></div>
 <p><strong>Notice:</strong> 6 was computed once and used for both $w_1$ and $b$. That reuse is the whole point. Also, if $z$ had been negative, the ReLU slope would be 0 and neither $w_1$ nor $b$ would learn anything from this example (a "dead" neuron).</p>
-<h2 id="challenge">Challenge</h2>
+</details>
+<details class="sec" open><summary><h2 id="challenge">Challenge</h2></summary>
 <h3 id="problem-7">Problem 7</h3>
 <p><strong>Start:</strong> quotient rule, with $\partial S/\partial z_j=e^{z_j}$.</p>
 <p><strong>(a)</strong> If $i=j$: $\dfrac{e^{z_i}S-e^{z_i}e^{z_i}}{S^2}=p_i-p_i^2=p_i(1-p_i)$.</p>
@@ -70,5 +73,6 @@
 <p>It is a positive multiple of the position vector, so it points away from the origin. Its length is $r/r^3=1/r^2$. $\blacksquare$</p>
 <p>At $(1,2,2)$: $r=3$, $\mathbf{E}=\tfrac1{27}(1,2,2)$, with length $\tfrac19$ ✓</p>
 <p>The famous inverse-square law is the derivative of a $1/r$ potential. Gravity works the same way.</p>
+</details>
 <nav class="pager"><a href="U08_Gradients_Backprop.html">Back to the unit</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/page.js"></script></body></html>

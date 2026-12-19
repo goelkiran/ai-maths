@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 7 solutions: Limits, continuity and derivatives</title>
-<meta name="description" content="Unit 7 solutions: Limits, continuity and derivatives"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<meta name="description" content="Unit 7 solutions: Limits, continuity and derivatives"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-7-solutions-limits-continuity-and-derivatives">Unit 7 solutions: Limits, continuity and derivatives</h1>
 <nav class="toc"><a href="#easy">Easy</a> <a href="#medium">Medium</a> <a href="#challenge">Challenge</a></nav>
+
 <p>Back to the <a href="U07_Limits_Derivatives.html">unit</a>. Try each problem on paper first. If you get stuck, read only the first line of the solution, then go back.</p>
-<h2 id="easy">Easy</h2>
+<details class="sec" open><summary><h2 id="easy">Easy</h2></summary>
 <h3 id="problem-1">Problem 1</h3>
 <p><strong>(a) Start:</strong> factor the top: $\dfrac{(x-2)(x+2)}{x-2}=x+2$, which is allowed because $x\neq2$ on the way to the limit.</p>
 <p>So the limit is <strong>4</strong>, although the fraction has no value at $x=2$.</p>
@@ -21,7 +22,8 @@
 <div>$$f'(x)=\frac{2x(x+3)-(x^2+1)}{(x+3)^2},\qquad f'(1)=\frac{8-2}{16}=\mathbf{\frac38}$$</div>
 <p><strong>(b) Start:</strong> outside: fifth power. Inside: $2x^2-1$.</p>
 <div>$$g'(x)=5(2x^2-1)^4\cdot4x,\qquad g'(1)=5\cdot1\cdot4=\mathbf{20}$$</div>
-<h2 id="medium">Medium</h2>
+</details>
+<details class="sec" open><summary><h2 id="medium">Medium</h2></summary>
 <h3 id="problem-4">Problem 4</h3>
 <p><strong>Start:</strong> two conditions, continuity first.</p>
 <ul><li><strong>Continuous at 1:</strong> $m+c=\tfrac12$.</li><li><strong>Slopes match:</strong> the left slope is $x=1$, the right slope is $m$. So $m=1$.</li></ul>
@@ -34,7 +36,8 @@
 <p><strong>Start:</strong> multiply top and bottom by $\sqrt{x+h}+\sqrt x$.</p>
 <div>$$\frac{\sqrt{x+h}-\sqrt x}h\cdot\frac{\sqrt{x+h}+\sqrt x}{\sqrt{x+h}+\sqrt x}=\frac{(x+h)-x}{h\,(\sqrt{x+h}+\sqrt x)}=\frac1{\sqrt{x+h}+\sqrt x}\;\to\;\frac1{2\sqrt x}$$</div>
 <p>This needs $x&gt;0$. At $x=0$ the slope grows without limit, so there is no derivative there.</p>
-<h2 id="challenge">Challenge</h2>
+</details>
+<details class="sec" open><summary><h2 id="challenge">Challenge</h2></summary>
 <h3 id="problem-7">Problem 7</h3>
 <p><strong>Start:</strong> $x$ is in the base and in the exponent, so take logs: $\ln y=x\ln(x^2+1)$.</p>
 <p>Differentiate both sides, using the product rule on the right:</p>
@@ -60,5 +63,6 @@
 <p><strong>(a)</strong> $f'(x)=\sigma(x)+x\,\sigma(x)\big(1-\sigma(x)\big)$, and $f'(0)=\sigma(0)+0=\mathbf{\tfrac12}$.</p>
 <p><strong>(b)</strong> As $x\to\infty$, $\sigma\to1$ very quickly, so $f$ behaves like $x$ and $f'\to1$. As $x\to-\infty$, $\sigma$ falls like $e^x$, which beats the growth of $|x|$, so $f\to0$ and $f'\to0$. For large inputs it looks just like ReLU.</p>
 <p><strong>(c)</strong> It has no corner, and its slope isn't exactly 0 for moderately negative inputs. So a unit that gets negative inputs still receives a small signal and can recover, while a ReLU unit may be "dead".</p>
+</details>
 <nav class="pager"><a href="U07_Limits_Derivatives.html">Back to the unit</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/page.js"></script></body></html>

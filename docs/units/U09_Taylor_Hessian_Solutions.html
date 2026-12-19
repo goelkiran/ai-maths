@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 9 solutions: Taylor series, the Hessian, maxima and minima</title>
-<meta name="description" content="Unit 9 solutions: Taylor series, the Hessian, maxima and minima"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<meta name="description" content="Unit 9 solutions: Taylor series, the Hessian, maxima and minima"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-9-solutions-taylor-series-the-hessian-maxima-and-minima">Unit 9 solutions: Taylor series, the Hessian, maxima and minima</h1>
 <nav class="toc"><a href="#easy">Easy</a> <a href="#medium">Medium</a> <a href="#challenge">Challenge</a></nav>
+
 <p>Back to the <a href="U09_Taylor_Hessian.html">unit</a>. Try each problem on paper first. If you get stuck, read only the first line of the solution, then go back.</p>
-<h2 id="easy">Easy</h2>
+<details class="sec" open><summary><h2 id="easy">Easy</h2></summary>
 <h3 id="problem-1">Problem 1</h3>
 <p><strong>Start:</strong> $h'(t)=20-10t=0$ gives $t=2$.</p>
 <p>$h''(t)=-10&lt;0$, so it is a <strong>maximum</strong>, with $h(2)=20$ m. The parabola opens downwards everywhere, so it is also the global maximum.</p>
@@ -21,7 +22,8 @@
 <p><strong>Error:</strong> $f'''=\tfrac38(1+x)^{-5/2}$, which is at most $\tfrac38$ for $x\ge0$. So</p>
 <div>$$|\text{error}|\le\frac{3/8}{6}(0.1)^3=6.25\times10^{-5}$$</div>
 <p>The true value is $1.048809$, so the actual error is about $5.9\times10^{-5}$ ✓</p>
-<h2 id="medium">Medium</h2>
+</details>
+<details class="sec" open><summary><h2 id="medium">Medium</h2></summary>
 <h3 id="problem-4">Problem 4</h3>
 <p><strong>Start:</strong> $\sin\theta=\theta-\dfrac{\theta^3}6+\cdots$, with $\theta$ in <strong>radians</strong>.</p>
 <p><strong>(a)</strong> $\dfrac{\theta-\sin\theta}{\sin\theta}\approx\dfrac{\theta^3/6}{\theta}=\dfrac{\theta^2}6$.</p>
@@ -38,7 +40,8 @@
 <p><strong>Start:</strong> the test is silent, so look at the function itself near the origin.</p>
 <ul><li><strong>(a)</strong> $x^4+y^4\ge0$, with 0 only at the origin: <strong>minimum</strong>.</li><li><strong>(b)</strong> <strong>Maximum</strong>, for the same reason with the sign changed.</li><li><strong>(c)</strong> $x^3$ is negative on the left and positive on the right, so the origin is <strong>neither</strong>.</li></ul>
 <p><strong>Lesson:</strong> the same Hessian, three different answers. A zero Hessian says nothing at all, so never conclude anything from $D=0$.</p>
-<h2 id="challenge">Challenge</h2>
+</details>
+<details class="sec" open><summary><h2 id="challenge">Challenge</h2></summary>
 <h3 id="problem-7">Problem 7</h3>
 <p><strong>Start:</strong> compute the value, the slope and the curvature at 0, in that order.</p>
 <p><strong>(a)</strong> $L(0)=\ln2$. $L'(w)=\dfrac{-e^{-w}}{1+e^{-w}}=-\sigma(-w)$, so $L'(0)=-\tfrac12$. $L''(w)=\sigma(w)\sigma(-w)$, so $L''(0)=\tfrac14$.</p>
@@ -63,5 +66,6 @@
 <p><strong>($\Leftarrow$)</strong> If $Q$ is positive semi-definite, the last term is never negative, so $f\ge g$ everywhere.</p>
 <p><strong>($\Rightarrow$)</strong> If $f\ge g$ for all $\mathbf{x}$, then $\boldsymbol\delta^TQ\boldsymbol\delta\ge0$ for every $\boldsymbol\delta$, and that is the definition of positive semi-definite. $\blacksquare$</p>
 <p>A function that lies above all its tangent planes is <strong>convex</strong>, the subject of <a href="U10_Gradient_Descent_Convexity.html">Unit 10</a>.</p>
+</details>
 <nav class="pager"><a href="U09_Taylor_Hessian.html">Back to the unit</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/page.js"></script></body></html>

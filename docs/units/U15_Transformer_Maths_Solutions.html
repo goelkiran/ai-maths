@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 15 solutions: The maths of a transformer</title>
-<meta name="description" content="Unit 15 solutions: The maths of a transformer"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<meta name="description" content="Unit 15 solutions: The maths of a transformer"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-15-solutions-the-maths-of-a-transformer">Unit 15 solutions: The maths of a transformer</h1>
 <nav class="toc"><a href="#easy">Easy</a> <a href="#medium">Medium</a> <a href="#challenge">Challenge</a></nav>
+
 <p>Back to the <a href="U15_Transformer_Maths.html">unit</a>. Try each problem on paper first. If you get stuck, read only the first line of the solution, then go back.</p>
-<h2 id="easy">Easy</h2>
+<details class="sec" open><summary><h2 id="easy">Easy</h2></summary>
 <h3 id="problem-1">Problem 1</h3>
 <p><strong>Start:</strong> $d_k=\tfrac{512}8=64$.</p>
 <div class="scroll"><table><thead><tr><th>Object</th><th>Shape</th></tr></thead><tbody><tr><td>$X$</td><td>$10\times512$</td></tr><tr><td>$Q$ for one head</td><td>$10\times64$</td></tr><tr><td>$QK^T$ for one head</td><td>$(10\times64)(64\times10)=10\times10$</td></tr><tr><td>Output of one head</td><td>$(10\times10)(10\times64)=10\times64$</td></tr><tr><td>Output of the layer</td><td>8 heads side by side: $10\times512$, then $\times W_O$: $10\times512$</td></tr></tbody></table></div>
@@ -19,7 +20,8 @@
 <p><strong>Start:</strong> mean 5, variance $\tfrac{9+1+1+9}4=5$.</p>
 <div>$$\mathop{\mathrm{LN}}(\mathbf{x})=\tfrac1{\sqrt5}(-3,-1,1,3)\approx(-1.342,\,-0.447,\,0.447,\,1.342)$$</div>
 <p>$10\mathbf{x}+3$ has the mean 53 and the standard deviation $10\sqrt5$, and gives <strong>exactly the same result</strong>. Layer normalisation ignores shifts and positive scaling. Only the pattern counts.</p>
-<h2 id="medium">Medium</h2>
+</details>
+<details class="sec" open><summary><h2 id="medium">Medium</h2></summary>
 <h3 id="problem-4">Problem 4</h3>
 <p><strong>Start:</strong> count one layer, then multiply by 12.</p>
 <div class="scroll"><table><thead><tr><th>Part of one layer</th><th>Weights</th></tr></thead><tbody><tr><td>$W_Q,W_K,W_V,W_O$</td><td>$4d^2$</td></tr><tr><td>their biases</td><td>$4d$</td></tr><tr><td>$W_1$, $W_2$ ($d\to4d\to d$)</td><td>$8d^2$</td></tr><tr><td>their biases</td><td>$4d+d=5d$</td></tr><tr><td>two normalisations</td><td>$4d$</td></tr><tr><td><strong>Sum</strong></td><td>$12d^2+13d$</td></tr></tbody></table></div>
@@ -40,7 +42,8 @@
 <p>The distance is $1-3=-2$ positions, or $-60°$. For $\mathbf{q}=\mathbf{k}=(1,0)$ the score is $\cos60°=\mathbf{0.5}$.</p>
 <p>At positions 8 and 6 the distance is the same, so it is <strong>0.5</strong> again. At equal positions it is $\cos0°=\mathbf1$, the ordinary dot product.</p>
 <p>Directly: $\mathbf{q}$ is turned to 90° and $\mathbf{k}$ to 30°. The angle between them is 60° ✓</p>
-<h2 id="challenge">Challenge</h2>
+</details>
+<details class="sec" open><summary><h2 id="challenge">Challenge</h2></summary>
 <h3 id="problem-7">Problem 7</h3>
 <p><strong>Start:</strong> the scaled scores $1,\;0.5,\;1.5$ become $10,\;5,\;15$.</p>
 <p>Relative to the largest: $e^{-5}=0.0067$, $e^{-10}=0.00005$, $1$. So</p>
@@ -65,5 +68,6 @@
 <div>$$2\cdot32\cdot8192\cdot4096\cdot2\text{ bytes}=4\,294\,967\,296\text{ bytes}=\mathbf{4\text{ GiB}}$$</div>
 <p>That is for <em>one</em> conversation. It, and not the weights, often limits how many users one machine can serve.</p>
 <p><strong>(c)</strong> A quarter of the keys and values: <strong>1 GiB</strong>. This is called <em>grouped-query attention</em>.</p>
+</details>
 <nav class="pager"><a href="U15_Transformer_Maths.html">Back to the unit</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/page.js"></script></body></html>

@@ -1,14 +1,16 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit P1: Random variables, mean, variance and covariance</title>
-<meta name="description" content="Unit P1: Random variables, mean, variance and covariance"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<meta name="description" content="Unit P1: Random variables, mean, variance and covariance"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-p1-random-variables-mean-variance-and-covariance">Unit P1: Random variables, mean, variance and covariance</h1>
 <nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-total-weight-1-spread-over-the-possible-values">The idea: total weight 1, spread over the possible values</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
+
 <p><strong>You need first:</strong> derivatives from <a href="U07_Limits_Derivatives.html">Unit 7</a>, and matrix products from <a href="U02_Matrices_Determinants.html">Unit 2</a> for the covariance matrix. Integration is introduced here.<br><strong>After this unit you can:</strong> check whether a distribution is valid, find means and variances for discrete and continuous variables, and read a covariance matrix.<br><strong>Time:</strong> about 2½ hours with the practice. This is a side unit. Do it any time after Unit 7, and best before <a href="U13_PCA.html">Unit 13</a>.</p>
-<h2 id="1-why-this-exists">1. Why this exists</h2>
+<details class="sec" open><summary><h2 id="1-why-this-exists">1. Why this exists</h2></summary>
 <p>Models deal with things we don't know exactly: the label of an image, the position of a robot, the noise in a sensor. Probability puts numbers on "how likely". Two summaries do most of the work: the <strong>mean</strong> (where the values are centred) and the <strong>variance</strong> (how far they spread).</p>
 <p>You need no earlier knowledge of integration. Section 3.3 introduces as much as this unit uses.</p>
-<h2 id="2-the-idea-total-weight-1-spread-over-the-possible-values">2. The idea: total weight 1, spread over the possible values</h2>
+</details>
+<details class="sec" open><summary><h2 id="2-the-idea-total-weight-1-spread-over-the-possible-values">2. The idea: total weight 1, spread over the possible values</h2></summary>
 <figure><svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" role="img" aria-label="Left: bar heights of a discrete distribution. Right: area under a density">
 
 <g class="ax"><path d="M40 250H340M400 250H690M430 250V30"/></g>
@@ -20,7 +22,8 @@
 <g class="t"><text x="69" y="266">0</text><text x="115" y="266">1</text><text x="155" y="266">2</text><text x="207" y="266">3</text><text x="253" y="266">4</text><text x="299" y="266">5</text><text x="426" y="266">0</text><text x="496" y="266">1</text><text x="555" y="266">2</text><text x="636" y="266">3</text><text x="140" y="294">mean 2.1</text><text x="545" y="294">mean 2</text><text x="60" y="24">Discrete: heights add up to 1</text><text x="430" y="24">Continuous: total area is 1</text></g>
 </svg>
 <figcaption>Left: the chance of each value is the height of its bar. Right: the chance of landing between 1 and 2 is the darker area. The mean is the point where the picture would balance.</figcaption></figure>
-<h2 id="3-the-maths">3. The maths</h2>
+</details>
+<details class="sec" open><summary><h2 id="3-the-maths">3. The maths</h2></summary>
 <h3 id="3-1-the-rules-of-probability">3.1 The rules of probability</h3>
 <ul><li>The <strong>sample space</strong> $\Omega$ is the set of all outcomes. An <strong>event</strong> is a part of it.</li><li>$P(E)\ge0$, $\;P(\Omega)=1$, and for events that can't happen together, the probabilities add.</li><li>From these: $P(\text{not }E)=1-P(E)$ and $P(A\cup B)=P(A)+P(B)-P(A\cap B)$.</li></ul>
 <p><strong>Conditional probability</strong> is the chance of $A$ once you know that $B$ happened:</p>
@@ -69,7 +72,8 @@
 <h3 id="3-9-three-distributions-to-know">3.9 Three distributions to know</h3>
 <div class="scroll"><table><thead><tr><th></th><th>Formula</th><th>Mean</th><th>Variance</th></tr></thead><tbody><tr><td><strong>Bernoulli</strong> (yes/no)</td><td>$P(1)=p,\;P(0)=1-p$</td><td>$p$</td><td>$p(1-p)$</td></tr><tr><td><strong>Uniform</strong> on $[a,b]$</td><td>$f=\tfrac1{b-a}$</td><td>$\tfrac{a+b}2$</td><td>$\tfrac{(b-a)^2}{12}$</td></tr><tr><td><strong>Gaussian</strong> $N(\mu,\sigma^2)$</td><td>$\tfrac1{\sigma\sqrt{2\pi}}e^{-(x-\mu)^2/2\sigma^2}$</td><td>$\mu$</td><td>$\sigma^2$</td></tr></tbody></table></div>
 <p>For a Gaussian, about 68% of the values lie within $1\sigma$ of the mean and about 95% within $2\sigma$.</p>
-<h2 id="4-worked-example">4. Worked example</h2>
+</details>
+<details class="sec" open><summary><h2 id="4-worked-example">4. Worked example</h2></summary>
 <p>Particles hit a round detector with a radius of 3 cm, evenly spread over its area. Let $X$ be the distance from the centre. Larger rings have more area, so larger distances are more likely: the density is $f(x)=\tfrac29x$ for $0\le x\le3$ and 0 otherwise. Check that it is a valid density. Find the mean and the variance, and say what they mean.</p>
 <p><strong>Step 1: valid?</strong> $f\ge0$ on $[0,3]$ ✓, and</p>
 <div>$$\int_0^3\tfrac29x\,dx=\tfrac29\left[\tfrac{x^2}2\right]_0^3=\tfrac29\cdot4.5=1\;✓$$</div>
@@ -96,7 +100,8 @@ print("total", round(weight.sum(), 4), " mean", round(mean, 4), " variance", rou
 u = np.random.default_rng(0).random(1_000_000)
 sample = 3 * np.sqrt(u)
 print("simulated", sample.mean().round(2), sample.var().round(2))</code></pre>
-<h2 id="5-scenarios">5. Scenarios</h2>
+</details>
+<details class="sec" open><summary><h2 id="5-scenarios">5. Scenarios</h2></summary>
 <h3 id="physics-how-fast-is-the-air-around-you">Physics: how fast is the air around you?</h3>
 <p>The speed of a gas molecule along one axis is random. It follows a Gaussian with mean 0 and variance $\sigma^2=kT/m$, where $k$ is Boltzmann's constant, $T$ the temperature and $m$ the mass. The <em>average velocity</em> is 0, because the air in the room isn't going anywhere. But the molecules aren't still. Use $E[v^2]=\mathop{\mathrm{Var}}+\text{mean}^2$ for all three axes:</p>
 <div>$$E[v_x^2+v_y^2+v_z^2]=3\,\frac{kT}m\qquad\Longrightarrow\qquad\tfrac12m\,E[v^2]=\tfrac32kT$$</div>
@@ -110,12 +115,15 @@ print("simulated", sample.mean().round(2), sample.var().round(2))</code></pre>
 <p>During training, dropout keeps each activation with probability $p$ and divides it by $p$. Its output is $x/p$ with probability $p$ and 0 otherwise. So the mean is $p\cdot\tfrac xp=x$: on average nothing changes, and the layer can be used without dropout later. The variance is $x^2\,\tfrac{1-p}p$, which is the noise that makes the network robust.</p>
 <h3 id="where-this-comes-back">Where this comes back</h3>
 <ul><li><strong>PCA</strong> (<a href="U13_PCA.html">Unit 13</a>) finds the direction $\mathbf{b}$ with the largest $\mathbf{b}^T\Sigma\mathbf{b}$.</li><li><strong>SGD</strong> (<a href="U11_Optimisers.html">Unit 11</a>): the mini-batch gradient has the right <em>mean</em>. The batch size controls its <em>variance</em>.</li><li><strong>Entropy, cross-entropy and KL divergence</strong> (<a href="P02_Softmax_Entropy_KL.html">Unit P2</a>) are expected values of logarithms.</li><li><strong>VAEs and diffusion models</strong> sample with $x=\mu+\sigma\varepsilon$, where $\varepsilon\sim N(0,1)$ (problem 10).</li><li><strong>Robots</strong> use Bayes' rule each time they sense something (problem 9), and combine estimates by their variances (problem 8).</li></ul>
-<h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2>
+</details>
+<details class="sec" open><summary><h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2></summary>
 <ol><li>Not checking that the total is 1 before doing anything else.</li><li>Treating a density value as a probability.</li><li>Confusing $E[X^2]$ with $(E[X])^2$. The difference between them <em>is</em> the variance.</li><li>A <strong>negative variance</strong>: you subtracted in the wrong order, or made an arithmetic slip.</li><li>Writing $\mathop{\mathrm{Var}}(aX)=a\mathop{\mathrm{Var}}(X)$. It is $a^2$.</li><li>Adding variances when the variables are related. You need the $2\mathop{\mathrm{Cov}}$ term.</li><li>Concluding "independent" from covariance 0.</li><li>Giving the variance as a spread in the original units. Its unit is <em>squared</em> (cm²). Use $\sigma$ to describe the spread.</li><li>Mixing up $P(A\mid B)$ and $P(B\mid A)$. "Most positive tests come from sick people" and "most sick people test positive" are different claims.</li></ol>
-<h2 id="7-formula-card">7. Formula card</h2>
+</details>
+<details class="sec" open><summary><h2 id="7-formula-card">7. Formula card</h2></summary>
 <div class="scroll"><table><thead class="empty"><tr><th></th><th></th></tr></thead><tbody><tr><td>Valid pmf / pdf</td><td>never negative; adds up to 1 / total area 1</td></tr><tr><td>Bayes</td><td>$P(A\mid B)=P(B\mid A)P(A)/P(B)$</td></tr><tr><td>Integral</td><td>$\int_a^bf=F(b)-F(a)$ with $F'=f$; $\;\int x^n=\tfrac{x^{n+1}}{n+1}$</td></tr><tr><td>Mean</td><td>$\sum xp(x)$ or $\int xf(x)dx$; $\;E[aX+b]=aE[X]+b$</td></tr><tr><td>Variance</td><td>$E[X^2]-\mu^2$; $\;\mathop{\mathrm{Var}}(aX+b)=a^2\mathop{\mathrm{Var}}(X)$</td></tr><tr><td>Covariance</td><td>$E[XY]-\mu_X\mu_Y$</td></tr><tr><td>Sum</td><td>$\mathop{\mathrm{Var}}(X+Y)=\mathop{\mathrm{Var}}X+\mathop{\mathrm{Var}}Y+2\mathop{\mathrm{Cov}}$</td></tr><tr><td>Vector</td><td>$\mathop{\mathrm{Var}}(\mathbf{b}^T\mathbf{x})=\mathbf{b}^T\Sigma\mathbf{b}$</td></tr></tbody></table></div>
 <p><strong>Blank-page test.</strong> Without looking, write: the conditions for a pmf and a pdf; why an integral reverses a derivative; the proof that $\mathop{\mathrm{Var}}(X)=E[X^2]-\mu^2$; what happens to mean and variance under $aX+b$; an example with covariance 0 but not independent; Bayes' rule.</p>
-<h2 id="8-practice">8. Practice</h2>
+</details>
+<details class="sec" open><summary><h2 id="8-practice">8. Practice</h2></summary>
 <p>Work on paper, then open the <a href="P01_Probability_Basics_Solutions.html">solutions</a>.</p>
 <h3 id="easy">Easy</h3>
 <ol><li>A program calls a web service and repeats the call if it fails. $X$ is the number of repeats:</li></ol>
@@ -126,7 +134,9 @@ print("simulated", sample.mean().round(2), sample.var().round(2))</code></pre>
 <ol start="4"><li>In problem 1, every call takes 5 seconds plus 2 seconds for each repeat. Find the mean, the variance and the standard deviation of the total time.</li><li>$f(x)=c\,x(2-x)$ on $[0,2]$ and 0 elsewhere. Find $c$, the mean, the variance and $P(X\le\tfrac12)$.</li><li>For the data $(1,2),(3,3),(4,7),(8,8)$, find the covariance matrix (divide by $n$) and the correlation.</li><li>$X$ is $-1$, $0$ or $1$, each with probability $\tfrac13$, and $Y=X^2$. Find $\mathop{\mathrm{Cov}}(X,Y)$. Are they independent?</li></ol>
 <h3 id="challenge">Challenge</h3>
 <ol start="8"><li><strong>Combining sensors (physics).</strong> Two independent sensors measure the same distance without bias. Their variances are 4 and 1. You combine them as $Z=wX_1+(1-w)X_2$. Which $w$ gives the smallest variance, and what is it?</li><li><strong>A robot and a door (AI).</strong> A robot believes that a door is open with probability 0.5. Its sensor says "open" with probability 0.6 if the door is open and 0.3 if it is closed. It says "open". What should the robot believe now? It senses again, independently, and gets "open" again. And now?</li><li>$\varepsilon$ has mean 0 and variance 1, and $X=\mu+\sigma\varepsilon$. (a) Find the mean and variance of $X$. (b) Find $E[X^2]$. (c) Prove that $\mathop{\mathrm{Var}}(\mathbf{b}^T\mathbf{x})=\mathbf{b}^T\Sigma\mathbf{b}$ for a random vector $\mathbf{x}$ with covariance matrix $\Sigma$.</li></ol>
-<h2 id="9-read-more">9. Read more</h2>
+</details>
+<details class="sec" open><summary><h2 id="9-read-more">9. Read more</h2></summary>
 <ul><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> sections 6.1 to 6.5 (probability, Bayes' rule, mean and covariance, the Gaussian).</li><li><strong>Kreyszig, <em>Advanced Engineering Mathematics</em>:</strong> the chapters on probability and statistics.</li><li><strong>Thomas &amp; Finney, <em>Calculus and Analytic Geometry</em>:</strong> integration as area, and the fundamental theorem.</li><li><strong>Vaswani et al. (2017), "Attention Is All You Need":</strong> the original argument for dividing by $\sqrt{d_k}$.</li></ul>
+</details>
 <nav class="pager"><a href="U07_Limits_Derivatives.html">Previous<br>Unit 7: Limits, continuity and derivatives</a><a href="U08_Gradients_Backprop.html">Next<br>Unit 8: Gradients, the chain rule and backpropagation</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/page.js"></script></body></html>

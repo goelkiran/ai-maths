@@ -5,8 +5,9 @@ from diagnostic import Q
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); U = os.path.join(ROOT, 'units'); D = os.path.join(ROOT, 'docs')
 REPO = 'https://github.com/goelkiran/ai-maths'
 ORDER = ['U01', 'U02', 'U03', 'U04', 'U05', 'U06', 'U07', 'P01', 'U08', 'P02', 'U09', 'U10', 'U11', 'U12', 'U13', 'U14', 'U15']
-CSS = """:root{--bg:#fff;--fg:#1d2430;--mut:#5b6575;--line:#d9dee6;--soft:#f5f7fa;--acc:#1f5fbf;--two:#c2570c;--good:#1b7a43}
-@media(prefers-color-scheme:dark){:root{--bg:#14181f;--fg:#e4e8ee;--mut:#9aa5b5;--line:#323a47;--soft:#1c222c;--acc:#7fb0ff;--two:#ff9d57;--good:#6fd39a}}
+DARK = '--bg:#14181f;--fg:#e4e8ee;--mut:#9aa5b5;--line:#323a47;--soft:#1c222c;--acc:#7fb0ff;--two:#ff9d57;--good:#6fd39a;color-scheme:dark'
+CSS = """:root{--bg:#fff;--fg:#1d2430;--mut:#5b6575;--line:#d9dee6;--soft:#f5f7fa;--acc:#1f5fbf;--two:#c2570c;--good:#1b7a43;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){""" + DARK + """}}:root[data-theme=dark]{""" + DARK + """}
 *{box-sizing:border-box}html{scroll-padding-top:12px}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 "Segoe UI",system-ui,sans-serif}
 main{max-width:780px;margin:0 auto;padding:20px 20px 96px}h1{font-size:2rem;line-height:1.2;margin:0 0 16px;text-wrap:balance}
 h2{font-size:1.4rem;margin:56px 0 12px;padding-top:16px;border-top:1px solid var(--line)}h3{font-size:1.1rem;margin:32px 0 8px}
@@ -18,9 +19,19 @@ pre{background:var(--soft);padding:14px 16px;overflow-x:auto;font:14px/1.55 Cons
 blockquote{margin:0 0 16px;padding:12px 16px;background:var(--soft);border-radius:6px}blockquote p{margin:0}
 .katex-display{overflow-x:auto;overflow-y:hidden;padding:6px 0}figure{margin:16px 0 24px}figure svg{width:100%;height:auto}figcaption{color:var(--mut);font-size:.9em}
 .ax path{stroke:var(--mut);fill:none}.l1 path{stroke:var(--acc);stroke-width:3;fill:none}.l2 path{stroke:var(--two);stroke-width:3;fill:none}.l2 .dash{stroke-dasharray:8 8}figure circle{fill:var(--fg)}figure text{fill:var(--fg);font:14px "Segoe UI",system-ui,sans-serif}
+button{font:inherit;font-size:.92em;padding:5px 12px;min-height:34px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer}button:hover{border-color:var(--acc)}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:3px}
+.top button{margin:-4px 0}.view{display:flex;gap:8px;margin:0 0 8px}
+blockquote.say{background:none;border-radius:0;padding:2px 0 2px 16px;border-left:3px solid var(--acc);font-size:1.08em}
+details{margin:0 0 16px}summary{cursor:pointer;padding:5px 0;color:var(--acc);font-size:.95em;width:fit-content}details.note[open]{padding-bottom:4px}details.note>.in{padding:4px 0 0 18px;border-left:1px solid var(--line)}details.note table{font-size:.93em}
+details.sec{margin:0}details.sec>summary{display:flex;align-items:baseline;gap:10px;width:auto;color:var(--fg);font-size:1em;border-top:1px solid var(--line);margin:48px 0 12px;padding:16px 0 0;list-style:none}details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary h2{margin:0;padding:0;border:0}details.sec>summary::after{content:"Show";margin-left:auto;color:var(--acc);font-size:.9em}details.sec[open]>summary::after{content:"Hide"}
+.live{margin:20px 0 26px;padding:16px 18px 12px;background:var(--soft);border-radius:8px}.live svg{width:100%;height:auto;display:block}.live-title{font-weight:600;margin:0 0 6px}.live text{fill:var(--fg);font:14px "Segoe UI",system-ui,sans-serif}
+.live .axis{stroke:var(--mut);fill:none}.live .line-a{stroke:var(--acc);stroke-width:3;fill:none}.live .dash{stroke:var(--mut);stroke-dasharray:5 5;fill:none}.live .fill-a{fill:var(--acc)}.live .fill-b{fill:var(--two)}.live .empty{fill:none;stroke:var(--mut)}
+.control{display:grid;grid-template-columns:13em 1fr 3.4em;gap:12px;align-items:center;min-height:34px}.control input{width:100%;accent-color:var(--acc);min-height:28px}.control output{text-align:right;font-variant-numeric:tabular-nums}.presets{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.now{margin:8px 0 4px;min-height:3.3em}
 nav.toc{font-size:.95em;color:var(--mut);margin:0 0 24px}nav.toc a{margin-right:14px;white-space:nowrap}.mut{color:var(--mut)}
-@media(max-width:560px){body{font-size:16px}p{overflow-x:auto;overflow-y:hidden}main{overflow-x:clip}main{padding-inline:16px}h1{font-size:1.6rem}nav.toc a{white-space:normal}}
-@media print{:root{--bg:#fff;--fg:#000;--soft:#f5f5f5}body{font-size:11pt}nav,.top,.pager{display:none}main{max-width:none;padding:0}h2,h3{break-after:avoid}table,pre,figure,.katex-display{break-inside:avoid}}
+@media(max-width:560px){.control{grid-template-columns:1fr 3.4em}.control label{grid-column:1/-1;margin-bottom:-8px}.live{padding:12px}.live text{font-size:21px}body{font-size:16px}p{overflow-x:auto;overflow-y:hidden}main{overflow-x:clip}main{padding-inline:16px}h1{font-size:1.6rem}nav.toc a{white-space:normal}}
+@media print{.view,.presets,.controls{display:none}:root,:root[data-theme=dark]{--bg:#fff;--fg:#000;--soft:#f5f5f5}body{font-size:11pt}nav,.top,.pager{display:none}main{max-width:none;padding:0}h2,h3{break-after:avoid}table,pre,figure,.katex-display{break-inside:avoid}}
 """
 TRACKER_CSS = """[hidden]{display:none!important}
 header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;margin-bottom:24px}header h1{margin:0;font-size:1.6rem;flex:1 1 auto}
@@ -61,7 +72,7 @@ def figure(name, caption):
     return f'<figure>{svg}<figcaption>{inline(caption)}</figcaption></figure>'
 def convert(md):
     L = md.split('\n'); o = []; i = 0; toc = []
-    special = re.compile(r'(#{1,3} |```|\||> |!\[|\$\$|[-*] |\d+\. )')
+    special = re.compile(r'(#{1,3} |```|\||> |!\[|\$\$|[-*] |\d+\. |</?details|<!-- live:)')
     while i < len(L):
         s = L[i]
         if not s.strip(): i += 1; continue
@@ -69,6 +80,9 @@ def convert(md):
             j = i + 1
             while not L[j].startswith('```'): j += 1
             o.append('<pre><code>' + html.escape('\n'.join(L[i+1:j]), quote=False) + '</code></pre>'); i = j + 1
+        elif m := re.match(r'<details( open)?><summary>(.*?)</summary>$', s): o.append(f'<details class="note"{m[1] or ""}><summary>{inline(m[2])}</summary><div class="in">'); i += 1
+        elif s.startswith('</details>'): o.append('</div></details>'); i += 1
+        elif m := re.match(r'<!-- live:(\w+) -->$', s): o.append(f'<div class="live" data-live="{m[1]}"></div>'); i += 1
         elif m := re.match(r'!\[[^\]]*\]\(\.\./figures/([\w.]+)\)', s):
             o.append(figure(m[1], L[i+2].strip().strip('*'))); i += 3
         elif s.startswith('$$'):
@@ -87,7 +101,7 @@ def convert(md):
         elif s.startswith('> '):
             j = i
             while j < len(L) and L[j].startswith('> '): j += 1
-            o.append('<blockquote><p>' + inline(' '.join(x[2:] for x in L[i:j])) + '</p></blockquote>'); i = j
+            t = ' '.join(x[2:] for x in L[i:j]); say = t.startswith('**Say it:**'); o.append(('<blockquote class="say"><p>' if say else '<blockquote><p>') + inline(t) + '</p></blockquote>'); i = j
         elif m := re.match(r'([-*]|\d+\.) ', s):
             ordered = s[0].isdigit(); it = []; start = int(re.match(r'\d+', s)[0]) if ordered else 1
             while i < len(L) and (re.match(r'\d+\. ' if ordered else r'[-*] ', L[i]) or (L[i].startswith('  ') and L[i].strip())):
@@ -109,11 +123,31 @@ def page(title, body, up='', extra='', math=True, desc=''):
     foot = f'''<script src="{k}katex.min.js"></script><script src="{k}auto-render.min.js"></script>''' if math else ''
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)}</title>
-<meta name="description" content="{html.escape(desc or title)}">{head}<link rel="stylesheet" href="{up}assets/style.css">{extra}</head><body><main>
-<nav class="top"><a href="{up}index.html">Maths for AI</a><a href="{up}index.html#units">Units</a><a href="{up}tracker.html">Test and tracker</a><a href="{REPO}">GitHub</a></nav>
+<meta name="description" content="{html.escape(desc or title)}">{head}<link rel="stylesheet" href="{up}assets/style.css">{extra}<script>try{{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script></head><body><main>
+<nav class="top"><a href="{up}index.html">Maths for AI</a><a href="{up}index.html#units">Units</a><a href="{up}tracker.html">Test and tracker</a><a href="{REPO}">GitHub</a><button type="button" id="theme">Theme</button></nav>
 {body}
-</main>{foot}</body></html>
+</main>{foot}<script src="{up}assets/page.js"></script></body></html>
 '''
+PAGE_JS = """// Theme switch, and opening or closing the notes
+(() => {
+  const root = document.documentElement, b = document.getElementById('theme'), key = 'ai-maths-theme', names = { auto: 'Theme: auto', light: 'Theme: light', dark: 'Theme: dark' }, next = { auto: 'light', light: 'dark', dark: 'auto' };
+  const now = () => root.dataset.theme || 'auto', label = () => { b.textContent = names[now()]; b.setAttribute('aria-label', names[now()] + '. Change to ' + next[now()]); };
+  b.onclick = () => { const t = next[now()]; if (t === 'auto') delete root.dataset.theme; else root.dataset.theme = t; try { t === 'auto' ? localStorage.removeItem(key) : localStorage.setItem(key, t); } catch (e) { } label(); }; label();
+  const notes = [...document.querySelectorAll('details.note')]; document.querySelectorAll('[data-notes]').forEach(x => x.onclick = () => notes.forEach(d => { d.open = x.dataset.notes === 'open'; }));
+  const reveal = () => { const t = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (!t) return; for (let d = t.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; t.scrollIntoView(); };
+  addEventListener('hashchange', reveal); document.querySelectorAll('nav.toc a').forEach(a => a.addEventListener('click', () => setTimeout(reveal))); reveal();
+  let shut = []; addEventListener('beforeprint', () => { shut = [...document.querySelectorAll('details:not([open])')]; shut.forEach(d => { d.open = true; }); }); addEventListener('afterprint', () => shut.forEach(d => { d.open = false; }));
+})();
+"""
+def sections(parts):
+    """Makes every section that starts with an h2 collapsible."""
+    out = []; inside = False
+    for x in parts:
+        if x.startswith('<h2'):
+            if inside: out.append('</details>')
+            out.append(f'<details class="sec" open><summary>{x}</summary>'); inside = True
+        else: out.append(x)
+    return out + (['</details>'] if inside else [])
 RENDER = '<script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script>'
 def load():
     units = []
@@ -131,7 +165,9 @@ def unit_pages(units):
             link = lambda i, word: f'<a href="{units[i]["file"][6:]}.html">{word}<br>{units[i]["label"]}: {inline(units[i]["name"])}</a>' if 0 <= i < len(units) else ''
             pager = f'<nav class="pager">{link(n-1, "Previous")}{link(n+1, "Next")}</nav>' if not suffix else f'<nav class="pager"><a href="{base}.html">Back to the unit</a></nav>'
             title = u['label'] + (' solutions' if suffix else '') + ': ' + u['name']
-            write(f'units/{base}{suffix}.html', page(title, '\n'.join([o[0], nav] + o[1:] + [pager]), '../').replace('</body>', RENDER + '</body>'))
+            notes = any('class="note"' in x for x in o); view = '<div class="view"><button type="button" data-notes="open">Open all notes</button><button type="button" data-notes="close">Close all notes</button></div>' if notes else ''
+            tail = RENDER + ('<script src="../assets/live.js"></script>' if any('class="live"' in x for x in o) else '')
+            write(f'units/{base}{suffix}.html', page(title, '\n'.join([o[0], nav, view] + sections(o[1:]) + [pager]), '../').replace('<script src="../assets/page.js">', tail + '<script src="../assets/page.js">'))
 def tracker_page(units):
     rnd = random.Random(7); qs = []
     text = lambda s: html.escape(s.replace("\\'", "'"), quote=False).replace('&lt;b&gt;', '<b>').replace('&lt;/b&gt;', '</b>')
@@ -165,6 +201,6 @@ def index_page(units):
 <p class="mut">Text and figures: CC BY 4.0. Code: MIT. Formulas are drawn with KaTeX (MIT).</p>'''
     write('index.html', page('Maths for AI', body, math=False, desc='Maths for AI and machine learning: 17 units with physics and AI examples, from linear systems to transformers'))
 def main():
-    units = load(); write('assets/style.css', CSS); unit_pages(units); tracker_page(units); index_page(units)
+    units = load(); write('assets/style.css', CSS); write('assets/page.js', PAGE_JS); write('assets/live.js', read('scripts', 'live.js')); unit_pages(units); tracker_page(units); index_page(units)
     print(len(units), 'units,', sum(u['problems'] for u in units), 'problems,', len(Q), 'questions,', sum(u['hours'] for u in units), 'hours')
 if __name__ == '__main__': main()

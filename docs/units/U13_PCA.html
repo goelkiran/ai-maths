@@ -1,14 +1,16 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 13: Principal component analysis (PCA)</title>
-<meta name="description" content="Unit 13: Principal component analysis (PCA)"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<meta name="description" content="Unit 13: Principal component analysis (PCA)"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-13-principal-component-analysis-pca">Unit 13: Principal component analysis (PCA)</h1>
 <nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-look-along-the-direction-where-the-data-spreads-most">The idea: look along the direction where the data spreads most</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
+
 <p><strong>You need first:</strong> projections from <a href="U04_Norms_Orthogonality.html">Unit 4</a>, symmetric matrices from <a href="U05_Eigenvalues.html">Unit 5</a>, the SVD from <a href="U06_SVD.html">Unit 6</a>, Lagrange multipliers from <a href="U12_Constrained_Optimisation.html">Unit 12</a>.<br><strong>After this unit you can:</strong> find principal components by hand, project and rebuild data, say how much variance is kept, and prove why it works.<br><strong>Time:</strong> about 3 hours with the practice.</p>
-<h2 id="1-why-this-exists">1. Why this exists</h2>
+<details class="sec" open><summary><h2 id="1-why-this-exists">1. Why this exists</h2></summary>
 <p>Real data has many columns, and many of them say nearly the same thing. Height, weight and shoe size rise together, so three numbers per person carry little more than one number's worth of information. PCA finds the few directions that carry most of the information, so you can plot, store or model the data with far fewer numbers.</p>
 <p>It uses almost everything so far: projections, eigenvectors, the SVD and Lagrange multipliers all meet here.</p>
-<h2 id="2-the-idea-look-along-the-direction-where-the-data-spreads-most">2. The idea: look along the direction where the data spreads most</h2>
+</details>
+<details class="sec" open><summary><h2 id="2-the-idea-look-along-the-direction-where-the-data-spreads-most">2. The idea: look along the direction where the data spreads most</h2></summary>
 <figure><svg xmlns="http://www.w3.org/2000/svg" width="720" height="320" viewBox="0 0 720 320" role="img" aria-label="The same eight points projected onto two different lines">
 
 <g class="l1"><path d="M52.0 266.0L308.0 74.0"/></g>
@@ -19,7 +21,8 @@
 </svg>
 <figcaption>The same eight points (black) and their shadows (coloured) on two lines. The grey drops are the information lost.</figcaption></figure>
 <p>Replace each point by its shadow on a line. On the left the shadows are spread out, so you can still tell the points apart. On the right they bunch together, and most of the information is gone. PCA picks the line with the <strong>most spread-out shadows</strong>. That is also the line with the <strong>shortest grey drops</strong>, as section 3.4 proves.</p>
-<h2 id="3-the-maths">3. The maths</h2>
+</details>
+<details class="sec" open><summary><h2 id="3-the-maths">3. The maths</h2></summary>
 <h3 id="3-1-set-up">3.1 Set-up</h3>
 <p>The data are $\mathbf{x}_1,\dots,\mathbf{x}_N\in\mathbb{R}^D$. <strong>First subtract the mean</strong> from every point. From here on, $\mathbf{x}_n$ means the centred point. The covariance matrix is</p>
 <div>$$S=\frac1N\sum_{n=1}^N\mathbf{x}_n\mathbf{x}_n^T=\frac1NXX^T\qquad(D\times D)$$</div>
@@ -62,7 +65,8 @@
 <ol><li><strong>Centre:</strong> subtract the mean of each feature.</li><li><strong>Standardise</strong> if the features have different units: divide each by its standard deviation. Then $S$ is the <strong>correlation matrix</strong>.</li><li><strong>Eigenvectors</strong> of $S$, largest eigenvalue first. Make them unit length.</li><li><strong>Project:</strong> $\mathbf{z}=B^T\mathbf{x}$.</li><li><strong>Rebuild</strong> if needed: $\tilde{\mathbf{x}}=B\mathbf{z}$, then multiply by the standard deviation and add the mean back.</li></ol>
 <p>A <strong>new</strong> point must go through the same steps with the <strong>training</strong> mean and standard deviation.</p>
 <p><strong>Why step 2 matters.</strong> Measure height in millimetres instead of metres, and its variance grows a million times. PCA would then report "height" as the first component, just because of the unit.</p>
-<h2 id="4-worked-example">4. Worked example</h2>
+</details>
+<details class="sec" open><summary><h2 id="4-worked-example">4. Worked example</h2></summary>
 <p>Four points: $(1,5),\;(3,3),\;(5,9),\;(7,7)$. Find the covariance matrix, its eigenvalues and unit eigenvectors, and project the data onto one dimension.</p>
 <p><strong>Step 1: centre.</strong> The mean is $(4,6)$. The centred points are $(-3,-1),\;(-1,-3),\;(1,3),\;(3,1)$.</p>
 <p><strong>Step 2: covariance.</strong></p>
@@ -95,7 +99,8 @@ print("rebuilt", (mean + z @ b1.T).round(2).tolist())
 
 s = np.linalg.svd(C, compute_uv=False)
 print("from the SVD", (s**2 / len(X)).round(3))</code></pre>
-<h2 id="5-scenarios">5. Scenarios</h2>
+</details>
+<details class="sec" open><summary><h2 id="5-scenarios">5. Scenarios</h2></summary>
 <h3 id="physics-why-a-thrown-book-tumbles">Physics: why a thrown book tumbles</h3>
 <p>Every solid body has three perpendicular <strong>principal axes</strong>. They are the eigenvectors of a matrix built from the positions of its parts, the same covariance matrix as in PCA. Along $\mathbf{b}_1$ the mass is spread out most. Turning about that axis is easiest, because all the mass stays close to it (problem 7).</p>
 <p>Hold a book closed with a rubber band and spin it. About its longest and its shortest axis it spins steadily. About the middle one it soon starts to tumble, however carefully you throw it. The eigenvectors tell you which axes exist; the order of the eigenvalues tells you which is which.</p>
@@ -107,12 +112,15 @@ print("from the SVD", (s**2 / len(X)).round(3))</code></pre>
 <p>An autoencoder squeezes the input through a narrow layer and tries to rebuild it. With linear layers and squared error, the best one finds the same subspace as PCA: $B^T$ is the encoder, $B$ is the decoder and $\mathbf{z}$ is the code. Deep autoencoders replace these with curved maps, and VAEs add a probability distribution over $\mathbf{z}$.</p>
 <h3 id="where-this-comes-back">Where this comes back</h3>
 <ul><li><strong>In production,</strong> fit the mean, the scale and $B$ on the training set only, save them, and reuse them. Refitting on test data is data leakage.</li><li><strong>Looking inside networks:</strong> PCA of the hidden vectors of a language model often shows directions with a meaning, such as the position in the text.</li></ul>
-<h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2>
+</details>
+<details class="sec" open><summary><h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2></summary>
 <ol><li><strong>Not doing what was asked.</strong> If you are asked to project the original data, do that, and mention the standardised version separately. Say which data you use.</li><li><strong>No sanity checks.</strong> The projections of centred data must add up to 0. Standardised data must give exactly 1 on the diagonal of $S$. The eigenvalues must add up to the trace.</li><li>Forgetting to centre the data. Without it, $\tfrac1NXX^T$ isn't the covariance matrix, and the first direction may simply point at the mean.</li><li>Building $S$ with the wrong shape. It must be features × features.</li><li>Not making eigenvectors unit length. The codes are then stretched, and their variance isn't $\lambda$.</li><li>Forgetting the $\tfrac1N$ in $\lambda=\sigma^2/N$.</li><li>Saying "PCA selects features". Each component is a <em>mixture</em> of all the features.</li><li>Expecting PCA to separate classes. It never looks at labels (problem 5).</li><li>Worrying about signs. $\mathbf{b}$ and $-\mathbf{b}$ are both right.</li></ol>
-<h2 id="7-formula-card">7. Formula card</h2>
+</details>
+<details class="sec" open><summary><h2 id="7-formula-card">7. Formula card</h2></summary>
 <div class="scroll"><table><thead class="empty"><tr><th></th><th></th></tr></thead><tbody><tr><td>Covariance</td><td>$S=\tfrac1N\sum\mathbf{x}_n\mathbf{x}_n^T$, centred data, features × features</td></tr><tr><td>Variance along unit $\mathbf{b}$</td><td>$\mathbf{b}^TS\mathbf{b}$</td></tr><tr><td>Principal components</td><td>unit eigenvectors of $S$, largest $\lambda$ first</td></tr><tr><td>Code and rebuild</td><td>$\mathbf{z}=B^T\mathbf{x}$, $\;\tilde{\mathbf{x}}=BB^T\mathbf{x}$, then add the mean</td></tr><tr><td>Share kept</td><td>$\sum_{m\le M}\lambda_m/\mathop{\mathrm{tr}}(S)$</td></tr><tr><td>Average squared error</td><td>$\lambda_{M+1}+\dots+\lambda_D$</td></tr><tr><td>From the SVD</td><td>$\lambda_m=\sigma_m^2/N$</td></tr><tr><td>$N&lt;D$</td><td>eigenvector $\mathbf{c}$ of $\tfrac1NX^TX$, then $X\mathbf{c}/\Vert X\mathbf{c}\Vert $</td></tr><tr><td>Two standardised features</td><td>$\lambda=1\pm\rho$, $\;\mathbf{b}=\tfrac1{\sqrt2}(1,\pm1)$</td></tr></tbody></table></div>
 <p><strong>Blank-page test.</strong> Without looking, write: why $V=\mathbf{b}^TS\mathbf{b}$; the Lagrange argument that gives $S\mathbf{b}=\lambda\mathbf{b}$; why the most variance and the least error are the same goal; the five steps in practice; the trick for $N&lt;D$.</p>
-<h2 id="8-practice">8. Practice</h2>
+</details>
+<details class="sec" open><summary><h2 id="8-practice">8. Practice</h2></summary>
 <p>Work on paper, then open the <a href="U13_PCA_Solutions.html">solutions</a>.</p>
 <h3 id="easy">Easy</h3>
 <ol><li>Points $(1,2),(3,3),(4,7),(8,8)$. (a) Find the unit principal directions. Which one would you keep? (b) Find the four codes and draw the projections. (c) Rebuild the data from one component and find the average squared error.</li><li>Centred data with $N=100$ points has singular values 30, 10 and 5. Find the eigenvalues of $S$. How many components keep at least 95% of the variance? What is the average squared error then?</li><li>Use power iteration on $A=\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix}$, starting from $(1,0)$. Do three steps without normalising. Which direction does it approach, and how fast? From which start would it fail?</li></ol>
@@ -122,7 +130,9 @@ print("from the SVD", (s**2 / len(X)).round(3))</code></pre>
 <ol start="8"><li>Two variables measured five times: $x_1=1,2,3,4,5$ and $x_2=200,100,400,300,500$.
 (a) Without standardising, what is the first principal component (roughly), and why? (b) Standardise both, and find the covariance matrix, its eigenvalues and eigenvectors. (c) Find the five codes. (d) A new measurement $(4,500)$ arrives. Find its code.</li><li><strong>More features than points (AI).</strong> Three centred "images" of 4 pixels are the columns of $X$. Find the first two principal components with the small $3\times3$ matrix.
 $$X=\begin{bmatrix}1&amp;-1&amp;0\\1&amp;-1&amp;0\\1&amp;1&amp;-2\\0&amp;0&amp;0\end{bmatrix}$$</li><li>Two standardised features have correlation $\rho&gt;0$. (a) Prove that the first principal component is always $\tfrac1{\sqrt2}(1,1)$ and that it keeps $\tfrac{1+\rho}2$ of the variance. (b) For which $\rho$ does one component keep at least 95%? (c) What happens when $\rho=0$?</li></ol>
-<h2 id="9-read-more">9. Read more</h2>
+</details>
+<details class="sec" open><summary><h2 id="9-read-more">9. Read more</h2></summary>
 <ul><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> chapter 10. Sections 10.2 (maximum variance), 10.3 (projection), 10.5 (high dimensions) and 10.6 (PCA in practice).</li><li><strong>Strang, <em>Introduction to Linear Algebra</em>:</strong> PCA as an application of the SVD.</li><li><strong>Aggarwal, <em>Linear Algebra and Optimization for Machine Learning</em>:</strong> PCA, the SVD and their use in machine learning.</li></ul>
+</details>
 <nav class="pager"><a href="U12_Constrained_Optimisation.html">Previous<br>Unit 12: Constraints, Lagrange multipliers, duality and KKT</a><a href="U14_SVM_Kernels.html">Next<br>Unit 14: Support vector machines and kernels</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/page.js"></script></body></html>

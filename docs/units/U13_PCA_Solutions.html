@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 13 solutions: Principal component analysis (PCA)</title>
-<meta name="description" content="Unit 13 solutions: Principal component analysis (PCA)"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<meta name="description" content="Unit 13 solutions: Principal component analysis (PCA)"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-13-solutions-principal-component-analysis-pca">Unit 13 solutions: Principal component analysis (PCA)</h1>
 <nav class="toc"><a href="#easy">Easy</a> <a href="#medium">Medium</a> <a href="#challenge">Challenge</a></nav>
+
 <p>Back to the <a href="U13_PCA.html">unit</a>. Try each problem on paper first. If you get stuck, read only the first line of the solution, then go back.</p>
-<h2 id="easy">Easy</h2>
+<details class="sec" open><summary><h2 id="easy">Easy</h2></summary>
 <h3 id="problem-1">Problem 1</h3>
 <p><strong>Start:</strong> the mean is $(4,5)$. Subtract it.</p>
 <p><strong>(a)</strong> Centred points: $(-3,-3),(-1,-2),(0,2),(4,3)$. Then $\sum x^2=26$, $\sum y^2=26$, $\sum xy=23$.</p>
@@ -25,7 +26,8 @@
 <p>It approaches the direction $(1,1)$, the eigenvector for $\lambda_1=3$.</p>
 <p><strong>How fast:</strong> $(1,0)=\tfrac12(1,1)+\tfrac12(1,-1)$. After $k$ steps the two parts have grown by $3^k$ and $1^k$. So the wrong part shrinks by a factor of $\lambda_2/\lambda_1=\tfrac13$ per step, compared with the right one.</p>
 <p><strong>It fails</strong> from $(1,-1)$, or any multiple of it: that start has no part along $(1,1)$, and it stays where it is. In practice rounding errors supply a tiny part, and it grows.</p>
-<h2 id="medium">Medium</h2>
+</details>
+<details class="sec" open><summary><h2 id="medium">Medium</h2></summary>
 <h3 id="problem-4">Problem 4</h3>
 <p><strong>Start:</strong> uncorrelated means that $S=\mathop{\mathrm{diag}}(9,4,2,1)$.</p>
 <p><strong>(a)</strong> The eigenvectors of a diagonal matrix are $\mathbf{e}_1,\dots,\mathbf{e}_4$. So the components <em>are</em> the sensors, in the order of their variances.</p>
@@ -53,7 +55,8 @@
 <div>$$I_{\mathbf{b}}=N\left(\mathop{\mathrm{tr}}S-\mathbf{b}^TS\mathbf{b}\right)$$</div>
 <ul><li>About $\mathbf{b}_1$: $4(5-4.5)=\mathbf2$ kg·m²</li><li>About $\mathbf{b}_2$: $4(5-0.5)=\mathbf{18}$ kg·m²</li></ul>
 <p>In two dimensions, the moment about one axis is $N$ times the <em>other</em> eigenvalue. The axis with the largest variance has the <strong>smallest</strong> moment of inertia. Physicists ask for the axis with the least inertia, data scientists for the line with the least rebuilding error, and it is the same line.</p>
-<h2 id="challenge">Challenge</h2>
+</details>
+<details class="sec" open><summary><h2 id="challenge">Challenge</h2></summary>
 <h3 id="problem-8">Problem 8</h3>
 <p><strong>Start:</strong> means 3 and 300. The centred values are $(-2,-1,0,1,2)$ and $(-100,-200,100,0,200)$.</p>
 <p><strong>(a)</strong> $S=\begin{bmatrix}2&amp;160\\160&amp;20000\end{bmatrix}$. The second variance is 10 000 times the first, so the first component is almost exactly the <strong>$x_2$ axis</strong>: about $(0.008,\,1)$. That reflects only the units. Measure $x_2$ in thousands, and the result changes completely.</p>
@@ -81,5 +84,6 @@
 <p><strong>(b)</strong> $\tfrac{1+\rho}2\ge0.95$ gives $\boldsymbol{\rho\ge0.9}$.</p>
 <p><strong>(c)</strong> $S=I$. Every direction has variance 1, so <strong>no direction is better than another</strong> and PCA can't help.</p>
 <p><em>Worth remembering:</em> for two standardised features, the direction never depends on the data, only on the sign of $\rho$. (For $\rho&lt;0$ it is $\tfrac1{\sqrt2}(1,-1)$.) The data only decide how good it is.</p>
+</details>
 <nav class="pager"><a href="U13_PCA.html">Back to the unit</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/page.js"></script></body></html>

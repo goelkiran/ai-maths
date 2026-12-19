@@ -1,14 +1,16 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 14: Support vector machines and kernels</title>
-<meta name="description" content="Unit 14: Support vector machines and kernels"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<meta name="description" content="Unit 14: Support vector machines and kernels"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-14-support-vector-machines-and-kernels">Unit 14: Support vector machines and kernels</h1>
 <nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-the-widest-street">The idea: the widest street</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
+
 <p><strong>You need first:</strong> distance to a plane from <a href="U04_Norms_Orthogonality.html">Unit 4</a>, positive semidefinite matrices from <a href="U05_Eigenvalues.html">Unit 5</a>, KKT and duality from <a href="U12_Constrained_Optimisation.html">Unit 12</a>.<br><strong>After this unit you can:</strong> write the SVM primal and dual for given points, solve small ones by hand, explain slack and $C$, and build the feature map of a kernel.<br><strong>Time:</strong> about 4 hours with the practice. Split it: sections 3.1–3.5 and the worked example on day 1, the rest on day 2.</p>
-<h2 id="1-why-this-exists">1. Why this exists</h2>
+<details class="sec" open><summary><h2 id="1-why-this-exists">1. Why this exists</h2></summary>
 <p>If two classes can be separated by a line, they can usually be separated by infinitely many. Which one should you trust on new points? The SVM picks the line that stays as far as possible from both classes.</p>
 <p>Turning that sentence into an answer uses norms, gradients, convexity, Lagrange multipliers and the dual. And the dual has a bonus: it contains only dot products, which opens the door to curved boundaries.</p>
-<h2 id="2-the-idea-the-widest-street">2. The idea: the widest street</h2>
+</details>
+<details class="sec" open><summary><h2 id="2-the-idea-the-widest-street">2. The idea: the widest street</h2></summary>
 <figure><svg xmlns="http://www.w3.org/2000/svg" width="720" height="330" viewBox="0 0 720 330" role="img" aria-label="Left: two classes separated by the widest street. Right: the hinge loss">
 
 <path d="M30 60L250 280H360V190L190 20H30Z" style="fill:var(--soft);stroke:none"/>
@@ -26,7 +28,8 @@
 </svg>
 <figcaption>Left: the boundary (blue) is the centre line of the widest street between the classes, and the orange line is its width. Only the circled points hold the street in place. Right: the price of a point in the soft version. It is zero once the point is clear of the street.</figcaption></figure>
 <p>The points touching the edge of the street are the <strong>support vectors</strong>. Move any other point a little and nothing changes.</p>
-<h2 id="3-the-maths">3. The maths</h2>
+</details>
+<details class="sec" open><summary><h2 id="3-the-maths">3. The maths</h2></summary>
 <p>Labels are $y_i=+1$ or $-1$. The classifier is $f(\mathbf{x})=\mathbf{w}^T\mathbf{x}+b$, and it predicts the sign of $f$.</p>
 <h3 id="3-1-distance-to-the-boundary">3.1 Distance to the boundary</h3>
 <p>$\mathbf{w}$ is perpendicular to the boundary: if $\mathbf{x}_a,\mathbf{x}_b$ are both on it, then $\mathbf{w}^T(\mathbf{x}_a-\mathbf{x}_b)=0$.</p>
@@ -76,7 +79,8 @@
 <p><strong>Building new kernels.</strong> If $K_1,K_2$ are kernels and $c\ge0$, then these are kernels too:</p>
 <div class="scroll"><table><thead><tr><th>New kernel</th><th>Its feature map</th></tr></thead><tbody><tr><td>$cK_1$</td><td>$\sqrt c\,\boldsymbol\phi_1$</td></tr><tr><td>$K_1+K_2$</td><td>put $\boldsymbol\phi_1$ and $\boldsymbol\phi_2$ one after the other</td></tr><tr><td>$K_1K_2$</td><td>all products (a part of $\boldsymbol\phi_1$) × (a part of $\boldsymbol\phi_2$)</td></tr><tr><td>the constant $c$</td><td>the single number $\sqrt c$</td></tr></tbody></table></div>
 <p><strong>Common kernels:</strong> linear $\mathbf{x}^T\mathbf{z}$; polynomial $(1+\mathbf{x}^T\mathbf{z})^p$; Gaussian (RBF) $\exp(-\gamma\Vert \mathbf{x}-\mathbf{z}\Vert ^2)$, whose feature space has infinitely many dimensions.</p>
-<h2 id="4-worked-example">4. Worked example</h2>
+</details>
+<details class="sec" open><summary><h2 id="4-worked-example">4. Worked example</h2></summary>
 <p>Find the SVM for $(0,2)$ and $(2,0)$ in class $-1$, and $(3,3)$ in class $+1$. This is the picture above.</p>
 <p><strong>Step 1: constraint.</strong> $-\alpha_1-\alpha_2+\alpha_3=0$, so $\alpha_3=\alpha_1+\alpha_2$.</p>
 <p><strong>Step 2: $\mathbf{w}$.</strong></p>
@@ -121,7 +125,8 @@ xor, t = [[-1, -1], [-1, 1], [1, -1], [1, 1]], [-1, 1, 1, -1]
 print("XOR, straight line:", svm(xor, t))
 print("XOR, kernel alpha:", svm(xor, t, lambda a, b: (1 + a @ b) ** 2)[0].round(3))</code></pre>
 <p>The second line prints <code>None</code>: no straight line separates XOR. The kernel does (problem 11).</p>
-<h2 id="5-scenarios">5. Scenarios</h2>
+</details>
+<details class="sec" open><summary><h2 id="5-scenarios">5. Scenarios</h2></summary>
 <h3 id="physics-a-plate-held-in-place-by-the-points">Physics: a plate held in place by the points</h3>
 <p>Imagine a stiff, thick plate between the two classes, as thick as the street is wide. Each support vector touches the plate and pushes on it at a right angle with a force of size $\alpha_i$. The other points don't touch it, and their force is 0. The plate stays still when two things hold:</p>
 <ul><li><strong>The forces balance.</strong> The pushes from the two sides add up to the same amount: $\sum\alpha_iy_i=0$.</li><li><strong>The turning effects balance,</strong> so the plate doesn't rotate. That follows from $\mathbf{w}=\sum\alpha_iy_i\mathbf{x}_i$: the turning effect of the forces is $\sum\alpha_iy_i\,\mathbf{x}_i\times\mathbf{w}=\mathbf{w}\times\mathbf{w}=\mathbf{0}$.</li></ul>
@@ -136,12 +141,15 @@ print("XOR, kernel alpha:", svm(xor, t, lambda a, b: (1 + a @ b) ** 2)[0].round(
 <p>With a few thousand examples and good features, a kernel SVM trains in seconds and has only two or three settings. With a million examples, the $N\times N$ kernel matrix has $10^{12}$ entries, and neural networks take over.</p>
 <h3 id="where-this-comes-back">Where this comes back</h3>
 <ul><li><strong>Logistic regression</strong> with an $\ell_2$ penalty is the same "regulariser plus loss" problem, with a smooth loss in place of the hinge.</li><li><strong>GANs:</strong> some discriminators are trained with the hinge loss.</li><li><strong>Gaussian processes</strong> use the same kernels, with the Gram matrix as a covariance matrix.</li></ul>
-<h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2>
+</details>
+<details class="sec" open><summary><h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2></summary>
 <ol><li><strong>Stopping at "maximise the margin".</strong> Put the numbers in: one line $1-y_i(\mathbf{w}^T\mathbf{x}_i+b)\le0$ for each point. Writing the primal and the Lagrangian needs no solving at all.</li><li><strong>Getting the negative class wrong.</strong> For $y_i=-1$ the rule is $\mathbf{w}^T\mathbf{x}_i+b\le-1$.</li><li>Forgetting $\sum\alpha_iy_i=0$, or forgetting the $y_iy_j$ in the dual.</li><li>Assuming that every point is a support vector and not checking $\alpha_i\ge0$.</li><li><strong>Mixing two versions of the problem.</strong> Some texts add a 1 to every point and treat $b$ as part of $\mathbf{w}$. That minimises $\Vert \mathbf{w}\Vert ^2+b^2$, which is a different problem, with $\sum\alpha_iy_i=b$ instead of 0. In general the line comes out slightly different.</li><li>Mixing up the margin: $\tfrac1{\Vert \mathbf{w}\Vert }$ is one side, $\tfrac2{\Vert \mathbf{w}\Vert }$ is the full width.</li><li>Thinking that the hinge loss is 0 for every correct classification. Inside the street a correct point still pays.</li><li>Getting $C$ backwards. Large $C$ means <em>less</em> tolerance.</li><li>Missing the $\sqrt2$ in a feature map. Check with actual numbers.</li><li>Calling any formula a kernel. $\tanh(\beta_0\mathbf{x}^T\mathbf{z}+\beta_1)$, for example, isn't positive semidefinite for every choice of $\beta_0,\beta_1$.</li></ol>
-<h2 id="7-formula-card">7. Formula card</h2>
+</details>
+<details class="sec" open><summary><h2 id="7-formula-card">7. Formula card</h2></summary>
 <div class="scroll"><table><thead class="empty"><tr><th></th><th></th></tr></thead><tbody><tr><td>Signed distance</td><td>$(\mathbf{w}^T\mathbf{x}+b)/\Vert \mathbf{w}\Vert $</td></tr><tr><td>Margin width</td><td>$2/\Vert \mathbf{w}\Vert $</td></tr><tr><td>Primal</td><td>$\min\tfrac12\Vert \mathbf{w}\Vert ^2$, $\;1-y_i(\mathbf{w}^T\mathbf{x}_i+b)\le0$</td></tr><tr><td>Dual</td><td>$\max\sum\alpha_i-\tfrac12\sum\sum\alpha_i\alpha_jy_iy_j\mathbf{x}_i^T\mathbf{x}_j$, $\;\alpha_i\ge0$, $\;\sum\alpha_iy_i=0$</td></tr><tr><td>Back to the line</td><td>$\mathbf{w}=\sum\alpha_iy_i\mathbf{x}_i$, $\;b=y_i-\mathbf{w}^T\mathbf{x}_i$ at a support vector</td></tr><tr><td>Check</td><td>$\sum\alpha_i=\Vert \mathbf{w}\Vert ^2$ (hard margin)</td></tr><tr><td>Hinge loss</td><td>$\max(0,1-y_if(\mathbf{x}_i))$</td></tr><tr><td>Soft margin dual</td><td>the same, with $0\le\alpha_i\le C$</td></tr><tr><td>Kernel prediction</td><td>$\mathop{\mathrm{sign}}\left(\sum\alpha_iy_iK(\mathbf{x}_i,\mathbf{x})+b\right)$</td></tr><tr><td>Valid kernel</td><td>symmetric, every Gram matrix positive semidefinite</td></tr></tbody></table></div>
 <p><strong>Blank-page test.</strong> Without looking, write: why the margin is $2/\Vert \mathbf{w}\Vert $; the primal; the Lagrangian and the two conditions it gives; the dual; why only support vectors matter; where $\alpha_i\le C$ comes from; the feature map of $(1+\mathbf{x}^T\mathbf{z})^2$.</p>
-<h2 id="8-practice">8. Practice</h2>
+</details>
+<details class="sec" open><summary><h2 id="8-practice">8. Practice</h2></summary>
 <p>Work on paper, then open the <a href="U14_SVM_Kernels_Solutions.html">solutions</a>.</p>
 <h3 id="easy">Easy</h3>
 <ol><li>A classifier has $\mathbf{w}=(3,4)$, $b=-10$. For the points $P(3,4)$, $Q(2,1.2)$, $R(1,2)$ and $S(0,1)$, all with label $+1$, find $f$, the distance to the boundary and the hinge loss.</li><li>$(0,0)$ is in class $-1$, and $(2,2)$ and $(4,0)$ are in class $+1$. Find $\mathbf{w}$, $b$ and the margin by looking at a sketch. Then find the $\alpha_i$. What is special about $(4,0)$?</li><li>A soft-margin SVM with $C=2$ gives $\alpha=0$, $\alpha=0.7$ and $\alpha=2$ for three points. What can you say about where each one lies?</li></ol>
@@ -149,7 +157,9 @@ print("XOR, kernel alpha:", svm(xor, t, lambda a, b: (1 + a @ b) ** 2)[0].round(
 <ol start="4"><li><strong>Mixing examples (AI).</strong> You create a new positive example as a mixture of positive ones: $\mathbf{x}_{\text{new}}=\sum_j\beta_j\mathbf{x}_j$ with $\beta_j&gt;0$ and $\sum\beta_j=1$. The data can be separated. (a) What is its hinge loss for the best hyperplane? Does adding it change the hyperplane? (b) If it turns out to be a support vector, what must be true of every $\mathbf{x}_j$ in the mixture?</li><li>You add one more point to a separable data set, and it stays separable. Show that the margin can't become wider. When does it stay the same? What happens to the maximum of the dual?</li><li>For $\mathbf{x},\mathbf{z}\in\mathbb{R}^n$, find a feature map for $K(\mathbf{x},\mathbf{z})=(\mathbf{x}^T\mathbf{z}+1)^2+3(\mathbf{x}^T\mathbf{z})^2$ with $n^2+n+1$ parts.</li><li>Let $K_1$ and $K_2$ be kernels. Which of these are always kernels? Give a reason or a counterexample. (a) $K_1+K_2$ (b) $K_1-K_2$ (c) $K_1K_2$ (d) $e^{\mathbf{x}^T\mathbf{z}}$</li><li><strong>Choosing $C$ (AI).</strong> Two spam filters are trained with an RBF kernel. Model 1: 100% right on training data, 71% on new data. Model 2: 74% and 73%. Which one has a $C$ that is too large, and which one probably too small? What would you try next for each?</li></ol>
 <h3 id="challenge">Challenge</h3>
 <ol start="9"><li>Points $(0,0)$ in class $+$, $(4,0)$ in class $-$, and $(0,2)$ in class $-$. Write the dual objective in as few variables and terms as possible. Find the best hyperplane with calculus.</li><li>$\mathbf{x}_A=(2,3)$, $y_A=+1$; $\;\mathbf{x}_B=(0,1)$, $y_B=-1$; $\;\mathbf{x}_C=(1,-2)$, $y_C=-1$. (a) Write the primal with the numbers put in, with every inequality in $\le$ form. (b) Write the Lagrangian with $\alpha_1,\alpha_2,\alpha_3$. (c) Write the dual with the numbers put in. (d) Find $\partial Q/\partial\alpha_1$. (e) Solve it.</li><li><strong>XOR.</strong> $(-1,-1)$ and $(1,1)$ are in class $-1$; $(-1,1)$ and $(1,-1)$ are in class $+1$. Use $K(\mathbf{x},\mathbf{z})=(1+\mathbf{x}^T\mathbf{z})^2$. Find the kernel matrix, the $\alpha_i$, $\mathbf{w}$ in feature space, $b$ and the decision function.</li></ol>
-<h2 id="9-read-more">9. Read more</h2>
+</details>
+<details class="sec" open><summary><h2 id="9-read-more">9. Read more</h2></summary>
 <ul><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> chapter 12. Sections 12.1 (hyperplanes), 12.2 (primal), 12.3 (dual) and 12.4 (kernels).</li><li><strong>Aggarwal, <em>Linear Algebra and Optimization for Machine Learning</em>:</strong> support vector machines, the hinge loss and kernels.</li><li><strong>Burges (1998), "A Tutorial on Support Vector Machines for Pattern Recognition":</strong> includes the mechanical picture of section 5.</li></ul>
+</details>
 <nav class="pager"><a href="U13_PCA.html">Previous<br>Unit 13: Principal component analysis (PCA)</a><a href="U15_Transformer_Maths.html">Next<br>Unit 15: The maths of a transformer</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/page.js"></script></body></html>

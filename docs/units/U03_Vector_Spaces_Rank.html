@@ -1,17 +1,19 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 3: Vector spaces, basis and rank</title>
-<meta name="description" content="Unit 3: Vector spaces, basis and rank"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<meta name="description" content="Unit 3: Vector spaces, basis and rank"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-3-vector-spaces-basis-and-rank">Unit 3: Vector spaces, basis and rank</h1>
 <nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-with-arrows">The idea, with arrows</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
+
 <p><strong>You need first:</strong> <a href="U01_Linear_Systems.html">Unit 1</a> (RREF, pivots, null space). <a href="U02_Matrices_Determinants.html">Unit 2</a> helps, but only for one link.<br><strong>After this unit you can:</strong> test whether a set is a subspace, throw out redundant vectors, and read four facts about a matrix from one elimination.<br><strong>Time:</strong> about 2½ hours with the practice.</p>
-<h2 id="1-why-this-exists">1. Why this exists</h2>
+<details class="sec" open><summary><h2 id="1-why-this-exists">1. Why this exists</h2></summary>
 <p>A screen has only three kinds of light: red, green and blue. From those it makes every colour you see.</p>
 <p>Suppose someone adds a fourth lamp, a yellow one. On a screen, yellow is just red and green together. So the new lamp adds cost, but no new colour.</p>
 <p>This unit turns that into maths:</p>
 <ul><li><strong>Span:</strong> everything you can make.</li><li><strong>Independent:</strong> no ingredient can be made from the others.</li><li><strong>Basis:</strong> an independent set that makes everything, so nothing is missing and nothing is wasted.</li><li><strong>Dimension:</strong> how many ingredients a basis needs.</li></ul>
 <p>In machine learning the ingredients are features. A feature that is a mix of others is the yellow lamp.</p>
-<h2 id="2-the-idea-with-arrows">2. The idea, with arrows</h2>
+</details>
+<details class="sec" open><summary><h2 id="2-the-idea-with-arrows">2. The idea, with arrows</h2></summary>
 <figure><svg xmlns="http://www.w3.org/2000/svg" width="720" height="230" viewBox="0 0 720 230" role="img" aria-label="Left: two arrows in different directions reach any point. Right: two arrows on the same line reach only that line">
 
 <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--acc);stroke:none"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--two);stroke:none"/></marker></defs>
@@ -23,7 +25,8 @@
 </svg>
 <figcaption>Two arrows reach the whole plane only if they point along different lines.</figcaption></figure>
 <p>With $(1,0)$ and $(0,1)$ you can reach every point of the plane. Adding $(2,3)$ as a third arrow gives you nothing new, because $(2,3)=2(1,0)+3(0,1)$. On the right, the orange arrow is just three times the blue one, so two arrows do the work of one.</p>
-<h2 id="3-the-maths">3. The maths</h2>
+</details>
+<details class="sec" open><summary><h2 id="3-the-maths">3. The maths</h2></summary>
 <h3 id="3-1-vector-space">3.1 Vector space</h3>
 <p>A <strong>vector space</strong> is a set where you can add any two members and multiply any member by a number, and the result always stays in the set. The usual rules of arithmetic must also hold: order and grouping don't matter in addition, there is a zero, everything has a negative, and $\lambda(\mathbf{x}+\mathbf{y})=\lambda\mathbf{x}+\lambda\mathbf{y}$, $(\lambda+\mu)\mathbf{x}=\lambda\mathbf{x}+\mu\mathbf{x}$, $\lambda(\mu\mathbf{x})=(\lambda\mu)\mathbf{x}$, $1\mathbf{x}=\mathbf{x}$.</p>
 <p>"Vector" doesn't have to mean a column of numbers. All $m\times n$ matrices form a vector space too.</p>
@@ -65,7 +68,8 @@
 <h3 id="3-7-mixing-independent-vectors">3.7 Mixing independent vectors</h3>
 <p>Start with independent $\mathbf{b}_1,\dots,\mathbf{b}_k$ and make new vectors $\mathbf{x}_j=B\boldsymbol\lambda_j$. Are the $\mathbf{x}_j$ independent? <strong>Exactly when the recipes $\boldsymbol\lambda_j$ are.</strong> The $\mathbf{b}$'s drop out, because $\sum\psi_j\mathbf{x}_j=B\left(\sum\psi_j\boldsymbol\lambda_j\right)=\mathbf{0}$ forces $\sum\psi_j\boldsymbol\lambda_j=\mathbf{0}$.</p>
 <p>Starting from independent vectors does not guarantee independent results.</p>
-<h2 id="4-worked-example">4. Worked example</h2>
+</details>
+<details class="sec" open><summary><h2 id="4-worked-example">4. Worked example</h2></summary>
 <p>Find a basis of the space $U$ spanned by</p>
 <div>$$\mathbf{x}_1=\begin{bmatrix}1\\0\\2\\-1\\1\end{bmatrix},\;\mathbf{x}_2=\begin{bmatrix}2\\1\\3\\0\\1\end{bmatrix},\;\mathbf{x}_3=\begin{bmatrix}1\\-1\\3\\-3\\2\end{bmatrix},\;\mathbf{x}_4=\begin{bmatrix}0\\1\\1\\1\\0\end{bmatrix}.$$</div>
 <p><strong>Step 1.</strong> Put them in as columns. $R_3-2R_1$, $R_4+R_1$, $R_5-R_1$:</p>
@@ -87,7 +91,8 @@ print(rank(A), rank(A.T))                        # 3 3
 print(rank(np.column_stack([x1, x2, x4])))       # 3   so these three are a basis
 c, *_ = np.linalg.lstsq(np.column_stack([x1, x2]), np.array(x3), rcond=None)
 print(np.round(c, 6).tolist())                   # [3.0, -1.0]</code></pre>
-<h2 id="5-scenarios">5. Scenarios</h2>
+</details>
+<details class="sec" open><summary><h2 id="5-scenarios">5. Scenarios</h2></summary>
 <h3 id="physics-which-formulas-are-even-possible">Physics: which formulas are even possible?</h3>
 <p>How can the swing time $T$ of a pendulum depend on its length $L$, on gravity $g$ and on its mass $m$? Look for a combination $T^aL^bg^cm^d$ without units. Write the powers of kilogram, metre and second for each quantity as a column:</p>
 <div>$$\begin{array}{c|cccc}&amp;T&amp;L&amp;g&amp;m\\\hline\text{kg}&amp;0&amp;0&amp;0&amp;1\\\text{m}&amp;0&amp;1&amp;1&amp;0\\\text{s}&amp;1&amp;0&amp;-2&amp;0\end{array}$$</div>
@@ -102,12 +107,15 @@ print(np.round(c, 6).tolist())                   # [3.0, -1.0]</code></pre>
 <p>A table has height in centimetres, height in inches and weight. One column is a multiple of another, so the rank is 2, not 3. A linear model on this table has infinitely many equally good weight vectors: you can move weight from one height column to the other without changing a single prediction. The predictions are fine, but <em>reading meaning into the weights</em> is not.</p>
 <h3 id="where-this-comes-back">Where this comes back</h3>
 <ul><li><strong>PCA</strong> (<a href="U13_PCA.html">Unit 13</a>) finds the $k$-dimensional subspace that keeps the most variance.</li><li><strong>The SVD</strong> (<a href="U06_SVD.html">Unit 6</a>) gives a neat basis for the row, column and null spaces all at once.</li><li><strong>Autoencoders:</strong> with linear layers and a bottleneck of width $k$, every output lies in a space of dimension at most $k$.</li></ul>
-<h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2>
+</details>
+<details class="sec" open><summary><h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2></summary>
 <ol><li>Giving the pivot columns of the <strong>RREF</strong> as the basis of the column space. Take them from $A$.</li><li>"Three independent vectors in $\mathbb{R}^4$, so they are a basis of $\mathbb{R}^4$." You need four. They are a basis of their own span only.</li><li>Checking closure with one example. One example can only <em>disprove</em> it. To prove it you need general $\mathbf{x},\mathbf{y},\lambda,\mu$.</li><li>Forgetting to check that $\mathbf{0}$ is in the set.</li><li>Testing vectors in pairs. $(1,0),(0,1),(1,1)$ are fine two at a time but dependent together.</li><li>Mixing up rows and columns. For the rank it makes no difference. To find <em>which</em> vectors to keep, the vectors must be the columns.</li><li>Saying that dependent means "every vector is a mix of the others". It only promises that <em>some</em> vector is.</li></ol>
-<h2 id="7-formula-card">7. Formula card</h2>
+</details>
+<details class="sec" open><summary><h2 id="7-formula-card">7. Formula card</h2></summary>
 <div class="scroll"><table><thead class="empty"><tr><th></th><th></th></tr></thead><tbody><tr><td>Subspace test</td><td>$\mathbf{0}\in W$, and $\lambda\mathbf{x}+\mu\mathbf{y}\in W$</td></tr><tr><td>Independent</td><td>$A\mathbf{c}=\mathbf{0}$ only for $\mathbf{c}=\mathbf{0}$; a pivot in every column</td></tr><tr><td>Basis</td><td>independent <strong>and</strong> spans; coordinates are unique</td></tr><tr><td>Dimension</td><td>number of vectors in any basis</td></tr><tr><td>Column space basis</td><td>pivot columns of the <strong>original</strong> $A$</td></tr><tr><td>Row space basis</td><td>non-zero rows of the RREF</td></tr><tr><td>Null space basis</td><td>one vector per free variable</td></tr><tr><td>Rank–nullity</td><td>$r+\dim(\text{null space})=n$ (columns)</td></tr><tr><td>Row rank = column rank</td><td>$\mathop{\mathrm{rank}}(A)=\mathop{\mathrm{rank}}(A^T)\le\min(m,n)$</td></tr><tr><td>Too many vectors</td><td>more than $n$ in $\mathbb{R}^n$: always dependent</td></tr></tbody></table></div>
 <p><strong>Blank-page test.</strong> Without looking, write: the subspace test; the definition of independence and why it means "no free variables"; why coordinates are unique; the table of three spaces; rank–nullity and why it is true.</p>
-<h2 id="8-practice">8. Practice</h2>
+</details>
+<details class="sec" open><summary><h2 id="8-practice">8. Practice</h2></summary>
 <p>Work on paper, then open the <a href="U03_Vector_Spaces_Rank_Solutions.html">solutions</a>.</p>
 <h3 id="easy">Easy</h3>
 <ol><li>Independent or dependent? If dependent, give the relation. $\mathbf{v}_1=(1,2,1),\;\mathbf{v}_2=(3,1,-2),\;\mathbf{v}_3=(5,5,0)$</li><li>The same question for $\mathbf{u}_1=(1,0,2,-1),\;\mathbf{u}_2=(0,1,1,3),\;\mathbf{u}_3=(1,1,0,1)$.</li><li>Which of these are subspaces of $\mathbb{R}^3$? For each one that is, give a basis and the dimension. (a) all $(a,b,c)$ with $c=2a-b$; (b) all $(a,b,c)$ with $a+b=c+2$; (c) all $(a,b,c)$ with $a^2=b^2$.</li></ol>
@@ -118,7 +126,9 @@ $$A=\begin{bmatrix}1&amp;2&amp;0&amp;1\\2&amp;4&amp;1&amp;1\\3&amp;6&amp;1&amp;2
 <ol start="7"><li>Let $M$ be the set of symmetric $2\times2$ matrices whose trace (sum of the diagonal) is 0. (i) Prove that $M$ is a subspace of all $2\times2$ matrices. (ii) Find a basis and the dimension. (iii) Are $\begin{bmatrix}1&amp;0\\0&amp;-1\end{bmatrix},\begin{bmatrix}0&amp;1\\1&amp;0\end{bmatrix},\begin{bmatrix}2&amp;-3\\-3&amp;-2\end{bmatrix}$ independent?</li><li>You only know that $p$, $q$ and $s$ are not zero. The stars are unknown.
 $$\begin{bmatrix}0&amp;p&amp;*&amp;*&amp;*\\0&amp;0&amp;q&amp;*&amp;*\\0&amp;0&amp;0&amp;0&amp;s\end{bmatrix}\mathbf{x}=\mathbf{b}$$
 (a) For which $\mathbf{b}$ is there a solution? (b) What is the dimension of the null space? (c) Which variables are free?</li><li><strong>LoRA (AI).</strong> (a) Show that the sum of two LoRA updates of rank at most 4 has rank at most 8. (b) Can <em>every</em> $512\times512$ matrix of rank 4 be written as $BA$ with $B$ of size $512\times4$ and $A$ of size $4\times512$?</li><li><strong>Air resistance (physics).</strong> The drag force $F$ on a car may depend on the air density $\rho$ (kg/m³), the speed $v$ (m/s) and the front area $S$ (m²). Use a null space to find the formula, up to a constant. By what factor does the force grow when the speed doubles?</li></ol>
-<h2 id="9-read-more">9. Read more</h2>
+</details>
+<details class="sec" open><summary><h2 id="9-read-more">9. Read more</h2></summary>
 <ul><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> sections 2.4 to 2.6 (vector spaces, independence, basis and rank).</li><li><strong>Strang, <em>Introduction to Linear Algebra</em>:</strong> the chapter on vector spaces and the four fundamental subspaces.</li><li><strong>Hoffman &amp; Kunze, <em>Linear Algebra</em>:</strong> vector spaces, bases and coordinates, with full proofs.</li><li><strong>Hu et al. (2021), "LoRA: Low-Rank Adaptation of Large Language Models".</strong></li></ul>
+</details>
 <nav class="pager"><a href="U02_Matrices_Determinants.html">Previous<br>Unit 2: Matrices, determinants and inverses</a><a href="U04_Norms_Orthogonality.html">Next<br>Unit 4: Norms, inner products and orthogonality</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/page.js"></script></body></html>

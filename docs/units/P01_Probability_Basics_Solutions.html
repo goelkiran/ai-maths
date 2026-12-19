@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit P1 solutions: Random variables, mean, variance and covariance</title>
-<meta name="description" content="Unit P1 solutions: Random variables, mean, variance and covariance"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<meta name="description" content="Unit P1 solutions: Random variables, mean, variance and covariance"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-p1-solutions-random-variables-mean-variance-and-covariance">Unit P1 solutions: Random variables, mean, variance and covariance</h1>
 <nav class="toc"><a href="#easy">Easy</a> <a href="#medium">Medium</a> <a href="#challenge">Challenge</a></nav>
+
 <p>Back to the <a href="P01_Probability_Basics.html">unit</a>. Try each problem on paper first. If you get stuck, read only the first line of the solution, then go back.</p>
-<h2 id="easy">Easy</h2>
+<details class="sec" open><summary><h2 id="easy">Easy</h2></summary>
 <h3 id="problem-1">Problem 1</h3>
 <p><strong>Start:</strong> add a row for $x\,P(x)$ and a row for $x^2P(x)$.</p>
 <div class="scroll"><table><thead><tr><th>$x$</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>Sum</th></tr></thead><tbody><tr><td>$P(x)$</td><td>0.50</td><td>0.25</td><td>0.15</td><td>0.07</td><td>0.03</td><td><strong>1.00</strong></td></tr><tr><td>$x\,P(x)$</td><td>0</td><td>0.25</td><td>0.30</td><td>0.21</td><td>0.12</td><td><strong>0.88</strong></td></tr><tr><td>$x^2P(x)$</td><td>0</td><td>0.25</td><td>0.60</td><td>0.63</td><td>0.48</td><td><strong>1.96</strong></td></tr></tbody></table></div>
@@ -21,7 +22,8 @@
 <h3 id="problem-3">Problem 3</h3>
 <p><strong>Start:</strong> check the sign first, then the area.</p>
 <ul><li><strong>(a) Valid.</strong> $\int_0^12x\,dx=1$. Near $x=1$ the density is close to 2, and that is fine.</li><li><strong>(b) Not valid.</strong> The area is $\tfrac{3-1}2=1$, but $f$ is <strong>negative</strong> on $[-1,0)$. The total alone isn't enough.</li><li><strong>(c) Valid.</strong> $3\cdot\tfrac13=1$.</li><li><strong>(d) Not valid.</strong> $\int_0^1x^2dx=\tfrac13$. Multiplying by 3 would fix it.</li></ul>
-<h2 id="medium">Medium</h2>
+</details>
+<details class="sec" open><summary><h2 id="medium">Medium</h2></summary>
 <h3 id="problem-4">Problem 4</h3>
 <p><strong>Start:</strong> the total is $T=2X+5$.</p>
 <div>$$E[T]=2(0.88)+5=\mathbf{6.76}\text{ s},\qquad\mathop{\mathrm{Var}}(T)=2^2(1.1856)=\mathbf{4.7424}$$</div>
@@ -44,7 +46,8 @@
 <p>$E[X]=0$ and $E[X^3]=\tfrac{-1+0+1}3=0$. So $\mathop{\mathrm{Cov}}(X,Y)=\mathbf{0}$.</p>
 <p><strong>They are not independent.</strong> If you know $X$, you know $Y$ exactly. In numbers: $P(X=0,Y=0)=\tfrac13$, but $P(X=0)P(Y=0)=\tfrac19$.</p>
 <p>The relationship is a perfect parabola. Covariance looks for a straight line and sees nothing. PCA has the same blind spot.</p>
-<h2 id="challenge">Challenge</h2>
+</details>
+<details class="sec" open><summary><h2 id="challenge">Challenge</h2></summary>
 <h3 id="problem-8">Problem 8</h3>
 <p><strong>Start:</strong> independent, so the variances add: $V(w)=4w^2+1\cdot(1-w)^2$.</p>
 <p>$V'(w)=8w-2(1-w)=10w-2=0$ gives $\boldsymbol{w=0.2}$. $V''=10&gt;0$, so it is the minimum.</p>
@@ -66,5 +69,6 @@
 <p>Take the expected value. $\mathbf{b}$ is constant and comes out on both sides:</p>
 <div>$$\mathop{\mathrm{Var}}(\mathbf{b}^T\mathbf{x})=\mathbf{b}^T\,E\left[(\mathbf{x}-\boldsymbol\mu)(\mathbf{x}-\boldsymbol\mu)^T\right]\mathbf{b}=\mathbf{b}^T\Sigma\mathbf{b}\qquad\blacksquare$$</div>
 <p>With $\mathbf{b}=(1,1)$ this is the rule $\mathop{\mathrm{Var}}(X+Y)=\mathop{\mathrm{Var}}X+\mathop{\mathrm{Var}}Y+2\mathop{\mathrm{Cov}}(X,Y)$.</p>
+</details>
 <nav class="pager"><a href="P01_Probability_Basics.html">Back to the unit</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/page.js"></script></body></html>

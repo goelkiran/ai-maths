@@ -1,14 +1,16 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 4: Norms, inner products and orthogonality</title>
-<meta name="description" content="Unit 4: Norms, inner products and orthogonality"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<meta name="description" content="Unit 4: Norms, inner products and orthogonality"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-4-norms-inner-products-and-orthogonality">Unit 4: Norms, inner products and orthogonality</h1>
 <nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-drop-a-perpendicular">The idea: drop a perpendicular</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
+
 <p><strong>You need first:</strong> <a href="U03_Vector_Spaces_Rank.html">Unit 3</a> (basis, null space) and matrix shapes from <a href="U02_Matrices_Determinants.html">Unit 2</a>.<br><strong>After this unit you can:</strong> measure length and angle, test whether a formula is an inner product, project one vector on another, and turn any basis into perpendicular unit vectors.<br><strong>Time:</strong> about 2½ hours with the practice.</p>
-<h2 id="1-why-this-exists">1. Why this exists</h2>
+<details class="sec" open><summary><h2 id="1-why-this-exists">1. Why this exists</h2></summary>
 <p>Unit 3 told you which vectors are redundant. It said nothing about <strong>how long</strong> a vector is or <strong>how close</strong> two vectors are. Machine learning needs both all the time: How big is the error? Are these two documents similar? Which point of a subspace is nearest to my data?</p>
 <p>One tool gives length, distance and angle together: the <strong>inner product</strong>.</p>
-<h2 id="2-the-idea-drop-a-perpendicular">2. The idea: drop a perpendicular</h2>
+</details>
+<details class="sec" open><summary><h2 id="2-the-idea-drop-a-perpendicular">2. The idea: drop a perpendicular</h2></summary>
 <figure><svg xmlns="http://www.w3.org/2000/svg" width="720" height="260" viewBox="0 0 720 260" role="img" aria-label="Vector u, its shadow on v, and the perpendicular leftover between them">
 
 <defs><marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--acc);stroke:none"/></marker><marker id="b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--two);stroke:none"/></marker></defs>
@@ -21,7 +23,8 @@
 </svg>
 <figcaption>u splits into a shadow along v plus a leftover perpendicular to v. The shadow is the point on v's line closest to u.</figcaption></figure>
 <p>Almost everything in this unit is that one picture. Cauchy–Schwarz says the shadow is never longer than $\mathbf{u}$. Gram–Schmidt keeps the leftover and throws away the shadow. Least squares keeps the shadow.</p>
-<h2 id="3-the-maths">3. The maths</h2>
+</details>
+<details class="sec" open><summary><h2 id="3-the-maths">3. The maths</h2></summary>
 <h3 id="3-1-norm-what-counts-as-a-length">3.1 Norm: what counts as a length</h3>
 <p>A <strong>norm</strong> $\Vert \cdot\Vert $ gives each vector a number, and must satisfy three rules for all $\mathbf{x},\mathbf{y}$ and numbers $\lambda$:</p>
 <ol><li><strong>Scaling:</strong> $\Vert \lambda\mathbf{x}\Vert =|\lambda|\,\Vert \mathbf{x}\Vert $</li><li><strong>Triangle inequality:</strong> $\Vert \mathbf{x}+\mathbf{y}\Vert \le\Vert \mathbf{x}\Vert +\Vert \mathbf{y}\Vert $</li><li><strong>Positive definite:</strong> $\Vert \mathbf{x}\Vert \ge0$, and it is 0 only for $\mathbf{x}=\mathbf{0}$</li></ol>
@@ -68,7 +71,8 @@
 <p>Divide each by its length at the end to get $\mathbf{q}_1,\mathbf{q}_2,\dots$ At every stage the span is unchanged.</p>
 <p><strong>A shortcut by elimination.</strong> Put the basis in the columns of $A$ and run elimination (downwards only, no swaps, no scaling) on $[A^TA\mid A^T]$. The rows on the right become $\mathbf{v}_1^T,\mathbf{v}_2^T,\dots$ It works because elimination gives $L^{-1}A^T=Q^T$, and then $Q^TQ=U(L^{-1})^T$ is both symmetric and upper triangular, so it must be diagonal.</p>
 <p><strong>QR decomposition.</strong> With the $\mathbf{q}$'s in the columns of $Q$, we get $A=QR$, where $R=Q^TA$ is upper triangular.</p>
-<h2 id="4-worked-example">4. Worked example</h2>
+</details>
+<details class="sec" open><summary><h2 id="4-worked-example">4. Worked example</h2></summary>
 <p>Make an orthonormal basis from $\mathbf{u}_1=(1,1,0)$, $\mathbf{u}_2=(1,0,1)$, $\mathbf{u}_3=(0,1,1)$.</p>
 <p><strong>Step 1.</strong> $\mathbf{v}_1=(1,1,0)$, with $\mathbf{v}_1^T\mathbf{v}_1=2$.</p>
 <p><strong>Step 2.</strong> $\mathbf{u}_2^T\mathbf{v}_1=1$, so</p>
@@ -91,7 +95,8 @@ R = Q.T @ A
 print(np.allclose(Q.T @ Q, np.eye(3)), np.allclose(Q @ R, A))   # True True
 print(np.allclose(np.tril(R, -1), 0))                           # True, R is upper triangular</code></pre>
 <p><code>np.linalg.qr(A)</code> does this more accurately. Its columns may have the opposite sign, which is just as correct.</p>
-<h2 id="5-scenarios">5. Scenarios</h2>
+</details>
+<details class="sec" open><summary><h2 id="5-scenarios">5. Scenarios</h2></summary>
 <h3 id="physics-a-block-on-a-slope">Physics: a block on a slope</h3>
 <p>A 10 kg block sits on a slope of 30°. Gravity pulls straight down with $\mathbf{F}=(0,-98)$ N. How much of it pulls the block <em>along</em> the slope?</p>
 <p>The unit vector down the slope is $\mathbf{d}=(\cos30°,-\sin30°)\approx(0.866,-0.5)$. Project:</p>
@@ -112,12 +117,15 @@ print(np.allclose(np.tril(R, -1), 0))                           # True, R is upp
 <p>Take two random directions. In the plane they can make any angle. In 1000 dimensions, the cosine between them is typically about $1/\sqrt{1000}\approx0.03$, so they are almost perpendicular. That is why a model can store a huge number of nearly independent "concepts" in a vector of a few thousand numbers.</p>
 <h3 id="where-this-comes-back">Where this comes back</h3>
 <ul><li><strong>Regularisation:</strong> ridge regression adds $\Vert \mathbf{w}\Vert _2^2$ to the loss, lasso adds $\Vert \mathbf{w}\Vert _1$.</li><li><strong>PCA and the SVD</strong> (<a href="U06_SVD.html">Unit 6</a>, <a href="U13_PCA.html">Unit 13</a>) build orthonormal bases chosen to fit the data.</li><li><strong>SVM margins</strong> (<a href="U14_SVM_Kernels.html">Unit 14</a>) are distances measured with the $\ell_2$ norm.</li></ul>
-<h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2>
+</details>
+<details class="sec" open><summary><h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2></summary>
 <ol><li><strong>"There exists" instead of "for all".</strong> Positive definite means $\mathbf{x}^TA\mathbf{x}&gt;0$ for <strong>every</strong> $\mathbf{x}\neq\mathbf{0}$. One good $\mathbf{x}$ proves nothing.</li><li><strong>Checking half of a definition.</strong> Positive definite matrices must also be symmetric. Say so; it is usually one line.</li><li>Judging positive definiteness by looking at the signs of the entries.</li><li>In Gram–Schmidt, projecting on the old $\mathbf{u}$'s instead of the new $\mathbf{v}$'s.</li><li>Calling a matrix orthogonal when its columns are perpendicular but not of length 1.</li><li>Forgetting to divide by $\mathbf{v}^T\mathbf{v}$ in a projection. It is only safe to leave out when $\mathbf{v}$ has length 1.</li><li>Reading a large dot product as "very similar". A long vector far away can have a larger dot product than a short one nearby. Compare directions with the cosine.</li></ol>
-<h2 id="7-formula-card">7. Formula card</h2>
+</details>
+<details class="sec" open><summary><h2 id="7-formula-card">7. Formula card</h2></summary>
 <div class="scroll"><table><thead class="empty"><tr><th></th><th></th></tr></thead><tbody><tr><td>Norm rules</td><td>scaling, triangle, positive definite</td></tr><tr><td>Inner product</td><td>linear, symmetric, positive definite; always $\mathbf{x}^TA\mathbf{y}$ with $A$ SPD</td></tr><tr><td>$2\times2$ SPD test</td><td>$a&gt;0$ and $ac-b^2&gt;0$</td></tr><tr><td>Cauchy–Schwarz</td><td>$\lvert\langle\mathbf{u},\mathbf{v}\rangle\rvert\le\Vert \mathbf{u}\Vert \Vert \mathbf{v}\Vert $</td></tr><tr><td>Angle</td><td>$\cos\omega=\langle\mathbf{x},\mathbf{y}\rangle/(\Vert \mathbf{x}\Vert \Vert \mathbf{y}\Vert )$</td></tr><tr><td>Projection on $\mathbf{v}$</td><td>$\dfrac{\mathbf{u}^T\mathbf{v}}{\mathbf{v}^T\mathbf{v}}\mathbf{v}$</td></tr><tr><td>Projection on a subspace</td><td>solve $A^TA\mathbf{c}=A^T\mathbf{b}$, then $A\mathbf{c}$</td></tr><tr><td>Orthogonal matrix</td><td>$Q^TQ=QQ^T=I$; keeps lengths and angles; $\det=\pm1$</td></tr><tr><td>Gram–Schmidt</td><td>subtract the shadows on the earlier $\mathbf{v}$'s, then normalise</td></tr><tr><td>Same null space</td><td>$A$ and $A^TA$</td></tr></tbody></table></div>
 <p><strong>Blank-page test.</strong> Without looking, write: the three norm rules and three inner-product rules; the proof of Cauchy–Schwarz; where the projection formula comes from; why $A$ and $A^TA$ have the same null space; the Gram–Schmidt steps.</p>
-<h2 id="8-practice">8. Practice</h2>
+</details>
+<details class="sec" open><summary><h2 id="8-practice">8. Practice</h2></summary>
 <p>Work on paper, then open the <a href="U04_Norms_Orthogonality_Solutions.html">solutions</a>.</p>
 <h3 id="easy">Easy</h3>
 <ol><li>For $\mathbf{x}=(1,2,2)$ and $\mathbf{y}=(2,-1,2)$ find the $\ell_1$ and $\ell_2$ norms, the distance, the cosine of the angle, and the projection of $\mathbf{x}$ on $\mathbf{y}$.</li><li>Which of these are positive definite? (a) $\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix}$ (b) $\begin{bmatrix}1&amp;2\\2&amp;1\end{bmatrix}$ (c) $\begin{bmatrix}1&amp;1\\1&amp;1\end{bmatrix}$</li><li>Make an orthogonal basis from $(2,1)$ and $(1,3)$ in two ways: by Gram–Schmidt and by elimination on $[A^TA\mid A^T]$.</li></ol>
@@ -125,7 +133,9 @@ print(np.allclose(np.tril(R, -1), 0))                           # True, R is upp
 <ol start="4"><li>Which of these are norms on $\mathbb{R}^2$? For each one that isn't, name a rule that fails. (a) $\max(|x_1|,|x_2|)$ (b) $|x_1|$ (c) $x_1^2+x_2^2$ (d) the number of non-zero entries</li><li>Let $\langle\mathbf{x},\mathbf{y}\rangle=x_1y_1+x_1y_2+x_2y_1+3x_2y_2$. Is it an inner product on $\mathbb{R}^2$? If so, are $(1,0)$ and $(0,1)$ orthogonal under it?</li><li>Find the point of $\mathop{\mathrm{span}}\{(1,1,0),(1,0,1)\}$ closest to $\mathbf{b}=(1,2,3)$, and how far away it is.</li></ol>
 <h3 id="challenge">Challenge</h3>
 <ol start="7"><li><strong>A mirror (physics).</strong> Light with direction $\mathbf{d}$ hits a mirror whose normal is the unit vector $\mathbf{n}$. It leaves in the direction $R\mathbf{d}$ with $R=I-2\mathbf{n}\mathbf{n}^T$. (a) Show that $R$ is symmetric and orthogonal. (b) Find $R^2$ and say what it means. (c) Reflect $\mathbf{d}=(1,-2,2)$ in a mirror with normal $(0,0,1)$. (d) What goes wrong if $\mathbf{n}$ doesn't have length 1?</li><li><strong>Why ridge regression always has an answer (AI).</strong> $X$ is a data matrix of size $m\times n$. (a) Show that $X^TX$ is symmetric and positive semi-definite. (b) When isn't it positive definite? (c) Show that $X^TX+\lambda I$ is positive definite for every $\lambda&gt;0$, so ridge regression always has exactly one solution.</li><li><strong>Kinetic energy in new coordinates (physics).</strong> The kinetic energy is $\tfrac12\dot{\mathbf{x}}^TM\dot{\mathbf{x}}$ with $M$ symmetric positive definite. You change coordinates with $\dot{\mathbf{x}}=J\dot{\mathbf{q}}$, where the columns of $J$ are independent. Show that the new mass matrix $J^TMJ$ is also symmetric positive definite. Where do you need the independence?</li><li><strong>Nearest neighbours (AI).</strong> (a) For vectors of length 1, show that $\Vert \mathbf{a}-\mathbf{b}\Vert ^2=2-2\cos\omega$. What does this say about searching by distance and searching by cosine? (b) A query $\mathbf{q}=(1,1)$ is compared with the keys $\mathbf{k}_1=(1,1.2)$ and $\mathbf{k}_2=(5,0)$. Which one wins by dot product? Which by cosine? Which by distance?</li></ol>
-<h2 id="9-read-more">9. Read more</h2>
+</details>
+<details class="sec" open><summary><h2 id="9-read-more">9. Read more</h2></summary>
 <ul><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> sections 3.1 to 3.5 (norms, inner products, angles, orthonormal bases) and 3.8 (projections).</li><li><strong>Strang, <em>Introduction to Linear Algebra</em>:</strong> the chapter on orthogonality: projections, least squares and Gram–Schmidt.</li><li><strong>Aggarwal, <em>Linear Algebra and Optimization for Machine Learning</em>:</strong> least squares seen as a projection.</li></ul>
+</details>
 <nav class="pager"><a href="U03_Vector_Spaces_Rank.html">Previous<br>Unit 3: Vector spaces, basis and rank</a><a href="U05_Eigenvalues.html">Next<br>Unit 5: Eigenvalues, diagonalisation and Cholesky</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/page.js"></script></body></html>

@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 5 solutions: Eigenvalues, diagonalisation and Cholesky</title>
-<meta name="description" content="Unit 5 solutions: Eigenvalues, diagonalisation and Cholesky"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<meta name="description" content="Unit 5 solutions: Eigenvalues, diagonalisation and Cholesky"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-5-solutions-eigenvalues-diagonalisation-and-cholesky">Unit 5 solutions: Eigenvalues, diagonalisation and Cholesky</h1>
 <nav class="toc"><a href="#easy">Easy</a> <a href="#medium">Medium</a> <a href="#challenge">Challenge</a></nav>
+
 <p>Back to the <a href="U05_Eigenvalues.html">unit</a>. Try each problem on paper first. If you get stuck, read only the first line of the solution, then go back.</p>
-<h2 id="easy">Easy</h2>
+<details class="sec" open><summary><h2 id="easy">Easy</h2></summary>
 <h3 id="problem-1">Problem 1</h3>
 <p><strong>Start:</strong> $\mathop{\mathrm{tr}}=7$, $\det=12-2=10$, so $\lambda^2-7\lambda+10=0$.</p>
 <p>$(\lambda-5)(\lambda-2)=0$ gives $\lambda=5$ and $\lambda=2$.</p>
@@ -20,7 +21,8 @@
 <p>$P^{-1}=\tfrac12\begin{bmatrix}1&amp;1\\1&amp;-1\end{bmatrix}$, so</p>
 <div>$$A=\tfrac12\begin{bmatrix}4&amp;-2\\4&amp;2\end{bmatrix}\begin{bmatrix}1&amp;1\\1&amp;-1\end{bmatrix}=\begin{bmatrix}1&amp;3\\3&amp;1\end{bmatrix}$$</div>
 <p><strong>Check:</strong> $A(1,1)=(4,4)$ ✓ and $A(1,-1)=(-2,2)$ ✓. The eigenvectors are perpendicular, so the matrix had to be symmetric.</p>
-<h2 id="medium">Medium</h2>
+</details>
+<details class="sec" open><summary><h2 id="medium">Medium</h2></summary>
 <h3 id="problem-4">Problem 4</h3>
 <p><strong>Start:</strong> $\mathop{\mathrm{tr}}A=0$ and $\det A=-5$, so $\lambda=\pm\sqrt5$.</p>
 <p>Then $D^2=5I$, so $A^2=PD^2P^{-1}=5I$. This gives</p>
@@ -38,7 +40,8 @@
 <ul><li>Column 1: $\ell_{11}=\sqrt4=2$, $\;\ell_{21}=\tfrac22=1$, $\;\ell_{31}=\tfrac{-2}2=-1$</li><li>Column 2: $\ell_{22}=\sqrt{5-1^2}=2$, $\;\ell_{32}=\dfrac{1-(-1)(1)}2=1$</li><li>Column 3: $\ell_{33}=\sqrt{6-(-1)^2-1^2}=2$</li></ul>
 <div>$$L=\begin{bmatrix}2&amp;0&amp;0\\1&amp;2&amp;0\\-1&amp;1&amp;2\end{bmatrix}$$</div>
 <p><strong>Check:</strong> row 2 times row 3 of $L$ is $-1+2+0=1=a_{32}$ ✓. All the square roots were of positive numbers, so the matrix is positive definite. Also $\det A=(2\cdot2\cdot2)^2=64$.</p>
-<h2 id="challenge">Challenge</h2>
+</details>
+<details class="sec" open><summary><h2 id="challenge">Challenge</h2></summary>
 <h3 id="problem-7">Problem 7</h3>
 <p><strong>Start:</strong> treat the two claims separately. They are about different things.</p>
 <p><strong>(a) No.</strong> One of the three eigenvalues could be 0. Then $\det A=\prod\lambda_i=0$. Example: $\mathop{\mathrm{diag}}(2,1,0)$.</p>
@@ -72,5 +75,6 @@
 <div>$$0\le\eta\le\frac2{\Vert \mathbf{x}\Vert ^2}$$</div>
 <p>Strictly inside this range, the error along $\mathbf{x}$ shrinks. Large inputs force a small learning rate. This is one reason to normalise inputs.</p>
 <p><strong>(c)</strong> The parts perpendicular to $\mathbf{x}$ have eigenvalue 1. One example says something about $\mathbf{w}$ only in the direction $\mathbf{x}$. To learn the rest you need more examples, pointing in other directions.</p>
+</details>
 <nav class="pager"><a href="U05_Eigenvalues.html">Back to the unit</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/page.js"></script></body></html>

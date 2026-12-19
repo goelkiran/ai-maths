@@ -1,15 +1,17 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit P2: Softmax, entropy, cross-entropy and KL divergence</title>
-<meta name="description" content="Unit P2: Softmax, entropy, cross-entropy and KL divergence"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"></head><body><main>
-<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a></nav>
+<meta name="description" content="Unit P2: Softmax, entropy, cross-entropy and KL divergence"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/style.css"><script>try{const t=localStorage.getItem('ai-maths-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><main>
+<nav class="top"><a href="../index.html">Maths for AI</a><a href="../index.html#units">Units</a><a href="../tracker.html">Test and tracker</a><a href="https://github.com/goelkiran/ai-maths">GitHub</a><button type="button" id="theme">Theme</button></nav>
 <h1 id="unit-p2-softmax-entropy-cross-entropy-and-kl-divergence">Unit P2: Softmax, entropy, cross-entropy and KL divergence</h1>
 <nav class="toc"><a href="#1-why-this-exists">Why this exists</a> <a href="#2-the-idea-turning-the-temperature">The idea: turning the temperature</a> <a href="#3-the-maths">The maths</a> <a href="#4-worked-example">Worked example</a> <a href="#5-scenarios">Scenarios</a> <a href="#6-mistakes-to-avoid">Mistakes to avoid</a> <a href="#7-formula-card">Formula card</a> <a href="#8-practice">Practice</a> <a href="#9-read-more">Read more</a></nav>
+<div class="view"><button type="button" data-notes="open">Open all notes</button><button type="button" data-notes="close">Close all notes</button></div>
 <p><strong>You need first:</strong> expected values from <a href="P01_Probability_Basics.html">Unit P1</a> and the softmax gradient from <a href="U08_Gradients_Backprop.html">Unit 8</a>.<br><strong>After this unit you can:</strong> turn scores into probabilities, measure how uncertain a prediction is, compute the loss that language models are trained with, and compare two distributions.<br><strong>Time:</strong> about 2½ hours with the practice. Do it any time after Unit 8, and before <a href="U15_Transformer_Maths.html">Unit 15</a>.</p>
-<h2 id="1-why-this-exists">1. Why this exists</h2>
+<details class="sec" open><summary><h2 id="1-why-this-exists">1. Why this exists</h2></summary>
 <p>A language model doesn't say "the next word is <em>mat</em>". It gives every word in its vocabulary a probability. That raises three questions:</p>
 <ul><li>How do raw scores become probabilities? With the <strong>softmax</strong>.</li><li>How unsure is the model? That is its <strong>entropy</strong>.</li><li>How wrong was it, as one number that can be minimised? That is the <strong>cross-entropy</strong>, and the part you can actually improve is the <strong>KL divergence</strong>.</li></ul>
 <p>All three rest on one idea: the <strong>surprise</strong> of an event.</p>
-<h2 id="2-the-idea-turning-the-temperature">2. The idea: turning the temperature</h2>
+</details>
+<details class="sec" open><summary><h2 id="2-the-idea-turning-the-temperature">2. The idea: turning the temperature</h2></summary>
 <figure><svg xmlns="http://www.w3.org/2000/svg" width="720" height="270" viewBox="0 0 720 270" role="img" aria-label="Bar charts of the same three scores after softmax at temperatures 0.5, 1 and 2">
 
 <g class="ax"><path d="M40 220H230M280 220H470M520 220H710"/></g>
@@ -17,44 +19,111 @@
 <g class="t"><text x="60" y="56">0.87</text><text x="120" y="191">0.12</text><text x="180" y="209">0.02</text><text x="300" y="92">0.67</text><text x="360" y="168">0.24</text><text x="420" y="196">0.09</text><text x="540" y="121">0.51</text><text x="600" y="157">0.31</text><text x="660" y="179">0.19</text><text x="60" y="26">T = 0.5: confident</text><text x="300" y="26">T = 1</text><text x="540" y="26">T = 2: undecided</text><text x="60" y="250">entropy 0.44</text><text x="300" y="250">entropy 0.83</text><text x="540" y="250">entropy 1.02</text></g>
 </svg>
 <figcaption>The same scores (2, 1, 0) turned into probabilities at three temperatures. Cold sharpens the choice, warm evens it out. The entropy measures how undecided the result is.</figcaption></figure>
-<h2 id="3-the-maths">3. The maths</h2>
-<h3 id="3-1-softmax">3.1 Softmax</h3>
-<p>For scores (<em>logits</em>) $z_1,\dots,z_n$ and a temperature $T&gt;0$:</p>
+</details>
+<details class="sec" open><summary><h2 id="3-the-maths">3. The maths</h2></summary>
+<details class="note"><summary>Symbols in this unit, and why these letters</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Symbol</th><th>Say</th><th>What it is</th><th>Why this letter</th></tr></thead><tbody><tr><td>$z_i$</td><td>"z i"</td><td>the raw score of option $i$, also called a <em>logit</em></td><td>only habit</td></tr><tr><td>$p_i$</td><td>"p i"</td><td>the probability of outcome $i$</td><td><strong>p</strong>robability</td></tr><tr><td>$\mathbf{q}$</td><td>"q"</td><td>a second set of probabilities, usually what the model believes</td><td>the letter after p</td></tr><tr><td>$T$</td><td>"T"</td><td>temperature: how evenly the choice is spread</td><td>borrowed from physics</td></tr><tr><td>$H$</td><td>"H"</td><td>entropy, the average surprise</td><td>Shannon took it from Boltzmann's <em>H-theorem</em> (see the story in 3.3)</td></tr><tr><td>$L$</td><td>"L"</td><td>the loss, the number that training makes small</td><td><strong>l</strong>oss</td></tr><tr><td>$D_{\mathrm{KL}}$</td><td>"the KL divergence"</td><td>extra surprise from wrong beliefs</td><td><strong>d</strong>ivergence, by <strong>K</strong>ullback and <strong>L</strong>eibler</td></tr><tr><td>$\sum$</td><td>"the sum over"</td><td>add up one term for each outcome</td><td>a Greek capital S, for <em>sum</em></td></tr><tr><td>$\ln$</td><td>"log"</td><td>the natural logarithm</td><td>Latin <em>logarithmus naturalis</em></td></tr><tr><td>$\Vert$</td><td>"from" or "relative to"</td><td>separates the truth from the belief in $D_{\mathrm{KL}}$</td><td>only a separator</td></tr></tbody></table></div>
+<p><strong>Bold means a whole list.</strong> $\mathbf{p}$ is all the probabilities together. $p_i$ is one of them.</p>
+<p><strong>Watch out:</strong> letters are reused. In <a href="U09_Taylor_Hessian.html">Unit 9</a> $H$ is the Hessian matrix, not an entropy. In <a href="U02_Matrices_Determinants.html">Unit 2</a> $L$ is a triangular matrix, and in <a href="U12_Constrained_Optimisation.html">Unit 12</a> a curly $\mathcal{L}$ is the Lagrangian. The surrounding text tells you which one is meant.</p>
+</div></details>
+<h3 id="3-1-softmax-from-scores-to-shares">3.1 Softmax: from scores to shares</h3>
 <div>$$\boxed{p_i=\frac{e^{z_i/T}}{\sum_je^{z_j/T}}}$$</div>
-<p>The exponential makes everything positive, and the division makes the sum 1. Four facts:</p>
-<ul><li><strong>Only differences count.</strong> Add $c$ to every score: top and bottom are both multiplied by $e^{c/T}$, which cancels.</li><li><strong>Ratios are exponential:</strong> $\dfrac{p_i}{p_j}=e^{(z_i-z_j)/T}$.</li><li><strong>Limits:</strong> for $T\to0$ the highest score gets everything ("argmax"). For $T\to\infty$ all get $\tfrac1n$.</li><li><strong>Two classes give the sigmoid:</strong> $p_1=\dfrac1{1+e^{-(z_1-z_2)}}$ for $T=1$.</li></ul>
-<h3 id="3-2-surprise">3.2 Surprise</h3>
-<p>How surprised are you when something with probability $p$ happens? We want a certain event to give 0, rarer events to give more, and the surprises of independent events to <strong>add up</strong>. Probabilities of independent events multiply, so we need a function that turns products into sums. That is the logarithm:</p>
+<blockquote class="say"><p><strong>Say it:</strong> Every option turns its score into a positive strength. Its probability is its share of the total strength. The temperature decides how much a lead in score is worth.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$z_i/T$</td><td>the score, stretched or squeezed</td><td>a small $T$ exaggerates the differences, a large $T$ plays them down</td></tr><tr><td>$e^{\,\cdots}$</td><td>turn it into a strength above 0</td><td>scores can be negative, probabilities can't</td></tr><tr><td>$\sum_je^{z_j/T}$</td><td>everybody's strength together</td><td>so that all the shares add up to 1</td></tr><tr><td>the fraction</td><td>my part of the whole</td><td>this makes it a probability</td></tr></tbody></table></div>
+<p>$i$ is the option you ask about. $j$ walks through <em>all</em> options, including $i$. Two letters are needed because two different things are going on.</p>
+</div></details>
+<div class="live" data-live="softmax"></div>
+<p>Four facts:</p>
+<ul><li><strong>Only differences count.</strong> Add $c$ to every score: top and bottom are both multiplied by $e^{c/T}$, which cancels.</li><li><strong>A lead multiplies.</strong> $\dfrac{p_i}{p_j}=e^{(z_i-z_j)/T}$: each extra point of lead multiplies the odds by the same factor, about 2.7 for $T=1$.</li><li><strong>Extremes:</strong> for $T\to0$ the highest score gets everything. For $T\to\infty$ all get the same share, $\tfrac1n$.</li><li><strong>Two options give the sigmoid:</strong> $p_1=\dfrac1{1+e^{-(z_1-z_2)}}$ for $T=1$.</li></ul>
+<details class="note"><summary>Story: an old formula with a new name</summary><div class="in">
+<p>Physicists had used this formula for gas molecules since the 19th century (section 5). The name <em>softmax</em> came much later. John Bridle, who worked on speech recognition at a British research laboratory, introduced it for neural networks around 1989–90. The name is a good memory hook: it is a <em>soft</em> version of "take the maximum". The largest score gets the most, but not everything.</p>
+<p>Source: <a href="https://en.wikipedia.org/wiki/Softmax_function">Softmax function, Wikipedia</a>, which cites Bridle's papers.</p>
+</div></details>
+<h3 id="3-2-surprise-what-a-probability-feels-like">3.2 Surprise: what a probability feels like</h3>
 <div>$$\text{surprise}=-\ln p$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> The less likely you thought something was, the more it surprises you when it happens. Something certain doesn't surprise you at all.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$p$</td><td>how likely you thought it was</td><td>between 0 and 1</td></tr><tr><td>$\ln p$</td><td>how many times you must multiply to get there</td><td>turns "and then this also happened" from multiplying into adding</td></tr><tr><td>the minus sign</td><td>flip it to a positive number</td><td>the log of a number below 1 is negative</td></tr></tbody></table></div>
+</div></details>
+<p><strong>Why a logarithm?</strong> You toss two coins and both show heads. The probabilities multiply, $\tfrac12\cdot\tfrac12$. But the surprises should <strong>add up</strong>: two surprising things are twice as surprising as one. The logarithm is the function that turns products into sums.</p>
+<p><strong>A picture to keep:</strong> an alarm that rings every day tells you nothing. An alarm that has been silent for ten years tells you a lot. Same sound, different probability, different information.</p>
 <p>With $\ln$ the unit is the <em>nat</em>, with $\log_2$ it is the <em>bit</em>. One bit is the surprise of a fair coin toss. (1 nat ≈ 1.443 bits.)</p>
+<details class="note"><summary>Story: where the word "bit" comes from</summary><div class="in">
+<p>In 1948 Claude Shannon needed a name for the unit of information in base 2. He called the units "binary digits, or more briefly <em>bits</em>, a word suggested by J. W. Tukey". Tukey was a statistician, and the suggestion is now in every computer manual. Shannon's example was practical: a relay or a switch with two stable positions can store one bit, and $N$ of them can store $N$.</p>
+<p>Source: <a href="https://people.csail.mit.edu/dmoshkov/courses/codes/shannon1948.pdf">Shannon (1948), <em>A Mathematical Theory of Communication</em></a>, introduction.</p>
+</div></details>
 <h3 id="3-3-entropy-the-average-surprise">3.3 Entropy: the average surprise</h3>
 <div>$$H(\mathbf{p})=-\sum_ip_i\ln p_i$$</div>
-<p>(Use $0\ln0=0$.) It is 0 if one outcome is certain, and largest, $\ln n$, if all $n$ outcomes are equally likely (problem 8).</p>
-<p>In bits, entropy has a concrete meaning: it is the smallest average number of yes/no questions you need to find out what happened. No lossless compression can do better on average.</p>
+<blockquote class="say"><p><strong>Say it:</strong> Entropy is the average surprise. Take how surprising each outcome is, weight it by how often that outcome happens, and add it all up.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th><th>Why it is there</th></tr></thead><tbody><tr><td>$-\ln p_i$</td><td>how surprising outcome $i$ is</td><td>the surprise of 3.2; the minus sign was moved to the front</td></tr><tr><td>$p_i$ in front</td><td>how often you meet that surprise</td><td>rare events are shocking, but they rarely happen</td></tr><tr><td>$\sum_i$</td><td>over all outcomes</td><td>a weighted sum is an average, as in <a href="P01_Probability_Basics.html">Unit P1</a></td></tr><tr><td>$H(\mathbf{p})$</td><td>one number for the whole list</td><td>large means hard to predict</td></tr></tbody></table></div>
+<p>Read it from the inside out: <em>surprise, weighted, summed</em>.</p>
+</div></details>
+<p>(Use $0\ln0=0$.) Entropy is 0 if one outcome is certain. It is largest, $\ln n$, if all $n$ outcomes are equally likely (problem 8).</p>
+<p>In bits it has a very practical meaning: it is the smallest average number of yes/no questions you need to find out what happened. No lossless compression can do better on average. That is why a text file shrinks a lot when you zip it, and a file of random numbers doesn't shrink at all.</p>
+<details class="note"><summary>Story: why the letter H, and a famous quote that may not be true</summary><div class="in">
+<p>Shannon wrote down three things that any measure of uncertainty should satisfy, and found that only one formula does. He called it $H$ and said why: the same form was known from statistical mechanics, where $H$ is "the H in Boltzmann's famous H theorem". So the letter has nothing to do with the word <em>entropy</em>. It is a quiet bow to physics.</p>
+<p>There is a better-known story. John von Neumann is said to have told Shannon to call it entropy, because nobody knows what entropy really is, so in a debate he would always have the advantage. The story goes back to Myron Tribus, who talked to Shannon in 1961. But in a later interview Shannon said that he didn't think von Neumann had suggested it. Enjoy it, but don't quote it as a fact.</p>
+<p>Sources: <a href="https://people.csail.mit.edu/dmoshkov/courses/codes/shannon1948.pdf">Shannon (1948)</a>, section 6; on the quote, <a href="https://arxiv.org/pdf/1705.02223"><em>Entropy? Honest!</em></a> and <a href="https://arxiv.org/pdf/2503.10145">a 2025 paper that calls it unconfirmed</a>.</p>
+</div></details>
 <h3 id="3-4-cross-entropy-surprise-with-the-wrong-expectations">3.4 Cross-entropy: surprise with the wrong expectations</h3>
-<p>Events follow $\mathbf{p}$, but you expect $\mathbf{q}$. Your average surprise is</p>
 <div>$$H(\mathbf{p},\mathbf{q})=-\sum_ip_i\ln q_i$$</div>
-<p><strong>In training,</strong> $\mathbf{p}$ is the truth and $\mathbf{q}$ is the model. If the right answer is class $c$, then $\mathbf{p}$ is 1 at $c$ and 0 elsewhere, and only one term is left:</p>
+<blockquote class="say"><p><strong>Say it:</strong> Cross-entropy is your average surprise when the world follows p but you believe q.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th></tr></thead><tbody><tr><td>$-\ln q_i$</td><td>how surprised <strong>you</strong> are: that depends on what you <strong>believe</strong></td></tr><tr><td>$p_i$ in front</td><td>how often it really happens: that depends on the <strong>world</strong></td></tr><tr><td>$\sum_i$</td><td>average over everything that can happen</td></tr></tbody></table></div>
+<p>It is the entropy formula with one change: inside the logarithm, the truth was replaced by the belief.</p>
+</div></details>
+<p><strong>In training,</strong> $\mathbf{p}$ is the truth and $\mathbf{q}$ is the model. Usually there is one right answer, class $c$. Then $p_c=1$, all other $p_i$ are 0, and only one term is left:</p>
 <div>$$\boxed{L=-\ln q_c}$$</div>
-<p>The loss is the model's surprise at the truth. Averaged over all examples, minimising it is the same as <strong>maximising the likelihood</strong>: the product of the probabilities that the model gave to what really happened.</p>
+<blockquote class="say"><p><strong>Say it:</strong> The loss is how surprised the model is by the right answer.</p></blockquote>
+<div class="live" data-live="surprise"></div>
+<p>Averaged over all examples, making this small is the same as <strong>maximising the likelihood</strong>: the product of the probabilities that the model gave to what really happened.</p>
 <h3 id="3-5-kl-divergence-the-avoidable-part">3.5 KL divergence: the avoidable part</h3>
 <div>$$D_{\mathrm{KL}}(\mathbf{p}\,\Vert \,\mathbf{q})=\sum_ip_i\ln\frac{p_i}{q_i}=H(\mathbf{p},\mathbf{q})-H(\mathbf{p})$$</div>
-<p>In words: total surprise = unavoidable surprise (the world is random) + extra surprise (your model is wrong). $H(\mathbf{p})$ doesn't depend on the model. So minimising the cross-entropy <em>is</em> minimising the KL divergence.</p>
-<p><strong>It is never negative.</strong> Use $\ln x\le x-1$, where equality holds only at $x=1$ (the curve $\ln x$ lies below its tangent at 1):</p>
+<blockquote class="say"><p><strong>Say it:</strong> The KL divergence is the extra surprise you pay, on average, for believing q when the truth is p.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th></tr></thead><tbody><tr><td>$\dfrac{p_i}{q_i}$</td><td>how many times more often it happens than you expected</td></tr><tr><td>$\ln\dfrac{p_i}{q_i}$</td><td>the extra surprise for this outcome: 0 if you were right, positive if you had underestimated it</td></tr><tr><td>$p_i$ in front</td><td>weighted by how often it really happens</td></tr><tr><td>$H(\mathbf{p},\mathbf{q})-H(\mathbf{p})$</td><td>the total surprise minus the part that nobody can avoid</td></tr></tbody></table></div>
+</div></details>
+<div class="live" data-live="kl"></div>
+<p>So: <strong>total surprise = unavoidable surprise</strong> (the world is random) <strong>+ extra surprise</strong> (your model is wrong). $H(\mathbf{p})$ doesn't depend on the model. So minimising the cross-entropy <em>is</em> minimising the KL divergence.</p>
+<p><strong>It is never negative.</strong> In words: no belief, on average, leaves you less surprised than the truth does. It is 0 exactly when $\mathbf{q}=\mathbf{p}$.</p>
+<details class="note"><summary>Why it is true (proof)</summary><div class="in">
+<p>The curve $\ln x$ lies below its tangent at 1, so $\ln x\le x-1$, with equality only at $x=1$. Use it with $x=q_i/p_i$:</p>
 <div>$$-D_{\mathrm{KL}}(\mathbf{p}\,\Vert \,\mathbf{q})=\sum_ip_i\ln\frac{q_i}{p_i}\le\sum_ip_i\left(\frac{q_i}{p_i}-1\right)=\sum_iq_i-\sum_ip_i\le0$$</div>
-<p>(The sums run over outcomes with $p_i&gt;0$.) So $D_{\mathrm{KL}}\ge0$, with equality exactly when $\mathbf{q}=\mathbf{p}$. $\blacksquare$</p>
-<p><strong>It is not a distance.</strong> $D_{\mathrm{KL}}(\mathbf{p}\Vert \mathbf{q})\neq D_{\mathrm{KL}}(\mathbf{q}\Vert \mathbf{p})$ in general (problem 4). If the model gives probability 0 to something that happens, the divergence is infinite: never say never.</p>
-<h3 id="3-6-the-gradient">3.6 The gradient</h3>
+<div class="scroll"><table><thead><tr><th>Step</th><th>What happens</th></tr></thead><tbody><tr><td>first $=$</td><td>turning the fraction over changes the sign of a logarithm</td></tr><tr><td>$\le$</td><td>each logarithm is replaced by something at least as large</td></tr><tr><td>second $=$</td><td>multiply out: $p_i\cdot\tfrac{q_i}{p_i}=q_i$</td></tr><tr><td>last $\le0$</td><td>the $p_i$ add up to 1, and the $q_i$ to at most 1</td></tr></tbody></table></div>
+<p>(The sums run over outcomes with $p_i&gt;0$.) So $D_{\mathrm{KL}}\ge0$. Equality needs $q_i=p_i$ everywhere. $\blacksquare$</p>
+</div></details>
+<p><strong>It is not a distance.</strong> Swapping the two gives a different number (problem 4). And if the model gives probability 0 to something that happens, the divergence is infinite: never say never.</p>
+<details class="note"><summary>Story: two codebreakers and their measure</summary><div class="in">
+<p>Solomon Kullback and Richard Leibler didn't work at a university. They were mathematicians at the American code-breaking agency NSA and published their measure in 1951. Their question suits that job: <em>given the data, how well can I tell two explanations apart?</em> Their paper uses the word <em>divergence</em> for how far apart two populations are, which explains the $D$.</p>
+<p>That is also the best way to remember the order of the letters. $\mathbf{p}$ is what really sends the messages. $\mathbf{q}$ is the analyst's theory. The divergence says how quickly the messages will prove the theory wrong.</p>
+<p>Sources: <a href="https://nsa.gov/About-Us/Current-Leadership/Article-View/Article/1643904/dr-richard-a-leibler">Richard Leibler, NSA</a>; <a href="https://en.wikipedia.org/wiki/Richard_Leibler">Richard Leibler, Wikipedia</a>.</p>
+</div></details>
+<h3 id="3-6-the-gradient-what-you-said-minus-the-truth">3.6 The gradient: what you said minus the truth</h3>
 <p>With softmax and cross-entropy together (<a href="U08_Gradients_Backprop.html">Unit 8</a>, problem 7), for $T=1$:</p>
 <div>$$\frac{\partial L}{\partial\mathbf{z}}=\mathbf{q}-\mathbf{p}$$</div>
-<p>Prediction minus truth. The logarithm of the loss undoes the exponential of the softmax, so the gradient stays large as long as the model is badly wrong.</p>
-<h3 id="3-7-perplexity">3.7 Perplexity</h3>
-<p>Language models are often judged by $\text{perplexity}=e^{\text{average cross-entropy}}$. A perplexity of 20 means: on average the model is as unsure as if it had to choose among 20 equally likely words.</p>
+<blockquote class="say"><p><strong>Say it:</strong> To see how the loss reacts to each score, compare what the model claimed with what was true. Claimed too much: push that score down. Claimed too little: pull it up.</p></blockquote>
+<details class="note" open><summary>Piece by piece</summary><div class="in">
+<div class="scroll"><table><thead><tr><th>Piece</th><th>In plain words</th></tr></thead><tbody><tr><td>$\dfrac{\partial L}{\partial\mathbf{z}}$</td><td>one slope for each score: how fast the loss changes if you nudge it</td></tr><tr><td>$\mathbf{q}$</td><td>what the model said</td></tr><tr><td>$\mathbf{p}$</td><td>what was true</td></tr></tbody></table></div>
+<p>The curly $\partial$ is said "partial" or simply "d". It warns you that there are several inputs and only one is being nudged.</p>
+</div></details>
+<p>The logarithm of the loss undoes the exponential of the softmax, so the gradient stays large as long as the model is badly wrong.</p>
+<h3 id="3-7-perplexity-a-number-you-can-picture">3.7 Perplexity: a number you can picture</h3>
+<div>$$\text{perplexity}=e^{\text{average loss}}$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> The model is as unsure as if it had to pick among this many equally likely words.</p></blockquote>
+<p>A perplexity of 20 means: as unsure as with a fair 20-sided die. The exponential undoes the logarithm and brings you back from "surprise" to "number of choices".</p>
+<details class="note"><summary>Story: invented for machines that listen</summary><div class="in">
+<p>Perplexity wasn't invented for chatbots. Frederick Jelinek and his colleagues proposed it in 1977 for speech recognition. They wanted to say how hard a listening task is, and the size of the vocabulary turned out to be a poor measure. Out of 10 000 words, only a handful may fit after "good". What counts is how many words are <em>really</em> in play at each moment. Almost fifty years later, language models are still judged by the same number.</p>
+<p>Source: <a href="https://en.wikipedia.org/wiki/Perplexity">Perplexity, Wikipedia</a>, which cites the 1977 paper.</p>
+</div></details>
 <h3 id="3-8-computing-it-safely">3.8 Computing it safely</h3>
-<p>$e^{1000}$ overflows in every floating-point format. Subtract the largest score first. By 3.1 that changes nothing:</p>
+<p>$e^{1000}$ is too large for any computer number. So subtract the largest score first. By 3.1 that changes nothing:</p>
 <div>$$\ln\sum_je^{z_j}=m+\ln\sum_je^{z_j-m},\qquad m=\max_jz_j$$</div>
+<blockquote class="say"><p><strong>Say it:</strong> Take the largest score out in front. Everything left in the exponent is zero or negative, so nothing can overflow.</p></blockquote>
 <p>This is the <em>log-sum-exp trick</em>. It is the reason why libraries want the raw scores for the loss, and not your probabilities.</p>
-<h2 id="4-worked-example">4. Worked example</h2>
+</details>
+<details class="sec" open><summary><h2 id="4-worked-example">4. Worked example</h2></summary>
 <p>A model has a vocabulary of four words and gives the scores $\mathbf{z}=(3,1,0,0)$. Find the probabilities, the entropy, and the loss if the right word is (a) the first and (b) the second.</p>
 <p><strong>Step 1: exponentials.</strong> $e^3=20.086$, $e^1=2.718$, $e^0=1$, $1$. The sum is $24.804$.</p>
 <p><strong>Step 2: divide.</strong></p>
@@ -65,7 +134,7 @@
 <p><strong>Step 4: the loss.</strong> (a) $-\ln0.810=\mathbf{0.211}$. (b) $-\ln0.110=\mathbf{2.211}$.</p>
 <p><em>Notice:</em> the two differ by exactly 2, the difference between the scores.</p>
 <p><strong>Step 5: the gradient in case (b).</strong> $\mathbf{q}-\mathbf{p}=(0.810,\;-0.890,\;0.040,\;0.040)$. It adds up to 0 ✓. A step against it raises the second score and lowers the others.</p>
-<h3 id="the-same-thing-in-python">The same thing in Python</h3>
+<details class="note"><summary>The same thing in Python</summary><div class="in">
 <pre><code>import numpy as np
 
 def softmax(z, T=1.0):
@@ -81,7 +150,9 @@ print("gradient", (q - np.array([0, 1, 0, 0])).round(3))
 for T in (0.5, 1, 2):
     print("T =", T, softmax([2, 1, 0], T).round(2))
 print("huge scores", softmax([1000, 1001]).round(3))</code></pre>
-<h2 id="5-scenarios">5. Scenarios</h2>
+</div></details>
+</details>
+<details class="sec" open><summary><h2 id="5-scenarios">5. Scenarios</h2></summary>
 <h3 id="physics-the-boltzmann-distribution">Physics: the Boltzmann distribution</h3>
 <p>Molecules at temperature $T$ are found in a state of energy $E$ with probability</p>
 <div>$$p_i=\frac{e^{-E_i/kT}}{\sum_je^{-E_j/kT}}$$</div>
@@ -95,12 +166,15 @@ print("huge scores", softmax([1000, 1001]).round(3))</code></pre>
 <p>In <em>distillation</em> a small model learns from the probabilities of a large one, not just from the right answers. If the teacher says "cat 0.90, lynx 0.09, car 0.01", it also says that a lynx looks more like a cat than a car does. The loss is the KL divergence between the two, usually at a raised temperature, so that the small probabilities become visible.</p>
 <h3 id="where-this-comes-back">Where this comes back</h3>
 <ul><li><strong>Where the softmax comes from</strong> (<a href="U12_Constrained_Optimisation.html">Unit 12</a>): it maximises average score plus entropy.</li><li><strong>Attention</strong> (<a href="U15_Transformer_Maths.html">Unit 15</a>) uses a softmax in every head of every layer.</li><li><strong>VAEs</strong> add a KL term that keeps the codes close to a standard Gaussian (problem 10).</li><li><strong>Fine-tuning with feedback</strong> uses a KL penalty to stop the model from moving too far from the original.</li></ul>
-<h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2>
+</details>
+<details class="sec" open><summary><h2 id="6-mistakes-to-avoid">6. Mistakes to avoid</h2></summary>
 <ol><li>Applying the softmax twice. Loss functions in libraries usually expect raw scores and do the softmax themselves.</li><li>Swapping the two arguments of the KL divergence or the cross-entropy. The truth comes first, and the model is inside the logarithm.</li><li>Calling the KL divergence a distance. It isn't symmetric.</li><li>Mixing bits and nats. Say which logarithm you use.</li><li>Reading softmax outputs as honest confidence. A network can say 0.99 and be wrong much more often than 1% of the time. That must be checked (<em>calibration</em>).</li><li>Dividing by $T$ after the softmax. The temperature divides the <em>scores</em>.</li><li>Expecting the loss to reach 0. If the truth itself is random, the best possible loss is its entropy.</li><li>Computing $\ln(\text{softmax})$ in two steps with large scores. Use the safe version of 3.8.</li></ol>
-<h2 id="7-formula-card">7. Formula card</h2>
+</details>
+<details class="sec" open><summary><h2 id="7-formula-card">7. Formula card</h2></summary>
 <div class="scroll"><table><thead class="empty"><tr><th></th><th></th></tr></thead><tbody><tr><td>Softmax</td><td>$p_i=e^{z_i/T}/\sum_je^{z_j/T}$</td></tr><tr><td>Ratio</td><td>$p_i/p_j=e^{(z_i-z_j)/T}$</td></tr><tr><td>Surprise</td><td>$-\ln p$</td></tr><tr><td>Entropy</td><td>$H(\mathbf{p})=-\sum p_i\ln p_i$, between 0 and $\ln n$</td></tr><tr><td>Cross-entropy</td><td>$H(\mathbf{p},\mathbf{q})=-\sum p_i\ln q_i$; one right answer: $-\ln q_c$</td></tr><tr><td>KL divergence</td><td>$\sum p_i\ln(p_i/q_i)=H(\mathbf{p},\mathbf{q})-H(\mathbf{p})\ge0$</td></tr><tr><td>Gradient</td><td>$\partial L/\partial\mathbf{z}=\mathbf{q}-\mathbf{p}$</td></tr><tr><td>Perplexity</td><td>$e^{\text{average loss}}$</td></tr><tr><td>Safe computation</td><td>subtract $\max z$ first</td></tr><tr><td>Gaussian to $N(0,1)$</td><td>$\tfrac12(\mu^2+\sigma^2-1-\ln\sigma^2)$</td></tr></tbody></table></div>
 <p><strong>Blank-page test.</strong> Without looking, write: the softmax and what the temperature does; why surprise must be a logarithm; entropy, cross-entropy and how KL connects them; the proof that KL is never negative; the gradient of the loss; the trick against overflow.</p>
-<h2 id="8-practice">8. Practice</h2>
+</details>
+<details class="sec" open><summary><h2 id="8-practice">8. Practice</h2></summary>
 <p>Work on paper, then open the <a href="P02_Softmax_Entropy_KL_Solutions.html">solutions</a>.</p>
 <h3 id="easy">Easy</h3>
 <ol><li>Find the softmax of $(\ln1,\ln2,\ln5)$ without a calculator. What changes if you add 10 to every score?</li><li>Find the entropy in <strong>bits</strong> of $\left(\tfrac12,\tfrac14,\tfrac18,\tfrac18\right)$ and of $\left(\tfrac14,\tfrac14,\tfrac14,\tfrac14\right)$. Find yes/no questions that reach the first value on average.</li><li>The right word gets a probability of 0.5, 0.1 or 0.01. Find the loss in each case. What does one more factor of 10 cost?</li></ol>
@@ -108,7 +182,9 @@ print("huge scores", softmax([1000, 1001]).round(3))</code></pre>
 <ol start="4"><li>Find the KL divergence in both directions for $\mathbf{p}=(0.5,0.5)$ and $\mathbf{q}=(0.9,0.1)$.</li><li>Show that the softmax of two scores is the sigmoid of their difference.</li><li>A language model gives the four words of a sentence the probabilities $0.5,\;0.25,\;0.1,\;0.8$. Find the average loss and the perplexity. Why can't you just average the probabilities?</li></ol>
 <h3 id="challenge">Challenge</h3>
 <ol start="7"><li><strong>Two energy levels (physics).</strong> A molecule has two states with an energy gap $\Delta E$. (a) Find the share in the upper state as a function of $T$. (b) Evaluate it for $kT=\Delta E$. (c) What are the limits for $T\to0$ and $T\to\infty$? Can more than half of the molecules be in the upper state this way?</li><li>Use $D_{\mathrm{KL}}\ge0$ with a suitable $\mathbf{q}$ to prove that $H(\mathbf{p})\le\ln n$, with equality only for the uniform distribution.</li><li>A program computes the softmax of $(1000,1001)$ by the formula in 3.1 and returns <code>nan</code>. Explain why, and find the right answer by hand.</li><li><strong>The VAE penalty (AI).</strong> For $\mathbf{q}=N(\mu,\sigma^2)$ and the target $N(0,1)$, show that $D_{\mathrm{KL}}=\tfrac12(\mu^2+\sigma^2-1-\ln\sigma^2)$. Evaluate it for $\mu=1$, $\sigma=0.5$. For which $\mu$ and $\sigma$ is it 0?</li><li><strong>Label smoothing (AI).</strong> Instead of $(1,0,0)$ you train towards $(0.9,0.05,0.05)$. (a) Which prediction minimises the cross-entropy, and what is the loss there? (b) What happens to the scores during training with the hard target $(1,0,0)$, and why is the smoothed target gentler?</li></ol>
-<h2 id="9-read-more">9. Read more</h2>
+</details>
+<details class="sec" open><summary><h2 id="9-read-more">9. Read more</h2></summary>
 <ul><li><strong>MacKay, <em>Information Theory, Inference, and Learning Algorithms</em>:</strong> entropy, coding and their use in learning. The most readable source.</li><li><strong>Bishop, <em>Pattern Recognition and Machine Learning</em>:</strong> the section on information theory, and softmax classifiers.</li><li><strong>Deisenroth, Faisal &amp; Ong, <em>Mathematics for Machine Learning</em>:</strong> chapter 6 for the probability behind this unit.</li><li><strong>Hinton, Vinyals &amp; Dean (2015), "Distilling the Knowledge in a Neural Network".</strong></li></ul>
+</details>
 <nav class="pager"><a href="U08_Gradients_Backprop.html">Previous<br>Unit 8: Gradients, the chain rule and backpropagation</a><a href="U09_Taylor_Hessian.html">Next<br>Unit 9: Taylor series, the Hessian, maxima and minima</a></nav>
-</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script></body></html>
+</main><script src="../assets/katex/katex.min.js"></script><script src="../assets/katex/auto-render.min.js"></script><script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})</script><script src="../assets/live.js"></script><script src="../assets/page.js"></script></body></html>
